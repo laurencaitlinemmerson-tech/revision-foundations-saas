@@ -112,8 +112,13 @@ function LiftChart({ h, next }: { h: LiftHistory; next: string | null }) {
   const pad = { l: 34, r: 12, t: 14, b: 22 };
   const t0 = new Date(`${pts[0].date}T12:00:00`).getTime();
   const t1 = new Date(`${pts[pts.length - 1].date}T12:00:00`).getTime();
-  const lo = Math.min(...pts.map((p) => p.topSetKg)) * 0.9;
-  const hi = Math.max(...pts.map((p) => Math.max(p.topSetKg, p.e1rmKg))) * 1.05 || 1;
+  // Scaled to the top sets alone: the estimated 1RM runs far higher and would
+  // flatten the line that matters into the bottom of the chart.
+  const minKg = Math.min(...pts.map((p) => p.topSetKg));
+  const maxKg = Math.max(...pts.map((p) => p.topSetKg));
+  const spread = Math.max(maxKg - minKg, maxKg * 0.1, 2);
+  const lo = Math.max(0, minKg - spread * 0.4);
+  const hi = maxKg + spread * 0.5;
   const x = (d: string) => pts.length === 1 || t1 === t0
     ? (pad.l + W - pad.r) / 2
     : pad.l + ((new Date(`${d}T12:00:00`).getTime() - t0) / (t1 - t0)) * (W - pad.l - pad.r);
@@ -126,10 +131,9 @@ function LiftChart({ h, next }: { h: LiftHistory; next: string | null }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 11.5, color: SOFT, marginBottom: 6 }}>
         <span>
           <span style={{ color: PLUM }}>● top set</span>
-          <span style={{ color: PLUM_SOFT, marginLeft: 12 }}>– – est. 1RM</span>
           <span style={{ color: PINK, marginLeft: 12 }}>● PB</span>
         </span>
-        <span>Best {kgf(h.bestKg)} kg · est. 1RM {kgf(h.bestE1rm)} kg</span>
+        <span>Best {kgf(h.bestKg)} kg · est. 1RM {kgf(Math.round(h.bestE1rm))} kg</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" style={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }}
         aria-label={`${h.name}: top set across ${pts.length} session${pts.length === 1 ? '' : 's'}, best ${kgf(h.bestKg)} kilos`}>
@@ -139,15 +143,21 @@ function LiftChart({ h, next }: { h: LiftHistory; next: string | null }) {
             <text x={pad.l - 6} y={y(v) + 3} textAnchor="end" fontSize={9} fill={MUTED}>{v}</text>
           </g>
         ))}
-        {pts.length > 1 && <path d={line((p) => p.e1rmKg)} fill="none" stroke={PLUM_SOFT} strokeWidth={1.5} strokeDasharray="4 4" />}
         {pts.length > 1 && <path d={line((p) => p.topSetKg)} fill="none" stroke={PLUM} strokeWidth={2} />}
-        {pts.map((p) => (
-          <g key={p.date}>
-            <circle cx={x(p.date)} cy={y(p.topSetKg)} r={p.pb ? 5 : 3.5} fill={p.pb ? PINK : PLUM} stroke={CARD} strokeWidth={1.5}>
-              <title>{`${fmtDay(p.date)}: ${kgf(p.topSetKg)} kg × ${p.topReps}${p.pb ? ' · PB' : ''}`}</title>
-            </circle>
-          </g>
-        ))}
+        {pts.map((p, i) => {
+          const cx = x(p.date);
+          const anchor = pts.length === 1 ? 'middle' : i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle';
+          return (
+            <g key={p.date}>
+              <circle cx={cx} cy={y(p.topSetKg)} r={p.pb ? 5.5 : 4} fill={p.pb ? PINK : PLUM} stroke={CARD} strokeWidth={1.5}>
+                <title>{`${fmtDay(p.date)}: ${kgf(p.topSetKg)} kg × ${p.topReps} · est. 1RM ${kgf(Math.round(p.e1rmKg))} kg${p.pb ? ' · PB' : ''}`}</title>
+              </circle>
+              <text x={cx} y={y(p.topSetKg) - 10} textAnchor={anchor} fontSize={10} fill={p.pb ? PINK_DEEP : INK}>
+                {kgf(p.topSetKg)}×{p.topReps}
+              </text>
+            </g>
+          );
+        })}
         <text x={pad.l} y={H - 4} fontSize={9} fill={MUTED}>{fmtDay(pts[0].date, false)}</text>
         {pts.length > 1 && <text x={W - pad.r} y={H - 4} fontSize={9} fill={MUTED} textAnchor="end">{fmtDay(pts[pts.length - 1].date, false)}</text>}
       </svg>
