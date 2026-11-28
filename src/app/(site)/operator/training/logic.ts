@@ -54,6 +54,23 @@ export const SCREENS = [
 ] as const;
 export type Screen = (typeof SCREENS)[number];
 
+/**
+ * The sidebar shows five groups rather than thirteen screens. A group with more
+ * than one screen gets a row of sub-tabs at the top of the page; Settings sits
+ * apart at the foot of the sidebar. Screens keep their own ids so links and the
+ * URL state are unchanged.
+ */
+export const NAV_GROUPS: Array<{ label: string; screens: Screen[] }> = [
+  { label: 'Today', screens: ['Dashboard'] },
+  { label: 'Training', screens: ['Workouts', 'Calendar', 'Goals'] },
+  { label: 'Body', screens: ['Progress', 'Nutrition', 'Recovery', 'Habits'] },
+  { label: 'Looking back', screens: ['Review', 'Evidence', 'Insights'] },
+  { label: 'Head to head', screens: ['Head to head'] },
+];
+
+/** Sub-tab names where the screen id reads oddly on its own. */
+const TAB_LABEL: Partial<Record<Screen, string>> = { Review: 'This week', Evidence: 'What has worked' };
+
 
 
 export type BodyMetric = 'Weight' | 'Body fat %' | 'Lean mass';
@@ -2473,13 +2490,22 @@ export function deriveVals(
     };
   })();
 
-  const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'];
-  const nav = SCREENS.map((label, i) => ({
-    label,
+  const numerals = ['I', 'II', 'III', 'IV', 'V'];
+  const activeGroup = NAV_GROUPS.find((g) => g.screens.includes(st.screen));
+  const nav = NAV_GROUPS.map((g, i) => ({
+    label: g.label,
     numeral: numerals[i],
-    go: () => set({ screen: label }),
-    active: st.screen === label,
+    go: () => set({ screen: g.screens[0] }),
+    active: g === activeGroup,
   }));
+  const subnav = activeGroup && activeGroup.screens.length > 1
+    ? activeGroup.screens.map((screen) => ({
+        label: TAB_LABEL[screen] ?? screen,
+        go: () => set({ screen }),
+        active: st.screen === screen,
+      }))
+    : [];
+  const settingsNav = { go: () => set({ screen: 'Settings' as Screen }), active: st.screen === 'Settings' };
 
   const ranges = PERIOD_IDS.map((label) => ({
     label,
@@ -2563,6 +2589,8 @@ export function deriveVals(
   return {
     /* chrome */
     nav,
+    subnav,
+    settingsNav,
     ranges,
     isCustom: custom,
     customFrom: st.customFrom,

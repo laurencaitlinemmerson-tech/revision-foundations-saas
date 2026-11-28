@@ -583,6 +583,21 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
               <span>{item.label}</span>
             </button>
           ))}
+          <button
+            type="button"
+            onClick={v.settingsNav.go}
+            aria-current={v.settingsNav.active ? 'page' : undefined}
+            className="hv-nav"
+            style={{
+              all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'baseline', gap: 12,
+              padding: '15px 28px', borderBottom: RULE_SOFT, fontSize: 14,
+              fontWeight: v.settingsNav.active ? 400 : 300,
+              color: v.settingsNav.active ? PLUM : SOFT,
+            }}
+          >
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 11, color: MUTED, minWidth: 18 }}>⚙</span>
+            <span>Settings</span>
+          </button>
           <Link
             href="/operator/nursing"
             className="hv-nav tr-nav-link"
@@ -641,6 +656,12 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
           </div>
           <Segmented items={v.ranges} />
         </header>
+
+        {v.subnav.length > 0 && (
+          <div style={{ marginTop: 20 }} role="tablist" aria-label="Pages in this section">
+            <Segmented items={v.subnav} />
+          </div>
+        )}
 
         {v.isCustom && (
           <div style={{
