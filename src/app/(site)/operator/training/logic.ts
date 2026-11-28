@@ -31,6 +31,9 @@ import { deriveHeadToHead } from './headToHead';
 import type { PeerData } from './peerData';
 import type { BriefData } from './briefData';
 import { adaptiveTargets } from './adaptive';
+import {
+  MEASURES, compare, dailyTable, forecast as forecastWeight, liftTrends, measureOf, shiftDay, type MeasureId,
+} from './explore';
 
 /**
  * Everything the Training dashboard displays, derived from logged data.
@@ -51,6 +54,7 @@ const DASH = '—';
 export const SCREENS = [
   'Dashboard', 'Head to head', 'Workouts', 'Calendar', 'Progress',
   'Goals', 'Nutrition', 'Recovery', 'Habits', 'Review', 'Evidence', 'Insights', 'Settings',
+  'Strength', 'Forecast', 'Compare',
 ] as const;
 export type Screen = (typeof SCREENS)[number];
 
@@ -62,14 +66,16 @@ export type Screen = (typeof SCREENS)[number];
  */
 export const NAV_GROUPS: Array<{ label: string; screens: Screen[] }> = [
   { label: 'Today', screens: ['Dashboard'] },
-  { label: 'Training', screens: ['Workouts', 'Calendar', 'Goals'] },
-  { label: 'Body', screens: ['Progress', 'Nutrition', 'Recovery', 'Habits'] },
-  { label: 'Looking back', screens: ['Review', 'Evidence', 'Insights'] },
+  { label: 'Training', screens: ['Workouts', 'Strength', 'Calendar', 'Goals'] },
+  { label: 'Body', screens: ['Progress', 'Forecast', 'Nutrition', 'Recovery', 'Habits'] },
+  { label: 'Looking back', screens: ['Review', 'Evidence', 'Compare', 'Insights'] },
   { label: 'Head to head', screens: ['Head to head'] },
 ];
 
 /** Sub-tab names where the screen id reads oddly on its own. */
-const TAB_LABEL: Partial<Record<Screen, string>> = { Review: 'This week', Evidence: 'What has worked' };
+const TAB_LABEL: Partial<Record<Screen, string>> = {
+  Review: 'This week', Evidence: 'What has worked', Forecast: 'Goal forecast', Compare: 'Compare two things',
+};
 
 
 
@@ -120,6 +126,17 @@ export type TrainingState = {
   journeyChart: JourneyChartView | null;
   /** The session whose per-minute record is open, by id. */
   openSession: string | null;
+  /** Compare: the two measures, the grain, how far Y is read later, and how far back. */
+  cmpX: MeasureId;
+  cmpY: MeasureId;
+  cmpGrain: 'day' | 'week';
+  cmpLag: number;
+  cmpSince: number;
+  /** Forecast: what-if changes to daily calories and steps. */
+  fcKcal: number;
+  fcSteps: number;
+  /** Strength: the lift opened in full, by its lowercased name. */
+  liftKey: string | null;
 };
 
 export type SetState = (
@@ -148,6 +165,14 @@ export const INITIAL_STATE: TrainingState = {
   journeyGrain: null,
   journeyChart: null,
   openSession: null,
+  cmpX: 'calories',
+  cmpY: 'weightChange',
+  cmpGrain: 'week',
+  cmpLag: 0,
+  cmpSince: 180,
+  fcKcal: 0,
+  fcSteps: 0,
+  liftKey: null,
 };
 
 /* ── formatting ──────────────────────────────────────────────────────────── */
@@ -2340,12 +2365,47 @@ export function deriveVals(
       { label: 'Weight', value: weigh ? `${nf(weigh.weight, 1)} kg` : DASH },
     ];
 
+    // The rest of the day's record, for the panel that opens it in full.
+    const n = health?.nutrition;
+    const macros = [
+      { label: 'Carbs', value: n?.carbsG == null ? DASH : `${nf(n.carbsG)} g` },
+      { label: 'Fat', value: n?.fatG == null ? DASH : `${nf(n.fatG)} g` },
+      { label: 'Fibre', value: n?.fiberG == null ? DASH : `${nf(n.fiberG)} g` },
+      { label: 'Water', value: n?.waterMl == null ? DASH : `${nf(n.waterMl / 1000, 1)} L` },
+    ];
+    const sl = health?.sleep;
+    const body = [
+      { label: 'Deep sleep', value: sl?.deepMin ? fmtMinutes(sl.deepMin) : DASH },
+      { label: 'REM sleep', value: sl?.remMin ? fmtMinutes(sl.remMin) : DASH },
+      { label: 'HRV', value: health?.heart.hrvMs == null ? DASH : `${nf(health.heart.hrvMs)} ms` },
+      { label: 'Body fat', value: weigh && scaleVal(weigh.bodyFat) ? `${nf(weigh.bodyFat, 1)}%` : DASH },
+    ];
+    const prevWeigh = [...weighAll].reverse().find((r) => r.date.slice(0, 10) < date && r.weight > 0) ?? null;
+    const weightNote = weigh && prevWeigh
+      ? `${weigh.weight >= prevWeigh.weight ? '+' : '−'}${nf(Math.abs(weigh.weight - prevWeigh.weight), 1)} kg since ${fmtDate(prevWeigh.date)}`
+      : null;
+    const liftRows = lifts.map((l) => ({
+      key: l.id,
+      name: l.exercise,
+      sets: l.sets.map((x) => `${nf(x.weightKg, x.weightKg % 1 ? 1 : 0)} × ${x.reps}`),
+      volume: `${nf(Math.round(l.volumeKg))} kg`,
+    }));
+    const go = (d: string) => set({ selectedDay: d, calendarMonth: d.slice(0, 7) });
+
     return {
       date,
       label: new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
       }),
       close: () => set({ selectedDay: null }),
+      prev: () => go(shiftDay(date, -1)),
+      next: () => go(shiftDay(date, 1)),
+      canNext: date < todayISO(),
+      jump: (d: string) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) go(d); },
+      macros,
+      body,
+      weightNote,
+      liftRows,
       // Following a day into the session list is the natural next question.
       openSessions: () => set({ screen: 'Workouts', selectedDay: null }),
       metrics,
@@ -2562,6 +2622,9 @@ export function deriveVals(
     Recovery: ['Recovery', 'Sleep, heart rate and variability — what the training has to fit around.'],
     Insights: ['Insights', `Observations drawn from your logged data over ${rangeLabel}.`],
     Settings: ['Settings', 'Units, targets and the sources feeding this dashboard.'],
+    Strength: ['Strength', 'Every lift on its own line: which are climbing, which have stalled, and what to load next.'],
+    Forecast: ['Goal forecast', 'The last month of weigh-ins carried forward. Drag the sliders to ask what changes the date.'],
+    Compare: ['Compare two things', 'Set any two measures against each other and see whether they move together.'],
   };
   const [pageTitle, pageSub] = titles[st.screen];
 
@@ -2585,6 +2648,88 @@ export function deriveVals(
 
   const today = new Date();
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  /* exploring: compare, forecast, strength --------------------------------- */
+
+  const openDay = (date: string) => set({ selectedDay: date, calendarMonth: date.slice(0, 7) });
+  const todayKey = todayISO();
+
+  const table = dailyTable(live.days ?? [], src.weighIns, live.lifts ?? []);
+  const cmp = compare(table, st.cmpX, st.cmpY, {
+    grain: st.cmpGrain, lag: st.cmpLag, sinceDays: st.cmpSince, today: todayKey,
+  });
+  const xm = measureOf(st.cmpX);
+  const ym = measureOf(st.cmpY);
+  const comparison = {
+    ...cmp,
+    x: xm,
+    y: ym,
+    measures: MEASURES.map((m) => ({ id: m.id, label: m.label })),
+    grain: st.cmpGrain,
+    lag: st.cmpLag,
+    since: st.cmpSince,
+    setX: (id: string) => set({ cmpX: id as MeasureId }),
+    setY: (id: string) => set({ cmpY: id as MeasureId }),
+    swap: () => set({ cmpX: st.cmpY, cmpY: st.cmpX }),
+    grains: (['day', 'week'] as const).map((g) => ({
+      label: g === 'day' ? 'By day' : 'By week',
+      active: st.cmpGrain === g,
+      go: () => set({ cmpGrain: g, cmpLag: 0 }),
+    })),
+    lags: [0, 1, 2, 3].map((l) => ({
+      label: l === 0 ? 'Same' : `+${l} ${st.cmpGrain === 'day' ? 'd' : 'wk'}`,
+      active: st.cmpLag === l,
+      go: () => set({ cmpLag: l }),
+    })),
+    windows: [[90, '3 months'], [180, '6 months'], [365, '1 year'], [3650, 'All']].map(([d, label]) => ({
+      label: label as string,
+      active: st.cmpSince === d,
+      go: () => set({ cmpSince: d as number }),
+    })),
+    presets: [
+      { label: 'Does eating show on the scale?', x: 'calories', y: 'weightChange', grain: 'week' },
+      { label: 'Steps vs weight change', x: 'steps', y: 'weightChange', grain: 'week' },
+      { label: 'Sleep vs resting heart rate', x: 'sleep', y: 'restingHr', grain: 'day' },
+      { label: 'Protein vs lifting volume', x: 'protein', y: 'liftVolume', grain: 'week' },
+    ].map((p) => ({
+      label: p.label,
+      active: st.cmpX === p.x && st.cmpY === p.y,
+      go: () => set({ cmpX: p.x as MeasureId, cmpY: p.y as MeasureId, cmpGrain: p.grain as 'day' | 'week', cmpLag: 0 }),
+    })),
+    openDay,
+  };
+
+  const fc = forecastWeight(src.weighIns, {
+    today: todayKey, goalKg: JOURNEY.goalKg, plannedKgWk: JOURNEY.targetKgPerWeek,
+    kcalDelta: st.fcKcal, stepsDelta: st.fcSteps,
+  });
+  const goalForecast = {
+    ...fc,
+    kcal: st.fcKcal,
+    steps: st.fcSteps,
+    setKcal: (v: number) => set({ fcKcal: v }),
+    setSteps: (v: number) => set({ fcSteps: v }),
+    reset: () => set({ fcKcal: 0, fcSteps: 0 }),
+    openDay,
+  };
+
+  const trends = liftTrends(live.lifts ?? [], todayKey);
+  const openLift = trends.find((t) => t.key === st.liftKey) ?? trends[0] ?? null;
+  const strength = {
+    trends: trends.map((t) => ({
+      ...t,
+      open: openLift?.key === t.key,
+      select: () => set({ liftKey: t.key }),
+    })),
+    open: openLift,
+    counts: {
+      progressing: trends.filter((t) => t.status === 'progressing').length,
+      stalled: trends.filter((t) => t.status === 'stalled').length,
+      resting: trends.filter((t) => t.status === 'resting').length,
+      new: trends.filter((t) => t.status === 'new').length,
+    },
+    openDay,
+  };
 
   return {
     /* chrome */
@@ -2911,6 +3056,10 @@ export function deriveVals(
     ribbon,
     calendar,
     dayDetail,
+    comparison,
+    goalForecast,
+    strength,
+    openDay,
     journey,
 
     /* body composition */

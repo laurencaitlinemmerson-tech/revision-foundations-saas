@@ -12,6 +12,7 @@ import {
 import { BarSeries, Figure, LineSeries, Sparkline } from './charts';
 import MuscleMapPanel from './MuscleMapPanel';
 import ThemeToggle from './ThemeToggle';
+import { CompareScreen, DayPanel, ForecastScreen, StrengthScreen } from './ExplorePanels';
 import { TAGS } from './palette';
 
 /**
@@ -378,7 +379,7 @@ function HistoryBrush({ history }: { history: NonNullable<TrainingVals['history'
  * a pattern and useless for answering "what did I do on the 14th". This is the
  * same information with the dates on it.
  */
-function Calendar({ cal, detail }: { cal: TrainingVals['calendar']; detail: TrainingVals['dayDetail'] }) {
+function Calendar({ cal }: { cal: TrainingVals['calendar'] }) {
   return (
     <div style={{ ...card, padding: CARD_PAD }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
@@ -475,61 +476,6 @@ function Calendar({ cal, detail }: { cal: TrainingVals['calendar']; detail: Trai
         <span style={{ marginLeft: 'auto' }}>Select a day to open it</span>
       </div>
 
-      {detail && (
-        <div style={{ marginTop: 24, paddingTop: 22, borderTop: RULE }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-            <div style={{ ...display(20) }}>{detail.label}</div>
-            <button
-              type="button" onClick={detail.close} className="hv-tab"
-              style={{
-                all: 'unset', cursor: 'pointer', padding: '4px 11px', fontSize: 11.5,
-                color: SOFT, border: RULE, background: CARD,
-              }}
-            >
-              Close
-            </button>
-          </div>
-
-          <div style={{
-            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))',
-            gap: 0, marginTop: 18, borderTop: RULE_SOFT,
-          }}>
-            {detail.metrics.map((m) => (
-              <div key={m.label} style={{ padding: '14px 14px 14px 0' }}>
-                <div style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>
-                  {m.label}
-                </div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: INK, marginTop: 5 }}>
-                  {m.value}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ marginTop: 14, paddingTop: 16, borderTop: RULE_SOFT }}>
-            {detail.empty ? (
-              <div style={{ fontSize: 12.5, color: MUTED, fontStyle: 'italic' }}>
-                No session logged on this day.
-              </div>
-            ) : detail.sessions.map((sn) => (
-              <div key={sn.key} style={{
-                display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-                gap: 14, padding: '11px 0', borderBottom: RULE_SOFT, flexWrap: 'wrap',
-              }}>
-                <span style={{ display: 'flex', alignItems: 'baseline', gap: 9 }}>
-                  <span style={{
-                    width: 6, height: 6, flexShrink: 0,
-                    background: sn.kind === 'Cardio' ? PINK : sn.kind === 'Other' ? MUTED : PLUM,
-                  }} />
-                  <span style={{ fontSize: 13, color: INK }}>{sn.name}</span>
-                  {sn.source && <span style={{ fontSize: 11, color: MUTED }}>{sn.source}</span>}
-                </span>
-                <span style={{ fontSize: 12, color: SOFT }}>{sn.detail}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -745,8 +691,14 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
             {v.screen === 'Evidence' && <Evidence v={v} />}
             {v.screen === 'Insights' && <Insights v={v} />}
             {v.screen === 'Settings' && <Settings v={v} />}
+            {v.screen === 'Strength' && <StrengthScreen v={v} />}
+            {v.screen === 'Forecast' && <ForecastScreen v={v} />}
+            {v.screen === 'Compare' && <CompareScreen v={v} />}
           </>
         )}
+
+        {/* One panel for a day, opened from any chart, calendar or list on any screen. */}
+        {v.loaded && v.dayDetail && <DayPanel key="day" d={v.dayDetail} />}
 
         <footer style={{
           marginTop: 64, paddingTop: 20, borderTop: RULE,
@@ -770,7 +722,7 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
  * totals all the way down — so Day shows the day itself against yesterday.
  * Changing the period changes what you are looking at, not only what it says.
  */
-function PeriodView({ pv }: { pv: TrainingVals['periodView'] }) {
+function PeriodView({ pv, onDay }: { pv: TrainingVals['periodView']; onDay?: (date: string) => void }) {
   if (pv.shape === 'day') {
     return (
       <section style={{ marginTop: SECTION_GAP }}>
@@ -810,7 +762,16 @@ function PeriodView({ pv }: { pv: TrainingVals['periodView'] }) {
           marginTop: 6, borderTop: RULE_SOFT,
         }}>
           {pv.units.map((u) => (
-            <div key={u.key} style={{
+            <div
+              key={u.key}
+              className={onDay ? 'hv-cell' : undefined}
+              role={onDay ? 'button' : undefined}
+              tabIndex={onDay ? 0 : undefined}
+              aria-label={onDay ? `Open ${u.label} ${u.sub}` : undefined}
+              onClick={onDay ? () => onDay(u.key) : undefined}
+              onKeyDown={onDay ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDay(u.key); } } : undefined}
+              style={{
+              cursor: onDay ? 'pointer' : undefined,
               padding: '18px 14px 18px 0',
               background: u.current ? TINT : 'transparent',
               borderBottom: RULE_SOFT,
@@ -1151,7 +1112,7 @@ function Dashboard({ v }: { v: TrainingVals }) {
         </Fold>
 
         <Fold title="This week, day by day" aside="steps and sessions">
-          <PeriodView pv={v.periodView} />
+          <PeriodView pv={v.periodView} onDay={v.openDay} />
         </Fold>
 
         <Fold title="Body composition" aside="weight and measurements">
@@ -1277,71 +1238,6 @@ function Dashboard({ v }: { v: TrainingVals }) {
               </div>
             </div>
 
-            {/* The same panel the calendar opens. Both plot the same days, so
-                selecting one should not behave differently for being a square. */}
-            {v.dayDetail && (
-              <div style={{ marginTop: 26, paddingTop: 22, borderTop: RULE }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-                  <div style={display(20)}>{v.dayDetail.label}</div>
-                  <span style={{ display: 'flex', gap: 8 }}>
-                    <button
-                      type="button" onClick={v.dayDetail.openSessions} className="hv-tab"
-                      style={{
-                        all: 'unset', cursor: 'pointer', padding: '4px 11px', fontSize: 11.5,
-                        color: PLUM, border: RULE, background: CARD,
-                      }}
-                    >
-                      All sessions →
-                    </button>
-                    <button
-                      type="button" onClick={v.dayDetail.close} className="hv-tab"
-                      style={{
-                        all: 'unset', cursor: 'pointer', padding: '4px 11px', fontSize: 11.5,
-                        color: SOFT, border: RULE, background: CARD,
-                      }}
-                    >
-                      Close
-                    </button>
-                  </span>
-                </div>
-
-                <div style={{
-                  display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(108px, 1fr))',
-                  marginTop: 16, borderTop: RULE_SOFT,
-                }}>
-                  {v.dayDetail.metrics.map((m) => (
-                    <div key={m.label} style={{ padding: '14px 14px 14px 0' }}>
-                      <div style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>{m.label}</div>
-                      <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: INK, marginTop: 5 }}>{m.value}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {v.dayDetail.empty ? (
-                  <div style={{ fontSize: 12.5, color: MUTED, fontStyle: 'italic', marginTop: 14 }}>
-                    No session logged on this day.
-                  </div>
-                ) : (
-                  <div style={{ marginTop: 12, paddingTop: 14, borderTop: RULE_SOFT }}>
-                    {v.dayDetail.sessions.map((sn) => (
-                      <div key={sn.key} style={{
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-                        gap: 14, padding: '10px 0', borderBottom: RULE_SOFT, flexWrap: 'wrap',
-                      }}>
-                        <span style={{ display: 'flex', alignItems: 'baseline', gap: 9 }}>
-                          <span style={{
-                            width: 6, height: 6, flexShrink: 0,
-                            background: sn.kind === 'Cardio' ? PINK : sn.kind === 'Other' ? MUTED : PLUM,
-                          }} />
-                          <span style={{ fontSize: 13, color: INK }}>{sn.name}</span>
-                        </span>
-                        <span style={{ fontSize: 12, color: SOFT }}>{sn.detail}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
           </section>
         </Fold>
 
@@ -1931,7 +1827,6 @@ function ActivityStrip({ v }: { v: TrainingVals }) {
  */
 function CalendarScreen({ v }: { v: TrainingVals }) {
   const cal = v.calendar;
-  const detail = v.dayDetail;
 
   return (
     <div style={{ marginTop: 40 }}>
@@ -1973,7 +1868,7 @@ function CalendarScreen({ v }: { v: TrainingVals }) {
       </section>
 
       <div className="training-pair" style={{
-        display: 'grid', gridTemplateColumns: detail ? '1.5fr 1fr' : '1fr',
+        display: 'grid', gridTemplateColumns: '1fr',
         gap: GRID_GAP, marginTop: GRID_GAP, alignItems: 'start',
       }}>
         <div style={{ ...card, padding: CARD_PAD }}>
@@ -2051,65 +1946,6 @@ function CalendarScreen({ v }: { v: TrainingVals }) {
           </div>
         </div>
 
-        {detail && (
-          <div style={{ ...card, padding: CARD_PAD, position: 'sticky', top: 32 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-              <Eyebrow>Selected</Eyebrow>
-              <button
-                type="button" onClick={detail.close} className="hv-tab"
-                style={{
-                  all: 'unset', cursor: 'pointer', padding: '4px 11px', fontSize: 11.5,
-                  color: SOFT, border: RULE, background: CARD,
-                }}
-              >
-                Close
-              </button>
-            </div>
-            <h3 style={{ ...display(22), margin: '12px 0 0' }}>{detail.label}</h3>
-
-            <div style={{ marginTop: 20, borderTop: RULE }}>
-              {detail.metrics.map((m) => (
-                <div key={m.label} style={{
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-                  padding: '12px 0', borderBottom: RULE_SOFT,
-                }}>
-                  <span style={{ fontSize: 12.5, color: SOFT }}>{m.label}</span>
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: 17, color: INK }}>{m.value}</span>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ marginTop: 20 }}>
-              <Eyebrow>Sessions</Eyebrow>
-              {detail.empty ? (
-                <div style={{ fontSize: 12.5, color: MUTED, fontStyle: 'italic', marginTop: 12 }}>
-                  Nothing logged on this day.
-                </div>
-              ) : detail.sessions.map((sn) => (
-                <div key={sn.key} style={{ padding: '12px 0', borderBottom: RULE_SOFT }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 9 }}>
-                    <span style={{
-                      width: 6, height: 6, flexShrink: 0,
-                      background: sn.kind === 'Cardio' ? AMBER : sn.kind === 'Other' ? MUTED : INK,
-                    }} />
-                    <span style={{ fontSize: 13, color: INK }}>{sn.name}</span>
-                  </div>
-                  <div style={{ fontSize: 11.5, color: SOFT, marginTop: 5, paddingLeft: 15 }}>{sn.detail}</div>
-                </div>
-              ))}
-            </div>
-
-            <button
-              type="button" onClick={detail.openSessions}
-              style={{
-                all: 'unset', cursor: 'pointer', marginTop: 18, fontSize: 12,
-                color: INK, borderBottom: `1px solid ${TRACK_PREV}`,
-              }}
-            >
-              All sessions →
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -2228,7 +2064,7 @@ function Progress({ v }: { v: TrainingVals }) {
       )}
 
       <section style={{ marginTop: GRID_GAP }}>
-        <Calendar cal={v.calendar} detail={v.dayDetail} />
+        <Calendar cal={v.calendar} />
       </section>
 
       <section className="training-pair" style={{ marginTop: GRID_GAP, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: GRID_GAP }}>

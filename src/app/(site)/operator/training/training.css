@@ -259,3 +259,23 @@
 .training-shell .tr-fold-mark { display: inline-block; transition: transform 150ms ease; }
 .training-shell .tr-fold-body > :first-child { margin-top: 8px !important; }
 .training-shell .tr-fold:last-child { border-bottom: 0.5px solid var(--tr-rule); }
+
+/* The day panel: slides in from the right over whichever screen opened it. */
+.training-shell .tr-drawer-scrim {
+  position: fixed; inset: 0; z-index: 60; background: rgba(10, 8, 12, 0.28);
+  animation: tr-fade 160ms ease-out;
+}
+.training-shell .tr-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 61;
+  width: min(460px, 100vw); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--tr-paper); border-left: 0.5px solid var(--tr-rule);
+  box-shadow: -18px 0 48px rgba(0, 0, 0, 0.14);
+  padding: 22px 26px 48px; box-sizing: border-box;
+  animation: tr-slide 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes tr-fade { from { opacity: 0; } }
+@keyframes tr-slide { from { transform: translateX(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .training-shell .tr-drawer, .training-shell .tr-drawer-scrim { animation: none; }
+}
+.training-shell svg circle[role="button"]:focus-visible { outline: 2px solid var(--tr-plum); outline-offset: 2px; }
