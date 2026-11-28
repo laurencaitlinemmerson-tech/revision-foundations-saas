@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { TrainingVals } from './logic';
 import {
-  AMBER, BLUE, BLUE_LINE, BLUE_SOFT, CARD, GREEN, INK, LILAC_HAZE, MUTED, PAPER,
+  AMBER, AVATAR, BLUE, BLUE_LINE, BLUE_SOFT, CARD, GREEN, INK, LILAC_HAZE, MUTED, ON_ACCENT, PAPER,
   PINK, PINK_DEEP, PINK_FILL, PINK_LINE, PINK_SOFT, PLUM, PLUM_FILL, PLUM_FILL_FAINT,
-  PLUM_SOFT, ROSE, RULE, RULE_SOFT, SIDEBAR,
+  PLUM_MID, PLUM_SOFT, ROSE, RULE, RULE_SOFT, SIDEBAR,
   SOFT, SPARK, TINT, TRACK, TRACK_PREV,
 } from './palette';
 import { BarSeries, Figure, LineSeries, Sparkline } from './charts';
 import MuscleMapPanel from './MuscleMapPanel';
+import ThemeToggle from './ThemeToggle';
 import { TAGS } from './palette';
 
 /**
@@ -106,6 +107,33 @@ function SectionHeading({ title, aside }: { title: string; aside?: string }) {
   );
 }
 
+/**
+ * A section that stays folded until it is wanted.
+ *
+ * The Overview leads with today; the slower-moving panels sit in these so the
+ * page opens as a short briefing. Native <details>, so it works from the keyboard
+ * and with a screen reader without any state of its own.
+ */
+function Fold({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
+  return (
+    <details className="tr-fold" style={{ borderTop: RULE }}>
+      <summary style={{
+        display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 16,
+        padding: '20px 0', cursor: 'pointer', listStyle: 'none',
+      }}>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+          <span className="tr-fold-mark" aria-hidden="true" style={{ fontSize: 14, color: MUTED, width: 12 }}>+</span>
+          <span style={{ ...display(22), margin: 0 }}>{title}</span>
+        </span>
+        {aside && (
+          <span style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: MUTED }}>{aside}</span>
+        )}
+      </summary>
+      <div className="tr-fold-body" style={{ paddingBottom: 40 }}>{children}</div>
+    </details>
+  );
+}
+
 /** The segmented control the design uses for every tab row. */
 function Segmented({
   items, size = 'md',
@@ -129,7 +157,7 @@ function Segmented({
             letterSpacing: '0.04em',
             borderRight: RULE,
             background: t.active ? INK : 'transparent',
-            color: t.active ? '#FAFAF8' : SOFT,
+            color: t.active ? ON_ACCENT : SOFT,
             transition: 'background 150ms',
           }}
         >
@@ -572,10 +600,13 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
             <span>Study &amp; today</span>
           </Link>
         </nav>
-        <div style={{ marginTop: 'auto', padding: CARD_PAD, borderTop: RULE }}>
+        <div style={{ marginTop: 'auto', padding: `20px ${CARD_PAD}px 0` }}>
+          <ThemeToggle />
+        </div>
+        <div style={{ marginTop: 20, padding: CARD_PAD, borderTop: RULE }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{
-              width: 36, height: 36, borderRadius: '50%', background: '#E9C0D0',
+              width: 36, height: 36, borderRadius: '50%', background: AVATAR,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontFamily: 'var(--font-display)', fontSize: 15, color: INK,
             }}>
@@ -858,6 +889,9 @@ function PeriodView({ pv }: { pv: TrainingVals['periodView'] }) {
 function Dashboard({ v }: { v: TrainingVals }) {
   return (
     <div>
+      {/* Today first: what to know, what was eaten, what was trained. Everything
+          slower-moving is folded below and opens on demand, so the page reads
+          as a briefing rather than a wall of panels. */}
       {/* The brief already decides what is worth saying about yesterday, so the
           dashboard surfaces that rather than forming a second opinion beside it. */}
       {v.brief.ok && (v.brief.cues.length > 0 || v.brief.staleNote) && (
@@ -879,256 +913,6 @@ function Dashboard({ v }: { v: TrainingVals }) {
           </div>
         </section>
       )}
-
-      <PeriodView pv={v.periodView} />
-
-      <section style={{ ...card, marginTop: SECTION_GAP }}>
-        <div className="training-split" style={{ display: 'grid', gridTemplateColumns: '1.05fr 1fr' }}>
-          <div style={{ padding: PANEL_PAD, borderRight: RULE }}>
-            <Eyebrow>Fitness overview</Eyebrow>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20, marginTop: 18 }}>
-              <Figure value={v.overall} style={{ ...display(76, PLUM), lineHeight: 0.9, letterSpacing: '-0.02em' }} />
-              <div style={{ paddingBottom: 10 }}>
-                <div style={{ fontSize: 13, color: MUTED }}>/ 100</div>
-                <div style={{ fontSize: 13, color: v.overallDeltaColor, marginTop: 4 }}>{v.overallDelta}</div>
-              </div>
-            </div>
-            {v.movers.length > 0 && (
-              <div style={{ marginTop: 22, paddingTop: 18, borderTop: RULE_SOFT }}>
-                <div style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: MUTED }}>
-                  What moved
-                </div>
-                <div style={{ display: 'flex', gap: 22, marginTop: 12, flexWrap: 'wrap' }}>
-                  {v.movers.map((m) => (
-                    <div key={m.label}>
-                      <div style={{ fontSize: 12, color: INK }}>{m.label}</div>
-                      <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginTop: 3 }}>
-                        <span style={{ fontFamily: 'var(--font-display)', fontSize: 17, color: m.color }}>{m.text}</span>
-                        <span style={{ fontSize: 11, color: MUTED }}>{m.from} → {m.to}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            <p style={{ fontSize: 14, lineHeight: 1.75, color: SOFT, margin: '24px 0 0', maxWidth: '46ch', textWrap: 'pretty' }}>
-              Fitness is a combination of strength, cardiovascular fitness, activity, nutrition,
-              recovery and consistency. No single dimension carries the score, and a dimension with
-              nothing logged is left out rather than counted as zero.
-            </p>
-            <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {v.dims.map((d) => (
-                <div key={d.label}>
-                  <button
-                    type="button"
-                    onClick={d.toggle}
-                    aria-expanded={d.open}
-                    className="hv-tab"
-                    style={{
-                      all: 'unset', cursor: 'pointer', display: 'block', width: '100%',
-                      boxSizing: 'border-box', padding: '9px 10px 11px', margin: '0 -10px',
-                      transition: 'background 150ms',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 13, color: INK }}>
-                      <span style={{ display: 'flex', alignItems: 'baseline', gap: 7 }}>
-                        <span style={{ fontSize: 9, color: MUTED, transform: d.open ? 'rotate(90deg)' : 'none', display: 'inline-block', transition: 'transform 160ms' }}>▶</span>
-                        {d.label}
-                      </span>
-                      <span style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
-                        <span style={{ fontFamily: 'var(--font-display)', fontSize: 17 }}>{d.score}</span>
-                        <span style={{ fontSize: 11, color: d.deltaColor, minWidth: 44, textAlign: 'right' }}>{d.delta}</span>
-                      </span>
-                    </div>
-                    <div style={{ height: 3, background: TRACK, marginTop: 7 }}>
-                      <div style={{ height: 3, width: d.pct, background: d.bar, transition: 'width 320ms cubic-bezier(0.4,0,0.2,1)' }} />
-                    </div>
-                  </button>
-
-                  {d.open && (
-                    <div style={{ padding: '14px 0 18px 16px', borderLeft: `1px solid ${TRACK_PREV}`, margin: '4px 0 8px 2px' }}>
-                      {d.parts.map((p) => (
-                        <div key={p.label} style={{ marginBottom: 14 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-                            <span style={{ fontSize: 12.5, color: INK }}>{p.label}</span>
-                            <span style={{ fontSize: 12, color: p.color, fontFamily: 'var(--font-display)' }}>{p.valueLabel}</span>
-                          </div>
-                          <div style={{ height: 2, background: TRACK, marginTop: 6 }}>
-                            <div style={{ height: 2, width: p.pct, background: p.color }} />
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 5 }}>
-                            <span style={{ fontSize: 11, color: SOFT, lineHeight: 1.5 }}>{p.detail}</span>
-                            <span style={{ fontSize: 10.5, color: MUTED, flexShrink: 0 }}>{p.weightLabel}</span>
-                          </div>
-                        </div>
-                      ))}
-                      {d.missingNote && (
-                        <div style={{ fontSize: 11.5, color: MUTED, fontStyle: 'italic', lineHeight: 1.6, marginTop: 10 }}>
-                          {d.missingNote}
-                        </div>
-                      )}
-                      {d.lever && (
-                        <div style={{ fontSize: 12, color: INK, lineHeight: 1.6, marginTop: 10, paddingTop: 10, borderTop: RULE_SOFT }}>
-                          {d.lever}
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        onClick={d.openScreen}
-                        style={{
-                          all: 'unset', cursor: 'pointer', marginTop: 12, fontSize: 11.5,
-                          color: PLUM, borderBottom: `1px solid ${TRACK_PREV}`,
-                        }}
-                      >
-                        Open {d.screen} →
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div style={{ padding: PANEL_PAD, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: TINT }}>
-            <div style={{ ...eyebrow, alignSelf: 'flex-start' }}>Six dimensions</div>
-            <svg
-              viewBox="0 0 420 360"
-              style={{ width: '100%', maxWidth: 420, marginTop: 8 }}
-              role="img"
-              aria-label={`Radar of six dimensions: ${v.dims.map((d) => `${d.label} ${d.score}`).join(', ')}`}
-            >
-              <g fill="none" stroke="rgba(34,28,36,0.09)" strokeWidth="0.5">
-                {v.radarRings.map((r, i) => <polygon key={i} points={r.points} />)}
-              </g>
-              <g stroke="rgba(34,28,36,0.07)" strokeWidth="0.5">
-                {v.radarSpokes.map((sp, i) => <line key={i} x1={sp.x1} y1={sp.y1} x2={sp.x2} y2={sp.y2} />)}
-              </g>
-              <polygon points={v.radarPrev} fill="none" stroke={PINK_LINE} strokeWidth="1" strokeDasharray="3 3" />
-              <polygon points={v.radarNow} fill={PLUM_FILL} stroke={PLUM} strokeWidth="1.25" />
-              <g>{v.radarDots.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="2.75" fill={PLUM} />)}</g>
-              <g fontFamily="Inter, sans-serif" fontSize="10.5" fill={SOFT}>
-                {v.radarLabels.map((l, i) => (
-                  <text key={i} x={l.x} y={l.y} textAnchor={l.anchor}>{l.label}</text>
-                ))}
-              </g>
-            </svg>
-            <div style={{ display: 'flex', gap: 20, fontSize: 11, color: MUTED, marginTop: 4 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={{ width: 16, height: 1.5, background: PLUM }} />This period
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={{ width: 16, height: 0, borderTop: `1px dashed ${PINK_LINE}` }} />Previous
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* The ribbon gets its own width — six rows of twelve months were cramped
-          in a side panel, and the whole point is reading across them. */}
-      <section style={{ ...card, marginTop: GRID_GAP, padding: PANEL_PAD }}>
-        <Ribbon ribbon={v.ribbon} />
-      </section>
-
-      <div className="training-split-3" style={{ ...card, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', marginTop: GRID_GAP }}>
-        {v.topCards.map((c) => (
-          <div key={c.eyebrow} style={{ padding: '30px 34px', borderRight: RULE }}>
-            <Eyebrow>{c.eyebrow}</Eyebrow>
-            <div style={{ fontSize: 13, color: INK, marginTop: 14 }}>{c.label}</div>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, marginTop: 6 }}>
-              <Figure value={c.value} style={display(40)} />
-              <span style={{ fontSize: 13, color: MUTED, paddingBottom: 5 }}>{c.unit}</span>
-            </div>
-            <div style={{ fontSize: 12, color: c.trendColor, marginTop: 8 }}>{c.trend}</div>
-            <div style={{ marginTop: 16 }}>
-              <Sparkline path={c.spark} stroke={SPARK} label={`${c.label} over ${v.rangeLabel}`} />
-            </div>
-            <div style={{ fontSize: 12.5, color: SOFT, marginTop: 12, lineHeight: 1.65 }}>{c.note}</div>
-          </div>
-        ))}
-      </div>
-
-      <section style={{ marginTop: SECTION_GAP }}>
-        <SectionHeading title="Multi-dimensional progress" aside={v.againstLabel} />
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={{ ...th(), paddingLeft: 0 }}>Dimension</th>
-              <th style={{ ...th(), width: '36%' }}>Movement</th>
-              <th style={th('right')}>Previous</th>
-              <th style={th('right')}>Current</th>
-              <th style={{ ...th('right'), paddingRight: 0 }}>Change</th>
-            </tr>
-          </thead>
-          <tbody>
-            {v.dims.map((d) => (
-              <tr key={d.label}>
-                <td style={{ ...td, paddingLeft: 0, fontSize: 14, color: INK }}>{d.label}</td>
-                <td style={td}>
-                  <div style={{ position: 'relative', height: 6, background: TRACK }}>
-                    <div style={{ position: 'absolute', top: 0, left: 0, height: 6, width: d.prevPct, background: TRACK_PREV }} />
-                    <div style={{ position: 'absolute', top: 0, left: 0, height: 6, width: d.pct, background: d.bar }} />
-                  </div>
-                </td>
-                <td style={{ ...td, textAlign: 'right', fontSize: 14, color: MUTED }}>{d.prev}</td>
-                <td style={{ ...td, textAlign: 'right', fontFamily: 'var(--font-display)', fontSize: 19, color: PLUM }}>{d.score}</td>
-                <td style={{ ...td, textAlign: 'right', paddingRight: 0, color: d.deltaColor }}>{d.delta}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p style={{ fontSize: 12, fontStyle: 'italic', color: MUTED, margin: '16px 0 0' }}>{v.dimNote}</p>
-      </section>
-
-      <section className="training-pair" style={{ marginTop: SECTION_GAP, display: 'grid', gridTemplateColumns: '1.45fr 1fr', gap: GRID_GAP }}>
-        <div style={{ ...card, padding: CARD_PAD }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
-            <div>
-              <Eyebrow>Body composition — one of six dimensions</Eyebrow>
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginTop: 14 }}>
-                <Figure value={v.bodyValue} style={display(44)} />
-                <span style={{ fontSize: 14, color: MUTED, paddingBottom: 6 }}>{v.bodyUnit}</span>
-              </div>
-              <div style={{ fontSize: 13, color: SOFT, marginTop: 8 }}>{v.bodyDelta}</div>
-            </div>
-            <Segmented items={v.bodyTabs} size="sm" />
-          </div>
-          <div style={{ marginTop: 22 }}>
-            <LineSeries
-              marks={v.bodyPoints}
-              path={v.bodyPath}
-              area={v.bodyArea}
-              width={680}
-              height={166}
-              gridY={[24, 83, 142]}
-              fill={PLUM_FILL_FAINT}
-              hint={`${v.bodyCount} weigh-ins, ${v.bodyStart} to ${v.bodyEnd} — hover to read one`}
-            />
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, marginTop: 4, gap: 12 }}>
-            <span>{v.bodyStart}</span>
-            <span>{v.bodyMin} – {v.bodyMax}</span>
-            <span>{v.bodyEnd}</span>
-          </div>
-          <div style={{ fontSize: 11.5, color: MUTED, marginTop: 10 }}>{v.bodySpanNote}</div>
-          <p style={{ fontSize: 12.5, lineHeight: 1.75, color: SOFT, margin: '22px 0 0', paddingTop: 20, borderTop: RULE, textWrap: 'pretty' }}>
-            {v.bodyNote}
-          </p>
-        </div>
-        <div style={{ ...card, padding: CARD_PAD }}>
-          <Eyebrow>Measurements</Eyebrow>
-          <div style={{ marginTop: 22, display: 'flex', flexDirection: 'column' }}>
-            {v.measurements.map((m) => (
-              <div key={m.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: `${ROW_Y}px 0`, borderBottom: RULE_SOFT }}>
-                <span style={{ fontSize: 13, color: SOFT }}>{m.label}</span>
-                <span style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: INK }}>{m.value}</span>
-                  <span style={{ fontSize: 11, color: m.color, minWidth: 62, textAlign: 'right' }}>{m.change}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="training-pair" style={{ marginTop: SECTION_GAP, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: GRID_GAP }}>
         <div style={{ ...card, padding: CARD_PAD }}>
@@ -1175,176 +959,407 @@ function Dashboard({ v }: { v: TrainingVals }) {
         </div>
       </section>
 
-      <section style={{ ...card, marginTop: SECTION_GAP, padding: CARD_PAD }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: GRID_GAP, flexWrap: 'wrap' }}>
-          <div>
-            <Eyebrow>Consistency</Eyebrow>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, marginTop: 12 }}>
-              <Figure value={v.consistencyScore} style={display(44)} />
-              <span style={{ fontSize: 13, color: SOFT, paddingBottom: 7, fontStyle: 'italic' }}>{v.consistencyNote}</span>
+      <MuscleMapPanel m={v.muscleMap} />
+
+      <div style={{ marginTop: SECTION_GAP }}>
+        <Fold title="Score and trends" aside="six dimensions">
+          <section style={{ ...card, marginTop: SECTION_GAP }}>
+            <div className="training-split" style={{ display: 'grid', gridTemplateColumns: '1.05fr 1fr' }}>
+              <div style={{ padding: PANEL_PAD, borderRight: RULE }}>
+                <Eyebrow>Fitness overview</Eyebrow>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20, marginTop: 18 }}>
+                  <Figure value={v.overall} style={{ ...display(76, PLUM), lineHeight: 0.9, letterSpacing: '-0.02em' }} />
+                  <div style={{ paddingBottom: 10 }}>
+                    <div style={{ fontSize: 13, color: MUTED }}>/ 100</div>
+                    <div style={{ fontSize: 13, color: v.overallDeltaColor, marginTop: 4 }}>{v.overallDelta}</div>
+                  </div>
+                </div>
+                {v.movers.length > 0 && (
+                  <div style={{ marginTop: 22, paddingTop: 18, borderTop: RULE_SOFT }}>
+                    <div style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: MUTED }}>
+                      What moved
+                    </div>
+                    <div style={{ display: 'flex', gap: 22, marginTop: 12, flexWrap: 'wrap' }}>
+                      {v.movers.map((m) => (
+                        <div key={m.label}>
+                          <div style={{ fontSize: 12, color: INK }}>{m.label}</div>
+                          <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginTop: 3 }}>
+                            <span style={{ fontFamily: 'var(--font-display)', fontSize: 17, color: m.color }}>{m.text}</span>
+                            <span style={{ fontSize: 11, color: MUTED }}>{m.from} → {m.to}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <p style={{ fontSize: 14, lineHeight: 1.75, color: SOFT, margin: '24px 0 0', maxWidth: '46ch', textWrap: 'pretty' }}>
+                  Fitness is a combination of strength, cardiovascular fitness, activity, nutrition,
+                  recovery and consistency. No single dimension carries the score, and a dimension with
+                  nothing logged is left out rather than counted as zero.
+                </p>
+                <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {v.dims.map((d) => (
+                    <div key={d.label}>
+                      <button
+                        type="button"
+                        onClick={d.toggle}
+                        aria-expanded={d.open}
+                        className="hv-tab"
+                        style={{
+                          all: 'unset', cursor: 'pointer', display: 'block', width: '100%',
+                          boxSizing: 'border-box', padding: '9px 10px 11px', margin: '0 -10px',
+                          transition: 'background 150ms',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 13, color: INK }}>
+                          <span style={{ display: 'flex', alignItems: 'baseline', gap: 7 }}>
+                            <span style={{ fontSize: 9, color: MUTED, transform: d.open ? 'rotate(90deg)' : 'none', display: 'inline-block', transition: 'transform 160ms' }}>▶</span>
+                            {d.label}
+                          </span>
+                          <span style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
+                            <span style={{ fontFamily: 'var(--font-display)', fontSize: 17 }}>{d.score}</span>
+                            <span style={{ fontSize: 11, color: d.deltaColor, minWidth: 44, textAlign: 'right' }}>{d.delta}</span>
+                          </span>
+                        </div>
+                        <div style={{ height: 3, background: TRACK, marginTop: 7 }}>
+                          <div style={{ height: 3, width: d.pct, background: d.bar, transition: 'width 320ms cubic-bezier(0.4,0,0.2,1)' }} />
+                        </div>
+                      </button>
+
+                      {d.open && (
+                        <div style={{ padding: '14px 0 18px 16px', borderLeft: `1px solid ${TRACK_PREV}`, margin: '4px 0 8px 2px' }}>
+                          {d.parts.map((p) => (
+                            <div key={p.label} style={{ marginBottom: 14 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+                                <span style={{ fontSize: 12.5, color: INK }}>{p.label}</span>
+                                <span style={{ fontSize: 12, color: p.color, fontFamily: 'var(--font-display)' }}>{p.valueLabel}</span>
+                              </div>
+                              <div style={{ height: 2, background: TRACK, marginTop: 6 }}>
+                                <div style={{ height: 2, width: p.pct, background: p.color }} />
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 5 }}>
+                                <span style={{ fontSize: 11, color: SOFT, lineHeight: 1.5 }}>{p.detail}</span>
+                                <span style={{ fontSize: 10.5, color: MUTED, flexShrink: 0 }}>{p.weightLabel}</span>
+                              </div>
+                            </div>
+                          ))}
+                          {d.missingNote && (
+                            <div style={{ fontSize: 11.5, color: MUTED, fontStyle: 'italic', lineHeight: 1.6, marginTop: 10 }}>
+                              {d.missingNote}
+                            </div>
+                          )}
+                          {d.lever && (
+                            <div style={{ fontSize: 12, color: INK, lineHeight: 1.6, marginTop: 10, paddingTop: 10, borderTop: RULE_SOFT }}>
+                              {d.lever}
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={d.openScreen}
+                            style={{
+                              all: 'unset', cursor: 'pointer', marginTop: 12, fontSize: 11.5,
+                              color: PLUM, borderBottom: `1px solid ${TRACK_PREV}`,
+                            }}
+                          >
+                            Open {d.screen} →
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div style={{ padding: PANEL_PAD, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: TINT }}>
+                <div style={{ ...eyebrow, alignSelf: 'flex-start' }}>Six dimensions</div>
+                <svg
+                  viewBox="0 0 420 360"
+                  style={{ width: '100%', maxWidth: 420, marginTop: 8 }}
+                  role="img"
+                  aria-label={`Radar of six dimensions: ${v.dims.map((d) => `${d.label} ${d.score}`).join(', ')}`}
+                >
+                  <g fill="none" stroke="rgba(34,28,36,0.09)" strokeWidth="0.5">
+                    {v.radarRings.map((r, i) => <polygon key={i} points={r.points} />)}
+                  </g>
+                  <g stroke="rgba(34,28,36,0.07)" strokeWidth="0.5">
+                    {v.radarSpokes.map((sp, i) => <line key={i} x1={sp.x1} y1={sp.y1} x2={sp.x2} y2={sp.y2} />)}
+                  </g>
+                  <polygon points={v.radarPrev} fill="none" stroke={PINK_LINE} strokeWidth="1" strokeDasharray="3 3" />
+                  <polygon points={v.radarNow} fill={PLUM_FILL} stroke={PLUM} strokeWidth="1.25" />
+                  <g>{v.radarDots.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="2.75" fill={PLUM} />)}</g>
+                  <g fontFamily="Inter, sans-serif" fontSize="10.5" fill={SOFT}>
+                    {v.radarLabels.map((l, i) => (
+                      <text key={i} x={l.x} y={l.y} textAnchor={l.anchor}>{l.label}</text>
+                    ))}
+                  </g>
+                </svg>
+                <div style={{ display: 'flex', gap: 20, fontSize: 11, color: MUTED, marginTop: 4 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <span style={{ width: 16, height: 1.5, background: PLUM }} />This period
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <span style={{ width: 16, height: 0, borderTop: `1px dashed ${PINK_LINE}` }} />Previous
+                  </span>
+                </div>
+              </div>
             </div>
-          </div>
-          <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
-            {v.adherence.map((a) => (
-              <div key={a.label}>
-                <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>{a.label}</div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, color: INK, marginTop: 5 }}>{a.value}</div>
+          </section>
+
+          {/* The ribbon gets its own width — six rows of twelve months were cramped
+              in a side panel, and the whole point is reading across them. */}
+          <section style={{ ...card, marginTop: GRID_GAP, padding: PANEL_PAD }}>
+            <Ribbon ribbon={v.ribbon} />
+          </section>
+
+          <div className="training-split-3" style={{ ...card, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', marginTop: GRID_GAP }}>
+            {v.topCards.map((c) => (
+              <div key={c.eyebrow} style={{ padding: '30px 34px', borderRight: RULE }}>
+                <Eyebrow>{c.eyebrow}</Eyebrow>
+                <div style={{ fontSize: 13, color: INK, marginTop: 14 }}>{c.label}</div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, marginTop: 6 }}>
+                  <Figure value={c.value} style={display(40)} />
+                  <span style={{ fontSize: 13, color: MUTED, paddingBottom: 5 }}>{c.unit}</span>
+                </div>
+                <div style={{ fontSize: 12, color: c.trendColor, marginTop: 8 }}>{c.trend}</div>
+                <div style={{ marginTop: 16 }}>
+                  <Sparkline path={c.spark} stroke={SPARK} label={`${c.label} over ${v.rangeLabel}`} />
+                </div>
+                <div style={{ fontSize: 12.5, color: SOFT, marginTop: 12, lineHeight: 1.65 }}>{c.note}</div>
               </div>
             ))}
           </div>
-        </div>
-        <div style={{ display: 'flex', gap: 40, marginTop: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-          <div style={{ overflowX: 'auto', paddingBottom: 4 }}>
-            <div style={{ display: 'flex', gap: HEAT_GAP, alignItems: 'flex-start' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: HEAT_GAP, marginRight: 10 }}>
-                {v.dayLabels.map((d, i) => (
-                  <div key={i} style={{ height: HEAT_CELL, fontSize: 9.5, lineHeight: `${HEAT_CELL}px`, color: MUTED, width: 26 }}>{d}</div>
-                ))}
-              </div>
-              {v.heatmap.map((week) => (
-                <div key={week.key} style={{ display: 'flex', flexDirection: 'column', gap: HEAT_GAP }}>
-                  {week.days.map((day) => (
-                    <button
-                      key={day.key}
-                      type="button"
-                      onClick={day.select}
-                      disabled={day.future}
-                      aria-pressed={day.selected}
-                      aria-label={day.tip || 'No data'}
-                      title={day.tip}
-                      style={{
-                        all: 'unset', boxSizing: 'border-box', display: 'block',
-                        cursor: day.future ? 'default' : 'pointer',
-                        width: HEAT_CELL, height: HEAT_CELL, background: day.color,
-                        border: day.selected
-                          ? `1.5px solid ${PLUM}`
-                          : day.color === 'transparent'
-                            ? '0.5px dashed rgba(34,28,36,0.07)'
-                            : '0.5px solid rgba(34,28,36,0.06)',
-                      }}
-                    />
-                  ))}
+        </Fold>
+
+        <Fold title="This week, day by day" aside="steps and sessions">
+          <PeriodView pv={v.periodView} />
+        </Fold>
+
+        <Fold title="Body composition" aside="weight and measurements">
+          <section className="training-pair" style={{ marginTop: SECTION_GAP, display: 'grid', gridTemplateColumns: '1.45fr 1fr', gap: GRID_GAP }}>
+            <div style={{ ...card, padding: CARD_PAD }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
+                <div>
+                  <Eyebrow>Body composition — one of six dimensions</Eyebrow>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginTop: 14 }}>
+                    <Figure value={v.bodyValue} style={display(44)} />
+                    <span style={{ fontSize: 14, color: MUTED, paddingBottom: 6 }}>{v.bodyUnit}</span>
+                  </div>
+                  <div style={{ fontSize: 13, color: SOFT, marginTop: 8 }}>{v.bodyDelta}</div>
                 </div>
-              ))}
-            </div>
-            {/* The month strip is pinned to the grid's exact width so its labels
-                sit under the weeks they name rather than drifting past them. */}
-            <div style={{
-              display: 'flex', justifyContent: 'space-between',
-              fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED,
-              marginTop: 14, marginLeft: 26 + 10, width: HEAT_WEEKS * (HEAT_CELL + HEAT_GAP) - HEAT_GAP,
-            }}>
-              {v.heatMonths.map((m, i) => <span key={i}>{m}</span>)}
-            </div>
-          </div>
-          <div style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.85, maxWidth: 210, paddingTop: 2 }}>
-            <div>Each square is one day.</div>
-            <div>Darker means more work logged — strength, cardio or steps.</div>
-            <div style={{ marginTop: 10, color: SOFT }}>Select one to open it.</div>
-          </div>
-        </div>
-
-        {/* The same panel the calendar opens. Both plot the same days, so
-            selecting one should not behave differently for being a square. */}
-        {v.dayDetail && (
-          <div style={{ marginTop: 26, paddingTop: 22, borderTop: RULE }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-              <div style={display(20)}>{v.dayDetail.label}</div>
-              <span style={{ display: 'flex', gap: 8 }}>
-                <button
-                  type="button" onClick={v.dayDetail.openSessions} className="hv-tab"
-                  style={{
-                    all: 'unset', cursor: 'pointer', padding: '4px 11px', fontSize: 11.5,
-                    color: PLUM, border: RULE, background: CARD,
-                  }}
-                >
-                  All sessions →
-                </button>
-                <button
-                  type="button" onClick={v.dayDetail.close} className="hv-tab"
-                  style={{
-                    all: 'unset', cursor: 'pointer', padding: '4px 11px', fontSize: 11.5,
-                    color: SOFT, border: RULE, background: CARD,
-                  }}
-                >
-                  Close
-                </button>
-              </span>
-            </div>
-
-            <div style={{
-              display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(108px, 1fr))',
-              marginTop: 16, borderTop: RULE_SOFT,
-            }}>
-              {v.dayDetail.metrics.map((m) => (
-                <div key={m.label} style={{ padding: '14px 14px 14px 0' }}>
-                  <div style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>{m.label}</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: INK, marginTop: 5 }}>{m.value}</div>
-                </div>
-              ))}
-            </div>
-
-            {v.dayDetail.empty ? (
-              <div style={{ fontSize: 12.5, color: MUTED, fontStyle: 'italic', marginTop: 14 }}>
-                No session logged on this day.
+                <Segmented items={v.bodyTabs} size="sm" />
               </div>
-            ) : (
-              <div style={{ marginTop: 12, paddingTop: 14, borderTop: RULE_SOFT }}>
-                {v.dayDetail.sessions.map((sn) => (
-                  <div key={sn.key} style={{
-                    display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-                    gap: 14, padding: '10px 0', borderBottom: RULE_SOFT, flexWrap: 'wrap',
-                  }}>
-                    <span style={{ display: 'flex', alignItems: 'baseline', gap: 9 }}>
-                      <span style={{
-                        width: 6, height: 6, flexShrink: 0,
-                        background: sn.kind === 'Cardio' ? PINK : sn.kind === 'Other' ? MUTED : PLUM,
-                      }} />
-                      <span style={{ fontSize: 13, color: INK }}>{sn.name}</span>
+              <div style={{ marginTop: 22 }}>
+                <LineSeries
+                  marks={v.bodyPoints}
+                  path={v.bodyPath}
+                  area={v.bodyArea}
+                  width={680}
+                  height={166}
+                  gridY={[24, 83, 142]}
+                  fill={PLUM_FILL_FAINT}
+                  hint={`${v.bodyCount} weigh-ins, ${v.bodyStart} to ${v.bodyEnd} — hover to read one`}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, marginTop: 4, gap: 12 }}>
+                <span>{v.bodyStart}</span>
+                <span>{v.bodyMin} – {v.bodyMax}</span>
+                <span>{v.bodyEnd}</span>
+              </div>
+              <div style={{ fontSize: 11.5, color: MUTED, marginTop: 10 }}>{v.bodySpanNote}</div>
+              <p style={{ fontSize: 12.5, lineHeight: 1.75, color: SOFT, margin: '22px 0 0', paddingTop: 20, borderTop: RULE, textWrap: 'pretty' }}>
+                {v.bodyNote}
+              </p>
+            </div>
+            <div style={{ ...card, padding: CARD_PAD }}>
+              <Eyebrow>Measurements</Eyebrow>
+              <div style={{ marginTop: 22, display: 'flex', flexDirection: 'column' }}>
+                {v.measurements.map((m) => (
+                  <div key={m.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: `${ROW_Y}px 0`, borderBottom: RULE_SOFT }}>
+                    <span style={{ fontSize: 13, color: SOFT }}>{m.label}</span>
+                    <span style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+                      <span style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: INK }}>{m.value}</span>
+                      <span style={{ fontSize: 11, color: m.color, minWidth: 62, textAlign: 'right' }}>{m.change}</span>
                     </span>
-                    <span style={{ fontSize: 12, color: SOFT }}>{sn.detail}</span>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
-        )}
-      </section>
+            </div>
+          </section>
+        </Fold>
 
-      <MuscleMapPanel m={v.muscleMap} />
-
-      <section className="training-pair" style={{ marginTop: SECTION_GAP, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: GRID_GAP }}>
-        <div>
-          <h2 style={{ ...display(24), margin: '0 0 4px' }}>Progress timeline</h2>
-          <div style={{ borderTop: RULE, marginTop: 14 }}>
-            {v.timeline.length === 0 && (
-              <Empty title="Nothing to show yet." note="Log a session and the moments that moved the score appear here." />
-            )}
-            {v.timeline.map((t) => (
-              <div key={t.key} style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: 16, padding: '20px 0', borderBottom: RULE_SOFT }}>
-                <div style={{ fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: MUTED, paddingTop: 2 }}>{t.date}</div>
-                <div>
-                  <div style={{ fontSize: 14, color: INK }}>{t.title}</div>
-                  <div style={{ fontSize: 12.5, color: SOFT, marginTop: 6, lineHeight: 1.65 }}>{t.detail}</div>
+        <Fold title="Consistency" aside="every day, at a glance">
+          <section style={{ ...card, marginTop: SECTION_GAP, padding: CARD_PAD }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: GRID_GAP, flexWrap: 'wrap' }}>
+              <div>
+                <Eyebrow>Consistency</Eyebrow>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, marginTop: 12 }}>
+                  <Figure value={v.consistencyScore} style={display(44)} />
+                  <span style={{ fontSize: 13, color: SOFT, paddingBottom: 7, fontStyle: 'italic' }}>{v.consistencyNote}</span>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <h2 style={{ ...display(24), margin: '0 0 4px' }}>Personal records</h2>
-          <div style={{ ...card, display: 'grid', gridTemplateColumns: '1fr 1fr', marginTop: 14 }}>
-            {v.prs.map((p) => (
-              <div key={p.key} style={{ padding: 24, borderRight: RULE_SOFT, borderBottom: RULE_SOFT }}>
-                <div style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTED }}>{p.kind}</div>
-                <div style={{ fontSize: 13, color: INK, marginTop: 10 }}>{p.name}</div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: INK, marginTop: 4 }}>{p.value}</div>
-                <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>{p.date}</div>
+              <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
+                {v.adherence.map((a) => (
+                  <div key={a.label}>
+                    <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>{a.label}</div>
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, color: INK, marginTop: 5 }}>{a.value}</div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
+            <div style={{ display: 'flex', gap: 40, marginTop: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+              <div style={{ overflowX: 'auto', paddingBottom: 4 }}>
+                <div style={{ display: 'flex', gap: HEAT_GAP, alignItems: 'flex-start' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: HEAT_GAP, marginRight: 10 }}>
+                    {v.dayLabels.map((d, i) => (
+                      <div key={i} style={{ height: HEAT_CELL, fontSize: 9.5, lineHeight: `${HEAT_CELL}px`, color: MUTED, width: 26 }}>{d}</div>
+                    ))}
+                  </div>
+                  {v.heatmap.map((week) => (
+                    <div key={week.key} style={{ display: 'flex', flexDirection: 'column', gap: HEAT_GAP }}>
+                      {week.days.map((day) => (
+                        <button
+                          key={day.key}
+                          type="button"
+                          onClick={day.select}
+                          disabled={day.future}
+                          aria-pressed={day.selected}
+                          aria-label={day.tip || 'No data'}
+                          title={day.tip}
+                          style={{
+                            all: 'unset', boxSizing: 'border-box', display: 'block',
+                            cursor: day.future ? 'default' : 'pointer',
+                            width: HEAT_CELL, height: HEAT_CELL, background: day.color,
+                            border: day.selected
+                              ? `1.5px solid ${PLUM}`
+                              : day.color === 'transparent'
+                                ? '0.5px dashed rgba(34,28,36,0.07)'
+                                : '0.5px solid rgba(34,28,36,0.06)',
+                          }}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                {/* The month strip is pinned to the grid's exact width so its labels
+                    sit under the weeks they name rather than drifting past them. */}
+                <div style={{
+                  display: 'flex', justifyContent: 'space-between',
+                  fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED,
+                  marginTop: 14, marginLeft: 26 + 10, width: HEAT_WEEKS * (HEAT_CELL + HEAT_GAP) - HEAT_GAP,
+                }}>
+                  {v.heatMonths.map((m, i) => <span key={i}>{m}</span>)}
+                </div>
+              </div>
+              <div style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.85, maxWidth: 210, paddingTop: 2 }}>
+                <div>Each square is one day.</div>
+                <div>Darker means more work logged — strength, cardio or steps.</div>
+                <div style={{ marginTop: 10, color: SOFT }}>Select one to open it.</div>
+              </div>
+            </div>
+
+            {/* The same panel the calendar opens. Both plot the same days, so
+                selecting one should not behave differently for being a square. */}
+            {v.dayDetail && (
+              <div style={{ marginTop: 26, paddingTop: 22, borderTop: RULE }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+                  <div style={display(20)}>{v.dayDetail.label}</div>
+                  <span style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      type="button" onClick={v.dayDetail.openSessions} className="hv-tab"
+                      style={{
+                        all: 'unset', cursor: 'pointer', padding: '4px 11px', fontSize: 11.5,
+                        color: PLUM, border: RULE, background: CARD,
+                      }}
+                    >
+                      All sessions →
+                    </button>
+                    <button
+                      type="button" onClick={v.dayDetail.close} className="hv-tab"
+                      style={{
+                        all: 'unset', cursor: 'pointer', padding: '4px 11px', fontSize: 11.5,
+                        color: SOFT, border: RULE, background: CARD,
+                      }}
+                    >
+                      Close
+                    </button>
+                  </span>
+                </div>
+
+                <div style={{
+                  display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(108px, 1fr))',
+                  marginTop: 16, borderTop: RULE_SOFT,
+                }}>
+                  {v.dayDetail.metrics.map((m) => (
+                    <div key={m.label} style={{ padding: '14px 14px 14px 0' }}>
+                      <div style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>{m.label}</div>
+                      <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: INK, marginTop: 5 }}>{m.value}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {v.dayDetail.empty ? (
+                  <div style={{ fontSize: 12.5, color: MUTED, fontStyle: 'italic', marginTop: 14 }}>
+                    No session logged on this day.
+                  </div>
+                ) : (
+                  <div style={{ marginTop: 12, paddingTop: 14, borderTop: RULE_SOFT }}>
+                    {v.dayDetail.sessions.map((sn) => (
+                      <div key={sn.key} style={{
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
+                        gap: 14, padding: '10px 0', borderBottom: RULE_SOFT, flexWrap: 'wrap',
+                      }}>
+                        <span style={{ display: 'flex', alignItems: 'baseline', gap: 9 }}>
+                          <span style={{
+                            width: 6, height: 6, flexShrink: 0,
+                            background: sn.kind === 'Cardio' ? PINK : sn.kind === 'Other' ? MUTED : PLUM,
+                          }} />
+                          <span style={{ fontSize: 13, color: INK }}>{sn.name}</span>
+                        </span>
+                        <span style={{ fontSize: 12, color: SOFT }}>{sn.detail}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        </Fold>
+
+        <Fold title="Timeline and records" aside="milestones and bests">
+          <section className="training-pair" style={{ marginTop: SECTION_GAP, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: GRID_GAP }}>
+            <div>
+              <h2 style={{ ...display(24), margin: '0 0 4px' }}>Progress timeline</h2>
+              <div style={{ borderTop: RULE, marginTop: 14 }}>
+                {v.timeline.length === 0 && (
+                  <Empty title="Nothing to show yet." note="Log a session and the moments that moved the score appear here." />
+                )}
+                {v.timeline.map((t) => (
+                  <div key={t.key} style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: 16, padding: '20px 0', borderBottom: RULE_SOFT }}>
+                    <div style={{ fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: MUTED, paddingTop: 2 }}>{t.date}</div>
+                    <div>
+                      <div style={{ fontSize: 14, color: INK }}>{t.title}</div>
+                      <div style={{ fontSize: 12.5, color: SOFT, marginTop: 6, lineHeight: 1.65 }}>{t.detail}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h2 style={{ ...display(24), margin: '0 0 4px' }}>Personal records</h2>
+              <div style={{ ...card, display: 'grid', gridTemplateColumns: '1fr 1fr', marginTop: 14 }}>
+                {v.prs.map((p) => (
+                  <div key={p.key} style={{ padding: 24, borderRight: RULE_SOFT, borderBottom: RULE_SOFT }}>
+                    <div style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTED }}>{p.kind}</div>
+                    <div style={{ fontSize: 13, color: INK, marginTop: 10 }}>{p.name}</div>
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: INK, marginTop: 4 }}>{p.value}</div>
+                    <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>{p.date}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </Fold>
+
+      </div>
     </div>
   );
 }
@@ -2109,7 +2124,7 @@ function Progress({ v }: { v: TrainingVals }) {
               </div>
               <div style={{ display: 'flex', height: 10, marginTop: 12, background: TRACK, overflow: 'hidden' }}>
                 <div style={{ width: `${b.fatShare}%`, background: PINK, transition: 'width 420ms cubic-bezier(0.4,0,0.2,1)' }} />
-                <div style={{ flex: 1, background: '#8E6FA3' }} />
+                <div style={{ flex: 1, background: PLUM_MID }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, marginTop: 8 }}>
                 <span>Fat</span><span>Lean</span>
@@ -2630,7 +2645,7 @@ function Goals({ v }: { v: TrainingVals }) {
         type="button" onClick={v.newGoal} aria-expanded={v.goalDraft} className="hv-solid"
         style={{
           all: 'unset', cursor: 'pointer', marginTop: GRID_GAP, padding: '13px 26px',
-          background: PLUM, color: '#FBF8FA', fontSize: 14, transition: 'background 200ms',
+          background: PLUM, color: ON_ACCENT, fontSize: 14, transition: 'background 200ms',
         }}
       >
         New goal →
@@ -3142,7 +3157,7 @@ function LiftForm({ lift }: { lift: TrainingVals['lift'] }) {
           style={{
             all: 'unset', cursor: lift.saving ? 'default' : 'pointer',
             padding: '11px 22px', background: lift.saving ? TRACK_PREV : PLUM,
-            color: '#FBF8FA', fontSize: 13, letterSpacing: '0.04em',
+            color: ON_ACCENT, fontSize: 13, letterSpacing: '0.04em',
             transition: 'background 200ms',
           }}
         >
@@ -3203,7 +3218,7 @@ function PlanStrip({ p }: { p: TrainingVals['plan'] }) {
                   style={{
                     all: 'unset', cursor: 'pointer', fontSize: 11,
                     padding: '4px 7px', margin: '0 -7px',
-                    color: d.planned === k.key ? '#FBF8FA' : MUTED,
+                    color: d.planned === k.key ? ON_ACCENT : MUTED,
                     background: d.planned === k.key ? PLUM : 'transparent',
                     transition: 'background 150ms',
                   }}

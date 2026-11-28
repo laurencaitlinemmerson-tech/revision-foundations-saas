@@ -11,59 +11,73 @@
  *
  * Green, amber and rose stay semantic on top of that — good, needs attention,
  * falling — so a colour never has to be read twice.
+ *
+ * Every value is a CSS variable defined in `training.css`, once for the light
+ * theme and once for the dark one, so the whole page changes theme in one place.
+ * Components keep importing these names; nothing should parse them as hex.
  */
 
+const v = (name: string) => `var(--tr-${name})`;
+
 /* Ground */
-export const PAPER = '#FAFAF8';
-export const SIDEBAR = '#F5F3F0';
-export const CARD = '#FFFFFF';
+export const PAPER = v('paper');
+export const SIDEBAR = v('sidebar');
+export const CARD = v('card');
 /** The soft panel tint behind the radar and a selected row. */
-export const TINT = '#FBF8F3';
+export const TINT = v('tint');
 /** An active nav row, lifted out of the sidebar on the faintest violet. */
-export const LILAC_HAZE = '#F3EFF8';
+export const LILAC_HAZE = v('lilac-haze');
 
 /* Type */
-export const INK = '#1A1815';
-export const SOFT = '#5A5750';
-export const MUTED = '#9C8878';
+export const INK = v('ink');
+export const SOFT = v('soft');
+export const MUTED = v('muted');
+/** Text set on a filled accent or ink surface: a solid button, an active tab. */
+export const ON_ACCENT = v('on-accent');
 
 /* The primary series — you, now. */
-export const PLUM = '#6A4A8F';
-export const PLUM_SOFT = '#9B85BE';
-export const PLUM_FILL = 'rgba(106, 74, 143, 0.10)';
-export const PLUM_FILL_FAINT = 'rgba(106, 74, 143, 0.055)';
+export const PLUM = v('plum');
+export const PLUM_SOFT = v('plum-soft');
+/** A third violet between the two, for a series that sits beside the primary. */
+export const PLUM_MID = v('plum-mid');
+export const PLUM_FILL = v('plum-fill');
+export const PLUM_FILL_FAINT = v('plum-fill-faint');
 
 /** The second series — the other person, a previous period, a shortfall. */
-export const PINK = '#C2497E';
-export const PINK_DEEP = '#8A2F58';
-export const PINK_SOFT = '#F0D8E4';
-export const PINK_LINE = '#D3B4C6';
-export const PINK_FILL = 'rgba(194, 73, 126, 0.09)';
+export const PINK = v('pink');
+export const PINK_DEEP = v('pink-deep');
+export const PINK_SOFT = v('pink-soft');
+export const PINK_LINE = v('pink-line');
+export const PINK_FILL = v('pink-fill');
+/** The operator's initial in the sidebar. */
+export const AVATAR = v('avatar');
 
 /** The target — a plan line, a goal, the level being measured against. */
-export const BLUE = '#3B6EA8';
-export const BLUE_SOFT = '#8FAED2';
-export const BLUE_LINE = '#7FA3CC';
-export const BLUE_FILL = 'rgba(59, 110, 168, 0.09)';
+export const BLUE = v('blue');
+export const BLUE_SOFT = v('blue-soft');
+export const BLUE_LINE = v('blue-line');
+export const BLUE_FILL = v('blue-fill');
 
 /* Chart furniture, tinted to the ground rather than left warm grey */
-export const TRACK = '#F1EDF5';
-export const TRACK_PREV = '#DFD6E8';
-export const SPARK = '#B9A9CE';
-export const RULE = '0.5px solid rgba(0, 0, 0, 0.08)';
-export const RULE_SOFT = '0.5px solid rgba(0, 0, 0, 0.06)';
+export const TRACK = v('track');
+export const TRACK_PREV = v('track-prev');
+export const SPARK = v('spark');
+/** The zero line under a diverging bar chart. */
+export const ZERO_LINE = v('zero-line');
+export const RULE = `0.5px solid ${v('rule')}`;
+export const RULE_SOFT = `0.5px solid ${v('rule-soft')}`;
 
 /* Semantic */
-export const GREEN = '#1E8A4D';
-export const AMBER = '#C8700A';
-export const ROSE = '#A14A57';
+export const GREEN = v('green');
+export const AMBER = v('amber');
+export const ROSE = v('rose');
 
 /** The activity heatmap ramp, palest to darkest — cream through to deep violet. */
-export const HEAT = ['#F3F0F2', '#E8DFF2', '#C7B2E0', '#9270C0', '#5B3B87'];
+export const HEAT = [v('heat-0'), v('heat-1'), v('heat-2'), v('heat-3'), v('heat-4')];
 
 /** Insight tag colours, as the design set them. */
-export const TAG_GOOD = '#1C7A67';
-export const TAG_WATCH = '#7A3F04';
+export const TAG_GOOD = v('tag-good');
+export const TAG_WATCH = v('tag-watch');
 export const TAG_INFO = BLUE;
 
 /**

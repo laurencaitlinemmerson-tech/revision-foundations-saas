@@ -1,6 +1,6 @@
 import { fitReadings } from '@/lib/fitness/regression';
 import type { WeighIn } from '../daily-log/data';
-import { AMBER, GREEN, MUTED, PINK, PLUM, ROSE, SOFT } from './palette';
+import { AMBER, GREEN, MUTED, PINK, PLUM, PLUM_MID, ROSE, SOFT } from './palette';
 
 /**
  * Body composition over time.
@@ -165,7 +165,7 @@ export function buildBodyAnalysis(weighIns: WeighIn[], rangeLabel: string): Body
   const series = [
     seriesOf(rows, 'weight', 'Weight', 'kg', PLUM, (r) => r.weight, true),
     seriesOf(rows, 'fat', 'Fat mass', 'kg', PINK, (r) => r.fat, true),
-    seriesOf(rows, 'lean', 'Lean mass', 'kg', '#8E6FA3', (r) => r.lean, false),
+    seriesOf(rows, 'lean', 'Lean mass', 'kg', PLUM_MID, (r) => r.lean, false),
     seriesOf(rows, 'pct', 'Body fat', '%', AMBER, (r) => r.pct, true),
   ].filter((x): x is CompSeries => x !== null);
 

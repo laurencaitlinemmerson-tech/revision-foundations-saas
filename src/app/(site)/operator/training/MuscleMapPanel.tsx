@@ -178,6 +178,7 @@ export default function MuscleMapPanel({ m, children }: { m: MuscleMap; children
   const [held, setHeld] = useState<MuscleKey | null>(null);
   const [openEx, setOpenEx] = useState<string | null>(null);
   const [compare, setCompare] = useState(false);
+  const [detail, setDetail] = useState(false);
   const sel = held ?? hover;
 
   const s = m.sessions[Math.min(idx, Math.max(0, m.sessions.length - 1))];
@@ -401,7 +402,15 @@ export default function MuscleMapPanel({ m, children }: { m: MuscleMap; children
             </div>
           </div>
 
-          {!bal && worked.length > 0 && (
+          {!bal && s && (
+            <button type="button" aria-expanded={detail} onClick={() => setDetail((d) => !d)} style={{
+              ...plainButton, marginTop: 24, padding: '8px 14px', letterSpacing: '0.08em',
+            }}>
+              {detail ? 'Less detail' : 'More detail: muscles by sets, every set'}
+            </button>
+          )}
+
+          {!bal && detail && worked.length > 0 && (
             <div style={{ marginTop: 28 }}>
               <div style={eyebrow}>Muscles, by sets</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
@@ -424,7 +433,7 @@ export default function MuscleMapPanel({ m, children }: { m: MuscleMap; children
 
           {view === 'week' && m.gaps.length > 0 && <Gaps gaps={m.gaps} onPick={toggle} />}
 
-          {!bal && s && (
+          {!bal && detail && s && (
             <div style={{ marginTop: 32 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap', borderBottom: RULE, paddingBottom: 10 }}>
                 <div style={eyebrow}>Every set</div>
@@ -459,11 +468,11 @@ export default function MuscleMapPanel({ m, children }: { m: MuscleMap; children
             </p>
           )}
 
-          <p style={{ fontSize: 12, color: MUTED, fontStyle: 'italic', margin: '20px 0 0', lineHeight: 1.7 }}>
+          {(bal || detail) && <p style={{ fontSize: 12, color: MUTED, fontStyle: 'italic', margin: '20px 0 0', lineHeight: 1.7 }}>
             {bal
               ? `Sets per week: a set where the muscle did the work counts 1, a set where it helped counts half. Around ${WEEKLY_SETS.low}–${WEEKLY_SETS.high} sets a week is the range most hypertrophy guidance works to.${bal.coveredDays < bal.days ? ` The lift log only reaches back ${bal.coveredDays} days, so this averages over those.` : ''}`
               : 'Next time follows double progression: build to 12 reps at a weight, then add the smallest jump. A movement logged for the first time has nothing to beat, so it is not counted as a PB.'}
-          </p>
+          </p>}
         </>
       )}
       {children}

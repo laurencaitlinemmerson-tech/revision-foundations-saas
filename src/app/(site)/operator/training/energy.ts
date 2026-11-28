@@ -1,6 +1,6 @@
 import { fitReadings } from '@/lib/fitness/regression';
 import type { HealthDay, WeighIn, Workout } from '../daily-log/data';
-import { AMBER, GREEN, MUTED, PINK, PLUM, ROSE, SOFT } from './palette';
+import { AMBER, GREEN, MUTED, PINK, PLUM, ROSE, SOFT, ZERO_LINE } from './palette';
 
 /**
  * Energy balance, and what the scale says about it.
@@ -252,7 +252,7 @@ export function buildEnergy(
       // Drawn as a stub on the baseline: a day with only one side logged is
       // visibly present and visibly not counted.
       return {
-        ...base, y: zeroY - 1, h: 2, fill: '#E6DCE8',
+        ...base, y: zeroY - 1, h: 2, fill: ZERO_LINE,
         label: r.inKcal === null && r.outKcal === null
           ? 'Nothing logged'
           : r.inKcal === null ? 'No intake logged' : 'No expenditure recorded',

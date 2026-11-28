@@ -1,5 +1,5 @@
 import { DIMENSIONS, baselineOf, scoreDimension, statsFor, type Dimension, type Sources } from './scoring';
-import { AMBER, GREEN, MUTED, PINK, PLUM, ROSE } from './palette';
+import { AMBER, GREEN, MUTED, PINK, PLUM, PLUM_MID, PLUM_SOFT, ROSE } from './palette';
 
 /**
  * The six dimensions, month by month.
@@ -19,9 +19,9 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const DIMENSION_COLOURS: Record<Dimension, string> = {
   Strength: PLUM,
   Cardio: PINK,
-  Activity: '#8E6FA3',
+  Activity: PLUM_MID,
   Nutrition: AMBER,
-  Recovery: '#7A5FA0',
+  Recovery: PLUM_SOFT,
   Consistency: GREEN,
 };
 

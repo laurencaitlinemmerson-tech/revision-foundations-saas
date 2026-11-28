@@ -6,6 +6,129 @@
    tokens the rest of the operator area runs on are untouched.
    ============================================================= */
 
+/* -------------------------------------------------------------
+   Theme tokens read by palette.ts. Light is the approved design;
+   dark keeps the same three meanings (violet you, pink the other
+   side, blue the target) lifted for contrast on a plum-black
+   ground. The theme follows the system unless the toggle in the
+   sidebar sets data-theme on .training-shell.
+   ------------------------------------------------------------- */
+.training-shell {
+  --tr-paper: #FAFAF8;
+  --tr-sidebar: #F5F3F0;
+  --tr-card: #FFFFFF;
+  --tr-tint: #FBF8F3;
+  --tr-lilac-haze: #F3EFF8;
+  --tr-ink: #1A1815;
+  --tr-soft: #5A5750;
+  --tr-muted: #9C8878;
+  --tr-on-accent: #FBF8FA;
+  --tr-plum: #6A4A8F;
+  --tr-plum-soft: #9B85BE;
+  --tr-plum-mid: #8E6FA3;
+  --tr-plum-fill: rgba(106, 74, 143, 0.10);
+  --tr-plum-fill-faint: rgba(106, 74, 143, 0.055);
+  --tr-pink: #C2497E;
+  --tr-pink-deep: #8A2F58;
+  --tr-pink-soft: #F0D8E4;
+  --tr-pink-line: #D3B4C6;
+  --tr-pink-fill: rgba(194, 73, 126, 0.09);
+  --tr-avatar: #E9C0D0;
+  --tr-blue: #3B6EA8;
+  --tr-blue-soft: #8FAED2;
+  --tr-blue-line: #7FA3CC;
+  --tr-blue-fill: rgba(59, 110, 168, 0.09);
+  --tr-track: #F1EDF5;
+  --tr-track-prev: #DFD6E8;
+  --tr-spark: #B9A9CE;
+  --tr-zero-line: #E6DCE8;
+  --tr-rule: rgba(0, 0, 0, 0.08);
+  --tr-rule-soft: rgba(0, 0, 0, 0.06);
+  --tr-green: #1E8A4D;
+  --tr-amber: #C8700A;
+  --tr-rose: #A14A57;
+  --tr-heat-0: #F3F0F2;
+  --tr-heat-1: #E8DFF2;
+  --tr-heat-2: #C7B2E0;
+  --tr-heat-3: #9270C0;
+  --tr-heat-4: #5B3B87;
+  --tr-tag-good: #1C7A67;
+  --tr-tag-watch: #7A3F04;
+  --tr-nav-hover: #EFEBE6;
+  --tr-solid-hover: #3A2010;
+  color-scheme: light;
+}
+
+.training-shell[data-theme="dark"] {
+  --tr-paper: #131116;
+  --tr-sidebar: #18151C;
+  --tr-card: #1C1920;
+  --tr-tint: #221E28;
+  --tr-lilac-haze: #2A2433;
+  --tr-ink: #F1EDF3;
+  --tr-soft: #C0B8C5;
+  --tr-muted: #8E8496;
+  --tr-on-accent: #131116;
+  --tr-plum: #B89CE2;
+  --tr-plum-soft: #7C6A9C;
+  --tr-plum-mid: #9C82C4;
+  --tr-plum-fill: rgba(184, 156, 226, 0.14);
+  --tr-plum-fill-faint: rgba(184, 156, 226, 0.07);
+  --tr-pink: #E77AAA;
+  --tr-pink-deep: #F2A9C8;
+  --tr-pink-soft: #4A2B3B;
+  --tr-pink-line: #7D5669;
+  --tr-pink-fill: rgba(231, 122, 170, 0.12);
+  --tr-avatar: #5A3A4C;
+  --tr-blue: #82AADF;
+  --tr-blue-soft: #4F6F97;
+  --tr-blue-line: #6089BC;
+  --tr-blue-fill: rgba(130, 170, 223, 0.13);
+  --tr-track: #2A2530;
+  --tr-track-prev: #3A3343;
+  --tr-spark: #6F5F88;
+  --tr-zero-line: #3A3343;
+  --tr-rule: rgba(255, 255, 255, 0.10);
+  --tr-rule-soft: rgba(255, 255, 255, 0.06);
+  --tr-green: #4FC383;
+  --tr-amber: #E5A24C;
+  --tr-rose: #E27D8B;
+  --tr-heat-0: #211D26;
+  --tr-heat-1: #392E48;
+  --tr-heat-2: #594577;
+  --tr-heat-3: #8467B0;
+  --tr-heat-4: #B89CE2;
+  --tr-tag-good: #5EC8B0;
+  --tr-tag-watch: #E5A24C;
+  --tr-nav-hover: #221E28;
+  --tr-solid-hover: #D9CFE9;
+  color-scheme: dark;
+
+  /* The gold heading bars and italic accents, lifted to read on dark. */
+  --gold: #C9B38A;
+  --gold-deep: #DCC79F;
+
+  /* The older tokens the CSS below reads. */
+  --paper: #131116;
+  --sidebar: #18151C;
+  --card: #1C1920;
+  --tint: #221E28;
+  --lilac-haze: #2A2433;
+  --ink: #F1EDF3;
+  --ink-soft: #C0B8C5;
+  --ink-mute: #8E8496;
+  --rule: rgba(255, 255, 255, 0.10);
+  --rule-soft: rgba(255, 255, 255, 0.06);
+  --plum: #F1EDF3;
+  --plum-soft: #8E8496;
+  --pink: #E5A24C;
+  --pink-deep: #F2C48A;
+  --pink-soft: #3A3343;
+  --green: #4FC383;
+  --amber: #E5A24C;
+  --rose: #E27D8B;
+}
+
 .training-shell {
   --paper: #FAFAF8;
   --sidebar: #F5F3F0;
@@ -42,11 +165,11 @@
 .training-shell a:hover { color: var(--ink-soft); }
 
 /* Hover states lifted out of the template's `style-hover` attributes. */
-.training-shell .hv-nav:hover { background: #EFEBE6; }
+.training-shell .hv-nav:hover { background: var(--tr-nav-hover); }
 .training-shell .hv-tab:hover { background: var(--tint); }
 .training-shell .hv-row:hover { background: var(--tint); }
 .training-shell .hv-cell:hover { background: var(--tint); }
-.training-shell .hv-solid:hover { background: #3A2010; }
+.training-shell .hv-solid:hover { background: var(--tr-solid-hover); }
 
 .training-shell button:focus-visible,
 .training-shell input:focus-visible,
@@ -121,3 +244,11 @@
   .training-shell * { transition: none !important; }
   .training-shell .tr-pulse path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Folded Overview sections: a hairline row that opens on demand. */
+.training-shell .tr-fold > summary::-webkit-details-marker { display: none; }
+.training-shell .tr-fold > summary:hover .tr-fold-mark { color: var(--tr-plum); }
+.training-shell .tr-fold[open] > summary .tr-fold-mark { transform: rotate(45deg); }
+.training-shell .tr-fold-mark { display: inline-block; transition: transform 150ms ease; }
+.training-shell .tr-fold-body > :first-child { margin-top: 8px !important; }
+.training-shell .tr-fold:last-child { border-bottom: 0.5px solid var(--tr-rule); }
