@@ -78,6 +78,8 @@ export function musclesOf(exercise: string): { primary: MuscleKey[]; secondary: 
 
 export type MuscleMapExercise = {
   id: string;
+  /** Lower-cased name, the key into `history`. */
+  key: string;
   name: string;
   primary: MuscleKey[];
   secondary: MuscleKey[];
@@ -93,6 +95,16 @@ export type MuscleMapExercise = {
   next: string | null;
   /** Share of the session's heaviest exercise volume, 0–100, for the set bars. */
   volumePct: number;
+};
+
+export type MuscleSession = {
+  date: string;
+  name: string;
+  exercises: MuscleMapExercise[];
+  /** Sets per muscle: primary counts each set, secondary counts it separately. */
+  load: Record<MuscleKey, { primary: number; secondary: number }>;
+  totals: { sets: number; volumeKg: number; pbs: number; exercises: number };
+  unmatched: string[];
 };
 
 export type MuscleStatus = 'none' | 'under' | 'in' | 'over';
@@ -116,15 +128,25 @@ export type MuscleBalance = {
   inRange: number;
 };
 
+/** One under-trained muscle, what it is short of, and movements already in the log that would cover it. */
+export type MuscleGap = { muscle: MuscleKey; perWeek: number; need: number; options: string[] };
+
+export type LiftHistory = {
+  name: string;
+  points: Array<{ date: string; topSetKg: number; topReps: number; e1rmKg: number; pb: boolean }>;
+  bestKg: number;
+  bestE1rm: number;
+};
+
 export type MuscleMap = {
   empty: boolean;
-  date: string | null;
-  exercises: MuscleMapExercise[];
-  /** Sets per muscle: primary counts each set, secondary counts it separately. */
-  load: Record<MuscleKey, { primary: number; secondary: number }>;
-  totals: { sets: number; volumeKg: number; pbs: number; exercises: number };
-  unmatched: string[];
-  balance: { week: MuscleBalance; month: MuscleBalance };
+  /** Every day with lifts, newest first. */
+  sessions: MuscleSession[];
+  /** Every movement ever logged, by lower-cased name. */
+  history: Record<string, LiftHistory>;
+  balance: { week: MuscleBalance; month: MuscleBalance; prevWeek: MuscleBalance };
+  /** The 7-day view's shortfalls, with movements to fill them. */
+  gaps: MuscleGap[];
 };
 
 /**
@@ -139,6 +161,15 @@ export const MAJOR_MUSCLES: MuscleKey[] = [
   'biceps', 'triceps', 'calves', 'abs',
 ];
 
+/** Commonly available movements that train each major muscle, used only when the log has none. */
+const STARTER_MOVES: Record<MuscleKey, string[]> = {
+  glutes: ['Hip thrust'], quads: ['Leg press', 'Leg extension'], hamstrings: ['Seated leg curl', 'Romanian deadlift'],
+  chest: ['Chest press machine', 'Incline dumbbell press'], lats: ['Lat pulldown'], midBack: ['Seated cable row'],
+  deltsSide: ['Cable lateral raise', 'Dumbbell lateral raise'], deltsRear: ['Rear delt fly machine'],
+  biceps: ['Cable curl'], triceps: ['Rope pushdown'], calves: ['Standing calf raise'], abs: ['Cable crunch', 'Plank'],
+  deltsFront: [], forearms: [], traps: [], obliques: [], lowerBack: [], adductors: [],
+};
+
 const KEYS = Object.keys(MUSCLE_NAMES) as MuscleKey[];
 const per = <T,>(f: (k: MuscleKey) => T) => Object.fromEntries(KEYS.map((k) => [k, f(k)])) as Record<MuscleKey, T>;
 const blankLoad = () => per(() => ({ primary: 0, secondary: 0 }));
@@ -146,6 +177,9 @@ const blankLoad = () => per(() => ({ primary: 0, secondary: 0 }));
 const kg = (n: number) => `${Math.round(n * 10) / 10}`.replace(/\.0$/, '');
 const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const keyOf = (name: string) => name.trim().toLowerCase();
+const topSet = (sets: Lift['sets']) =>
+  [...sets].sort((a, b) => b.weightKg - a.weightKg || b.reps - a.reps)[0] ?? { weightKg: 0, reps: 0 };
 
 /**
  * Double progression from the session's top set: work up to 12 reps at a load,
@@ -154,15 +188,29 @@ const ymd = (d: Date) =>
 function nextStep(sets: Lift['sets']): string | null {
   const loaded = sets.filter((s) => s.weightKg > 0);
   if (!loaded.length) return null;
-  const top = [...loaded].sort((a, b) => b.weightKg - a.weightKg || b.reps - a.reps)[0];
+  const top = topSet(loaded);
   if (top.reps >= 12) return `${kg(top.weightKg + 2.5)} kg × 8–10`;
   if (top.reps < 6) return `${kg(top.weightKg)} kg × 6`;
   return `${kg(top.weightKg)} kg × ${top.reps + 1}`;
 }
 
-function balanceFor(lifts: Lift[], days: number, today: Date): MuscleBalance {
-  const to = ymd(today);
-  const from = ymd(new Date(today.getTime() - (days - 1) * 864e5));
+/** A day's name from the muscles it worked most, e.g. "Upper" or "Glutes & quads". */
+function sessionName(load: Record<MuscleKey, { primary: number; secondary: number }>): string {
+  const upper: MuscleKey[] = ['chest', 'lats', 'midBack', 'deltsFront', 'deltsSide', 'deltsRear', 'biceps', 'triceps', 'traps'];
+  const lower: MuscleKey[] = ['glutes', 'quads', 'hamstrings', 'adductors', 'calves'];
+  const sum = (ks: MuscleKey[]) => ks.reduce((a, k) => a + load[k].primary, 0);
+  const u = sum(upper);
+  const l = sum(lower);
+  if (u && l && Math.min(u, l) / Math.max(u, l) > 0.4) return 'Full body';
+  if (u >= l && u) return 'Upper';
+  const top = lower.filter((k) => load[k].primary).sort((a, b) => load[b].primary - load[a].primary).slice(0, 2);
+  return top.length ? top.map((k) => MUSCLE_NAMES[k]).join(' & ') : 'Session';
+}
+
+function balanceFor(lifts: Lift[], days: number, today: Date, offsetDays = 0): MuscleBalance {
+  const end = new Date(today.getTime() - offsetDays * 864e5);
+  const to = ymd(end);
+  const from = ymd(new Date(end.getTime() - (days - 1) * 864e5));
   const inWindow = lifts.filter((l) => {
     const d = l.performedOn.slice(0, 10);
     return d >= from && d <= to;
@@ -190,13 +238,14 @@ function balanceFor(lifts: Lift[], days: number, today: Date): MuscleBalance {
   const covered = first && first > from
     ? Math.max(7, Math.round((new Date(`${to}T12:00:00`).getTime() - new Date(`${first}T12:00:00`).getTime()) / 864e5) + 1)
     : days;
-  const perWeek = per((k) => Math.round((raw[k] / (Math.min(days, covered) / 7)) * 10) / 10);
+  const coveredDays = Math.min(days, covered);
+  const perWeek = per((k) => Math.round((raw[k] / (coveredDays / 7)) * 10) / 10);
   const status = per<MuscleStatus>((k) =>
     perWeek[k] === 0 ? 'none' : perWeek[k] < WEEKLY_SETS.low ? 'under' : perWeek[k] <= WEEKLY_SETS.high ? 'in' : 'over');
 
   return {
     days,
-    coveredDays: Math.min(days, covered),
+    coveredDays,
     from,
     to,
     sessions: new Set(inWindow.map((l) => l.performedOn.slice(0, 10))).size,
@@ -214,14 +263,35 @@ function balanceFor(lifts: Lift[], days: number, today: Date): MuscleBalance {
 }
 
 export function buildMuscleMap(lifts: Lift[], today: Date = new Date()): MuscleMap {
-  const dated = lifts.filter((l) => l.performedOn && l.sets.length);
-  const balance = { week: balanceFor(dated, 7, today), month: balanceFor(dated, 28, today) };
-  if (!dated.length) {
-    return {
-      empty: true, date: null, exercises: [], load: blankLoad(),
-      totals: { sets: 0, volumeKg: 0, pbs: 0, exercises: 0 }, unmatched: [], balance,
-    };
+  const dated = lifts
+    .filter((l) => l.performedOn && l.sets.length)
+    .map((l, i) => ({ l, i }))
+    // Chronological, keeping the logged order within a day.
+    .sort((a, b) => a.l.performedOn.slice(0, 10).localeCompare(b.l.performedOn.slice(0, 10)) || a.i - b.i)
+    .map(({ l }) => l);
+
+  const balance = {
+    week: balanceFor(dated, 7, today),
+    month: balanceFor(dated, 28, today),
+    prevWeek: balanceFor(dated, 7, today, 7),
+  };
+
+  // Movements already in the log that train each muscle directly, most-logged first.
+  const usedFor = per(() => new Map<string, number>());
+  for (const l of dated) {
+    for (const k of musclesOf(l.exercise).primary) usedFor[k].set(l.exercise, (usedFor[k].get(l.exercise) ?? 0) + 1);
   }
+  const gaps: MuscleGap[] = balance.week.under.map((k) => {
+    const mine = [...usedFor[k].entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n).slice(0, 3);
+    return {
+      muscle: k,
+      perWeek: balance.week.perWeek[k],
+      need: Math.ceil(WEEKLY_SETS.low - balance.week.perWeek[k]),
+      options: mine.length ? mine : STARTER_MOVES[k],
+    };
+  });
+
+  if (!dated.length) return { empty: true, sessions: [], history: {}, balance, gaps };
 
   // A personal best beats every earlier log of that movement. The first time a
   // movement is logged there is nothing to beat, so it is marked as a first log
@@ -229,8 +299,9 @@ export function buildMuscleMap(lifts: Lift[], today: Date = new Date()): MuscleM
   const best = new Map<string, number>();
   const pbIds = new Set<string>();
   const firstIds = new Set<string>();
-  for (const l of [...dated].sort((a, b) => a.performedOn.localeCompare(b.performedOn))) {
-    const key = l.exercise.trim().toLowerCase();
+  const history: Record<string, LiftHistory> = {};
+  for (const l of dated) {
+    const key = keyOf(l.exercise);
     if (!best.has(key)) {
       firstIds.add(l.id);
       best.set(key, l.topSetKg);
@@ -238,51 +309,69 @@ export function buildMuscleMap(lifts: Lift[], today: Date = new Date()): MuscleM
       pbIds.add(l.id);
       best.set(key, l.topSetKg);
     }
+    const t = topSet(l.sets);
+    const h = (history[key] ??= { name: l.exercise, points: [], bestKg: 0, bestE1rm: 0 });
+    const date = l.performedOn.slice(0, 10);
+    const same = h.points.find((p) => p.date === date);
+    const point = { date, topSetKg: t.weightKg, topReps: t.reps, e1rmKg: l.e1rmKg, pb: pbIds.has(l.id) };
+    if (same) Object.assign(same, point.topSetKg > same.topSetKg ? point : {});
+    else h.points.push(point);
+    h.bestKg = Math.max(h.bestKg, t.weightKg);
+    h.bestE1rm = Math.max(h.bestE1rm, l.e1rmKg);
   }
 
-  const date = dated.map((l) => l.performedOn.slice(0, 10)).sort().at(-1)!;
-  const session = dated.filter((l) => l.performedOn.slice(0, 10) === date);
-  const maxVol = Math.max(1, ...session.map((l) => l.volumeKg));
-  const load = blankLoad();
-  const unmatched: string[] = [];
+  const byDay = new Map<string, Lift[]>();
+  for (const l of dated) {
+    const d = l.performedOn.slice(0, 10);
+    if (!byDay.has(d)) byDay.set(d, []);
+    byDay.get(d)!.push(l);
+  }
 
-  const exercises = session.map((l) => {
-    const m = musclesOf(l.exercise);
-    if (!m.primary.length) unmatched.push(l.exercise);
-    for (const k of m.primary) load[k].primary += l.sets.length;
-    for (const k of m.secondary) load[k].secondary += l.sets.length;
-    const pb = pbIds.has(l.id);
-    return {
-      id: l.id,
-      name: l.exercise,
-      primary: m.primary,
-      secondary: m.secondary,
-      sets: l.sets.map((s) => ({
-        label: s.weightKg > 0 ? `${kg(s.weightKg)} kg × ${s.reps}` : `${s.reps} reps`,
-        pb: pb && s.weightKg === l.topSetKg,
-      })),
-      volumeKg: l.volumeKg,
-      e1rmKg: l.e1rmKg,
-      topSetKg: l.topSetKg,
-      pb,
-      firstLog: firstIds.has(l.id),
-      next: nextStep(l.sets),
-      volumePct: Math.max(8, (l.volumeKg / maxVol) * 100),
-    };
-  });
+  const sessions: MuscleSession[] = [...byDay.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([date, day]) => {
+      const maxVol = Math.max(1, ...day.map((l) => l.volumeKg));
+      const load = blankLoad();
+      const unmatched: string[] = [];
+      const exercises = day.map((l) => {
+        const m = musclesOf(l.exercise);
+        if (!m.primary.length) unmatched.push(l.exercise);
+        for (const k of m.primary) load[k].primary += l.sets.length;
+        for (const k of m.secondary) load[k].secondary += l.sets.length;
+        const pb = pbIds.has(l.id);
+        return {
+          id: l.id,
+          key: keyOf(l.exercise),
+          name: l.exercise,
+          primary: m.primary,
+          secondary: m.secondary,
+          sets: l.sets.map((s) => ({
+            label: s.weightKg > 0 ? `${kg(s.weightKg)} kg × ${s.reps}` : `${s.reps} reps`,
+            pb: pb && s.weightKg === l.topSetKg,
+          })),
+          volumeKg: l.volumeKg,
+          e1rmKg: l.e1rmKg,
+          topSetKg: l.topSetKg,
+          pb,
+          firstLog: firstIds.has(l.id),
+          next: nextStep(l.sets),
+          volumePct: Math.max(8, (l.volumeKg / maxVol) * 100),
+        };
+      });
+      return {
+        date,
+        name: sessionName(load),
+        exercises,
+        load,
+        totals: {
+          sets: day.reduce((a, l) => a + l.sets.length, 0),
+          volumeKg: day.reduce((a, l) => a + l.volumeKg, 0),
+          pbs: exercises.filter((e) => e.pb).length,
+          exercises: day.length,
+        },
+        unmatched,
+      };
+    });
 
-  return {
-    empty: false,
-    date,
-    exercises,
-    load,
-    totals: {
-      sets: session.reduce((a, l) => a + l.sets.length, 0),
-      volumeKg: session.reduce((a, l) => a + l.volumeKg, 0),
-      pbs: exercises.filter((e) => e.pb).length,
-      exercises: session.length,
-    },
-    unmatched,
-    balance,
-  };
+  return { empty: false, sessions, history, balance, gaps };
 }
