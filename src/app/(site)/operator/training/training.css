@@ -44,6 +44,9 @@
   --tr-zero-line: #E6DCE8;
   --tr-rule: rgba(0, 0, 0, 0.08);
   --tr-rule-soft: rgba(0, 0, 0, 0.06);
+  --tr-grid: rgba(34, 28, 36, 0.08);
+  --tr-axis: rgba(34, 28, 36, 0.22);
+  --tr-disabled: rgba(34, 28, 36, 0.18);
   --tr-green: #1E8A4D;
   --tr-amber: #C8700A;
   --tr-rose: #A14A57;
@@ -90,6 +93,9 @@
   --tr-zero-line: #3A3343;
   --tr-rule: rgba(255, 255, 255, 0.10);
   --tr-rule-soft: rgba(255, 255, 255, 0.06);
+  --tr-grid: rgba(255, 255, 255, 0.11);
+  --tr-axis: rgba(255, 255, 255, 0.30);
+  --tr-disabled: rgba(255, 255, 255, 0.22);
   --tr-green: #4FC383;
   --tr-amber: #E5A24C;
   --tr-rose: #E27D8B;
@@ -232,7 +238,7 @@
 .training-shell .tr-nav-link:hover span:last-child { color: var(--gold-deep); }
 @media (min-width: 901px) {
   .training-shell .training-nav button, .training-shell .tr-nav-link { padding-top: 11px !important; padding-bottom: 11px !important; }
-  .training-shell .training-aside { padding-top: 32px !important; }
+  .training-shell .training-aside { padding-top: 32px !important; overflow-y: auto; overscroll-behavior: contain; }
 }
 .training-shell .training-aside div[style*="border-radius: 50%"] { background: rgba(203, 174, 120, 0.32) !important; }
 

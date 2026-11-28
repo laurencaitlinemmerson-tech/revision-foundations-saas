@@ -241,13 +241,13 @@ function Ribbon({ ribbon }: { ribbon: TrainingVals['ribbon'] }) {
                 style={{ width: '100%', height: ribbon.rowHeight, display: 'block' }}
                 role="img" aria-label={`${row.label} across twelve months`}>
                 <line x1="0" y1={ribbon.rowHeight - 3} x2={ribbon.width} y2={ribbon.rowHeight - 3}
-                  stroke="rgba(34,28,36,0.07)" strokeWidth="0.5" />
+                  stroke="var(--tr-grid)" strokeWidth="0.5" />
                 {row.path && (
                   <path d={row.path} fill="none" stroke={row.colour} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
                 )}
                 {active !== null && (
                   <line x1={active * step} y1="0" x2={active * step} y2={ribbon.rowHeight}
-                    stroke="rgba(34,28,36,0.22)" strokeWidth="0.75" vectorEffect="non-scaling-stroke" />
+                    stroke="var(--tr-axis)" strokeWidth="0.75" vectorEffect="non-scaling-stroke" />
                 )}
                 {at?.cy != null && <circle cx={at.cx} cy={at.cy} r="3" fill={row.colour} />}
               </svg>
@@ -356,7 +356,7 @@ function HistoryBrush({ history }: { history: NonNullable<TrainingVals['history'
           <rect x={shown.x + shown.w - 1} y="0" width="1" height={H} fill={PLUM} />
           {history.years.map((y) => (
             <line key={y.key} x1={y.x} y1="0" x2={y.x} y2={H}
-              stroke="rgba(34,28,36,0.10)" strokeWidth="0.5" />
+              stroke="var(--tr-grid)" strokeWidth="0.5" />
           ))}
           <path d={history.path} fill="none" stroke={SPARK} strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
         </svg>
@@ -394,7 +394,7 @@ function Calendar({ cal, detail }: { cal: TrainingVals['calendar']; detail: Trai
             className={cal.canNext ? 'hv-tab' : undefined}
             style={{
               all: 'unset', cursor: cal.canNext ? 'pointer' : 'default', padding: '8px 15px',
-              fontSize: 15, color: cal.canNext ? SOFT : 'rgba(34,28,36,0.18)',
+              fontSize: 15, color: cal.canNext ? SOFT : 'var(--tr-disabled)',
               borderLeft: RULE,
             }}>›</button>
         </div>
@@ -1077,10 +1077,10 @@ function Dashboard({ v }: { v: TrainingVals }) {
                   role="img"
                   aria-label={`Radar of six dimensions: ${v.dims.map((d) => `${d.label} ${d.score}`).join(', ')}`}
                 >
-                  <g fill="none" stroke="rgba(34,28,36,0.09)" strokeWidth="0.5">
+                  <g fill="none" stroke="var(--tr-grid)" strokeWidth="0.5">
                     {v.radarRings.map((r, i) => <polygon key={i} points={r.points} />)}
                   </g>
-                  <g stroke="rgba(34,28,36,0.07)" strokeWidth="0.5">
+                  <g stroke="var(--tr-grid)" strokeWidth="0.5">
                     {v.radarSpokes.map((sp, i) => <line key={i} x1={sp.x1} y1={sp.y1} x2={sp.x2} y2={sp.y2} />)}
                   </g>
                   <polygon points={v.radarPrev} fill="none" stroke={PINK_LINE} strokeWidth="1" strokeDasharray="3 3" />
@@ -1231,8 +1231,8 @@ function Dashboard({ v }: { v: TrainingVals }) {
                             border: day.selected
                               ? `1.5px solid ${PLUM}`
                               : day.color === 'transparent'
-                                ? '0.5px dashed rgba(34,28,36,0.07)'
-                                : '0.5px solid rgba(34,28,36,0.06)',
+                                ? '0.5px dashed var(--tr-grid)'
+                                : '0.5px solid var(--tr-grid)',
                           }}
                         />
                       ))}
@@ -1387,7 +1387,7 @@ function Stepper({
       className={enabled ? 'hv-tab' : undefined}
       style={{
         all: 'unset', cursor: enabled ? 'pointer' : 'default', padding: '8px 16px',
-        fontSize: 16, lineHeight: 1, color: enabled ? SOFT : 'rgba(34,28,36,0.18)',
+        fontSize: 16, lineHeight: 1, color: enabled ? SOFT : 'var(--tr-disabled)',
       }}
     >
       {dir}
@@ -1928,7 +1928,7 @@ function CalendarScreen({ v }: { v: TrainingVals }) {
               className={cal.canNext ? 'hv-tab' : undefined}
               style={{
                 all: 'unset', cursor: cal.canNext ? 'pointer' : 'default', padding: '9px 17px',
-                fontSize: 16, color: cal.canNext ? SOFT : 'rgba(26,24,21,0.18)', borderLeft: RULE,
+                fontSize: 16, color: cal.canNext ? SOFT : 'var(--tr-disabled)', borderLeft: RULE,
               }}>›</button>
           </div>
         </div>
@@ -2374,7 +2374,7 @@ function Goals({ v }: { v: TrainingVals }) {
           >
             {j.chart.gridLines.map((g) => (
               <line key={g.key} x1="0" y1={g.y} x2={j.chart.width} y2={g.y}
-                stroke="rgba(0,0,0,0.06)" strokeWidth="0.5" />
+                stroke="var(--tr-grid)" strokeWidth="0.5" />
             ))}
             {/* The cone of rates actually held before, projected from the last
                 reading. Drawn first so everything else sits on top of it. */}
@@ -2973,7 +2973,7 @@ function SessionTrace({ s, onClose }: { s: TrainingVals['sessionView']; onClose:
           hint="Heart rate through the session — hover to read a minute"
         >
           {s.hrGrid.map((g) => (
-            <line key={g.key} x1="0" y1={g.y} x2={s.width} y2={g.y} stroke="rgba(0,0,0,0.06)" strokeWidth="0.5" />
+            <line key={g.key} x1="0" y1={g.y} x2={s.width} y2={g.y} stroke="var(--tr-grid)" strokeWidth="0.5" />
           ))}
           {s.hrAvgY && (
             <line x1="0" y1={s.hrAvgY} x2={s.width} y2={s.hrAvgY}

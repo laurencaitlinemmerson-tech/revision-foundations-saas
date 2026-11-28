@@ -120,7 +120,7 @@ export function BarSeries({
         {...handlers}
       >
         {zeroY !== undefined && (
-          <line x1="0" y1={zeroY} x2={width} y2={zeroY} stroke="rgba(34,28,36,0.22)" strokeWidth="0.75" />
+          <line x1="0" y1={zeroY} x2={width} y2={zeroY} stroke="var(--tr-axis)" strokeWidth="0.75" />
         )}
         {bars.map((b, i) => {
           const on = i === active || b.key === selectedKey;
@@ -179,7 +179,7 @@ export function LineSeries({
         aria-label={hint}
         {...handlers}
       >
-        <g stroke="rgba(34,28,36,0.06)" strokeWidth="0.5">
+        <g stroke="var(--tr-grid)" strokeWidth="0.5">
           {gridY.map((y) => <line key={y} x1="0" y1={y} x2={width} y2={y} />)}
         </g>
         {children}
