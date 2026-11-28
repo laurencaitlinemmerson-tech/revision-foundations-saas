@@ -38,13 +38,19 @@ export default function ThemeToggle() {
     const shell = ref.current?.closest<HTMLElement>('.training-shell');
     if (!shell) return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
     const apply = () => {
-      shell.dataset.theme = choice === 'system' ? (mq.matches ? 'dark' : 'light') : choice;
+      const theme = choice === 'system' ? (mq.matches ? 'dark' : 'light') : choice;
+      shell.dataset.theme = theme;
+      // The page scrollbar belongs to <html>, so it takes the theme from there.
+      root.style.colorScheme = theme;
     };
     apply();
-    if (choice !== 'system') return;
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    if (choice === 'system') mq.addEventListener('change', apply);
+    return () => {
+      mq.removeEventListener('change', apply);
+      root.style.colorScheme = '';
+    };
   }, [choice]);
 
   const pick = (c: Choice) => {

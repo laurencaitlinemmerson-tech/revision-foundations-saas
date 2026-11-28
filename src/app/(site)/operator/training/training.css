@@ -238,7 +238,8 @@
 .training-shell .tr-nav-link:hover span:last-child { color: var(--gold-deep); }
 @media (min-width: 901px) {
   .training-shell .training-nav button, .training-shell .tr-nav-link { padding-top: 11px !important; padding-bottom: 11px !important; }
-  .training-shell .training-aside { padding-top: 32px !important; overflow-y: auto; overscroll-behavior: contain; }
+  .training-shell .training-aside { padding-top: 32px !important; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .training-shell .training-aside::-webkit-scrollbar { display: none; }
 }
 .training-shell .training-aside div[style*="border-radius: 50%"] { background: rgba(203, 174, 120, 0.32) !important; }
 
