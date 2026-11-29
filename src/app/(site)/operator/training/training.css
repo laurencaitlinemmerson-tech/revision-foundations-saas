@@ -417,10 +417,14 @@
 .training-shell .mm-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--mm-chip); }
 .training-shell .mm-tabs button { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 9px; font-family: var(--mm-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--tr-soft); }
 .training-shell .mm-tabs button[aria-selected="true"] { background: var(--mm-p); color: var(--tr-on-accent); font-weight: 700; }
-.training-shell .mm-stats { display: flex; gap: 8px; flex-wrap: wrap; }
-.training-shell .mm-stat { background: var(--mm-chip); border-radius: 12px; padding: 10px 14px; min-width: 84px; display: flex; flex-direction: column; gap: 4px; }
+.training-shell .mm-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  background: var(--mm-chip); border-radius: 14px; overflow: hidden;
+}
+.training-shell .mm-stat { padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; border-left: 0.5px solid var(--mm-line); }
+.training-shell .mm-stat:first-child { border-left: 0; }
 .training-shell .mm-stat span { font-family: var(--mm-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tr-muted); }
-.training-shell .mm-stat b { font-family: var(--font-body); font-weight: 700; font-size: 24px; color: var(--tr-ink); font-variant-numeric: tabular-nums; }
+.training-shell .mm-stat b { font-family: var(--font-body); font-weight: 700; font-size: 20px; line-height: 1.1; color: var(--tr-ink); font-variant-numeric: tabular-nums; }
 .training-shell .mm-stat.hot b { color: var(--mm-p); }
 .training-shell .mm-steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .training-shell .mm-steps button { all: unset; cursor: pointer; padding: 6px 11px; border-radius: 999px; font-family: var(--mm-mono); font-size: 11px; color: var(--tr-soft); border: 0.5px solid var(--mm-line); }
@@ -481,3 +485,18 @@
   .training-shell .mm-srow { grid-template-columns: 1fr auto; }
   .training-shell .mm-srow .mm-bars { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Nursing: reference sections fold into rows, like the Training Overview. */
+.training-shell .ns-page .ns-fold { border-top: 0.5px solid var(--tr-rule); margin: 0; padding: 0; }
+.training-shell .ns-page .ns-fold:last-of-type { border-bottom: 0.5px solid var(--tr-rule); }
+.training-shell .ns-page .ns-fold + .ns-fold { margin-top: 0; }
+.training-shell .ns-page .ns-fold > summary {
+  display: flex; align-items: baseline; gap: 14px; padding: 20px 0; cursor: pointer; list-style: none;
+}
+.training-shell .ns-page .ns-fold > summary::-webkit-details-marker { display: none; }
+.training-shell .ns-page .ns-fold-mark { display: inline-block; width: 12px; color: var(--tr-muted); transition: transform 160ms ease; }
+.training-shell .ns-page .ns-fold[open] > summary .ns-fold-mark { transform: rotate(90deg); }
+.training-shell .ns-page .ns-fold-title { font-family: var(--font-display); font-size: 22px; color: var(--tr-ink); }
+.training-shell .ns-page .ns-fold-ctx { margin-left: auto; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tr-muted); text-align: right; }
+.training-shell .ns-page .ns-fold > summary:hover .ns-fold-title { color: var(--gold-deep); }
+.training-shell .ns-page .ns-fold-body { padding: 4px 0 40px; }

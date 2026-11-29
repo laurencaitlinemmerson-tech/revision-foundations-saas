@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useOperatorState } from '@/lib/useOperatorState';
 import ShiftLog from './ShiftLog';
 import { useNotionLive, type LiveState } from './useNotionLive';
@@ -11,7 +11,7 @@ import '../training/training.css';
 import OperatorFrame, { PAGE_LINKS, TRAINING_LINKS } from '../training/OperatorFrame';
 import {
   AS_OF, BANK, CASE_STUDY, DEADLINES, DEGREE, FEEDBACK, HOURS, NMC_HOURS, NOTION_URL, PLACEMENTS,
-  PLACEMENT_GUIDES, PLACEMENT_NOTES, PLACEMENT_WHY, PLACEMENT_PREP, ROTA, Y1_SESSIONS_DONE, Y2_SESSIONS, YEARS,
+  PLACEMENT_GUIDES, PLACEMENT_NOTES, PLACEMENT_WHY, PLACEMENT_PREP, ROTA, Y2_SESSIONS, YEARS,
   type Deadline, type Module, type Placement, type Shift,
 } from './nursingData';
 
@@ -42,6 +42,23 @@ function statusOf(p: Placement, today: Date | null): Status {
   if (parse(p.end).getTime() < today.getTime()) return 'complete';
   if (parse(p.start).getTime() <= today.getTime()) return 'current';
   return 'upcoming';
+}
+
+/**
+ * A reference section, folded until it is wanted: the page opens on what is
+ * next, and the record sits underneath one tap away.
+ */
+function Fold({ label, context, id, children }: { label: string; context?: string; id: string; children: ReactNode }) {
+  return (
+    <details className="ns-step ns-fold" id={id}>
+      <summary>
+        <span className="ns-fold-mark" aria-hidden="true">›</span>
+        <span className="ns-fold-title">{label}</span>
+        {context && <span className="ns-fold-ctx">{context}</span>}
+      </summary>
+      <div className="ns-fold-body">{children}</div>
+    </details>
+  );
 }
 
 function Heading({ label, context, id }: { label: string; context?: string; id?: string }) {
@@ -142,9 +159,6 @@ export default function NursingClient() {
   const creditPct = Math.round((DEGREE.earnedCredits / DEGREE.totalCredits) * 100);
   const signedOff = hours.signedOff.clinical + hours.signedOff.simulated + hours.signedOff.rpl;
   const planned = hours.y2Planned.placements + hours.y2Planned.simulated;
-  const sessionsTotal = sessions.reduce((s, m) => s + m.done + m.inProgress + m.todo, 0);
-  const sessionsDone = sessions.reduce((s, m) => s + m.done, 0);
-  const sessionsProg = sessions.reduce((s, m) => s + m.inProgress, 0);
   const prepDone = prep.filter(Boolean).length;
   const overBy = CASE_STUDY.words - CASE_STUDY.limit;
 
@@ -175,19 +189,24 @@ export default function NursingClient() {
             <path d="M0,30 L180,30 L196,30 L204,24 L212,30 L232,30 L238,36 L246,4 L254,44 L260,30 L280,30 L296,20 L312,30 L520,30 L536,30 L544,24 L552,30 L572,30 L578,36 L586,4 L594,44 L600,30 L620,30 L636,20 L652,30 L1000,30" fill="none" />
           </svg>
           <nav className="ns-jump" aria-label="On this page">
-            {[['up-next', 'Next shift'], ['shiftlog', 'Shift log'], ['deadlines', 'Deadlines'], ['case-study', 'Case study'], ['hours', 'Hours'], ['placements', 'Placements'], ['learnt', 'What I\'ve learnt'], ['this-year', 'This year'], ['results', 'Results']].map(([id, label]) => (
-              <a key={id} href={`#${id}`}>{label}</a>
+            {[['up-next', 'Next shift'], ['deadlines', 'Deadlines'], ['hours', 'Hours'], ['shiftlog', 'Shift log'], ['case-study', 'Case study'], ['placements', 'Placements'], ['results', 'Results']].map(([id, label]) => (
+              <a key={id} href={`#${id}`} onClick={() => {
+                const el = document.getElementById(id);
+                if (el instanceof HTMLDetailsElement) el.open = true;
+              }}>{label}</a>
             ))}
           </nav>
         </header>
 
         {/* ── Key figures ── */}
         <div className="ns-stats">
-          <div className="dash-stat-card">
-            <p className="dash-stat-label">Next shift</p>
-            <p className="dash-stat-value">{daysToShift === null ? '—' : daysToShift === 0 ? 'Today' : daysToShift}</p>
-            <p className="dash-stat-unit">{nextShift ? `${daysToShift === 1 ? 'day' : 'days'} · ${fmtLong(nextShift.date)}, ${nextShift.start}` : 'no shifts left on the rota'}</p>
-          </div>
+          {nextShift && (
+            <div className="dash-stat-card">
+              <p className="dash-stat-label">Next shift</p>
+              <p className="dash-stat-value">{daysToShift === null ? '—' : daysToShift === 0 ? 'Today' : daysToShift}</p>
+              <p className="dash-stat-unit">{nextShift ? `${daysToShift === 1 ? 'day' : 'days'} · ${fmtLong(nextShift.date)}, ${nextShift.start}` : 'no shifts left on the rota'}</p>
+            </div>
+          )}
           <div className="dash-stat-card">
             <p className="dash-stat-label">Next deadline</p>
             <p className="dash-stat-value">{daysToDeadline === null ? '—' : daysToDeadline}</p>
@@ -199,19 +218,9 @@ export default function NursingClient() {
             <p className="dash-stat-unit">{Math.round((signedOff / NMC_HOURS) * 100)}% of the NMC requirement, signed off</p>
           </div>
           <div className="dash-stat-card">
-            <p className="dash-stat-label">Year 1 average</p>
-            <p className="dash-stat-value">{y1Average}%</p>
-            <p className="dash-stat-unit">first-class range · {y1Credits} credits</p>
-          </div>
-          <div className="dash-stat-card">
             <p className="dash-stat-label">Credits</p>
             <p className="dash-stat-value">{DEGREE.earnedCredits}<span className="ns-of">/{DEGREE.totalCredits}</span></p>
             <p className="dash-stat-unit">{creditPct}% of the degree · {donePlacements}/{PLACEMENTS.length} placements</p>
-          </div>
-          <div className="dash-stat-card">
-            <p className="dash-stat-label">Year 2 sessions</p>
-            <p className="dash-stat-value">{sessionsDone}<span className="ns-of">/{sessionsTotal}</span></p>
-            <p className="dash-stat-unit">{sessionsProg} in progress · {Y1_SESSIONS_DONE} done in Year 1</p>
           </div>
         </div>
 
@@ -333,8 +342,7 @@ export default function NursingClient() {
         </section>
 
         {/* ── Case study workbench ── */}
-        <section className="ns-step">
-          <Heading label="Case study" id="case-study" context="5KNIC011 · 50% of the module" />
+        <Fold label="Case study" id="case-study" context="5KNIC011 · 50% of the module">
           <div className="ns-case">
             <div className="ns-case-main">
               <p className="ns-eyebrow">Word count</p>
@@ -373,7 +381,7 @@ export default function NursingClient() {
               <p className="ns-foot">Ticks here are saved on this device only. They don&apos;t change Notion.</p>
             </div>
           </div>
-        </section>
+        </Fold>
 
         {/* ── Hours ── */}
         <section className="ns-step">
@@ -400,8 +408,7 @@ export default function NursingClient() {
         </section>
 
         {/* ── Placements ── */}
-        <section className="ns-step">
-          <Heading label="Your placements" id="placements" context={`${PLACEMENTS.length} across the degree`} />
+        <Fold label="Your placements" id="placements" context={`${PLACEMENTS.length} across the degree`}>
           <div className="ns-rows">
             {PLACEMENTS.map((p) => {
               const st = statusOf(p, today);
@@ -426,17 +433,15 @@ export default function NursingClient() {
               );
             })}
           </div>
-        </section>
+        </Fold>
 
         {/* ── What I've learnt ── */}
-        <section className="ns-step">
-          <Heading label="What I've learnt" id="learnt" context="By specialty" />
+        <Fold label="What I've learnt" id="learnt" context="By specialty">
           <LearntSection />
-        </section>
+        </Fold>
 
         {/* ── Year 2 ── */}
-        <section className="ns-step">
-          <Heading label="This year" id="this-year" context="Year 2 · 2026–27" />
+        <Fold label="This year" id="this-year" context="Year 2 · 2026–27">
           <div className="ns-sessions">
             <p className="ns-eyebrow">Lectures, seminars and simulation</p>
             {sessions.map((m) => {
@@ -455,11 +460,10 @@ export default function NursingClient() {
           </div>
           <ModuleList modules={YEARS[1].modules} />
           <p className="ns-foot">Dashed marks are the 70% you assume for ungraded work in your degree projection. They turn solid when a result lands.</p>
-        </section>
+        </Fold>
 
         {/* ── Year 1 results ── */}
-        <section className="ns-step">
-          <Heading label="Year 1 results" id="results" context={`${y1Average}% average`} />
+        <Fold label="Year 1 results" id="results" context={`${y1Average}% average`}>
           <ModuleList modules={y1.modules} results />
 
           <div className="ns-feedback">
@@ -480,11 +484,10 @@ export default function NursingClient() {
               ))}
             </div>
           </div>
-        </section>
+        </Fold>
 
         {/* ── Study bank ── */}
-        <section className="ns-step">
-          <Heading label="Study bank" id="bank" context="From your Notion" />
+        <Fold label="Study bank" id="bank" context="From your Notion">
           <div className="ns-bank">
             <div className="ns-bank-cell"><span>{BANK.conditions}</span><p>conditions in your condition bank</p></div>
             <div className="ns-bank-cell"><span>{BANK.drugs}</span><p>drugs in your paediatric formulary</p></div>
@@ -495,11 +498,10 @@ export default function NursingClient() {
               <Link href="/hub/childrens" className="ns-link"><span>Children&apos;s hub</span><span aria-hidden="true">→</span></Link>
             </div>
           </div>
-        </section>
+        </Fold>
 
         {/* ── Degree map ── */}
-        <section className="ns-step">
-          <Heading label="The degree" id="degree" context={`${DEGREE.earnedCredits} of ${DEGREE.totalCredits} credits`} />
+        <Fold label="The degree" id="degree" context={`${DEGREE.earnedCredits} of ${DEGREE.totalCredits} credits`}>
           <div className="ns-map">
             {YEARS.map((y) => (
               <div key={y.key} className={`ns-map-year ns-map-${y.status}`}>
@@ -516,7 +518,7 @@ export default function NursingClient() {
               </div>
             ))}
           </div>
-        </section>
+        </Fold>
 
         <footer className="ns-end">
           <p>
