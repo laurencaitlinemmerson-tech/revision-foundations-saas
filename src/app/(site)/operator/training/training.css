@@ -571,3 +571,58 @@
   .training-shell .tr-rise, .training-shell .tr-grow-l, .training-shell .tr-grow-r, .training-shell .tr-up,
   .training-shell .tr-pop, .training-shell .tr-draw, .training-shell .tr-ring-fill { animation: none; }
 }
+
+/* -------------------------------------------------------------
+   Rounded corners everywhere. The components draw their boxes with
+   inline styles, so the rounding is applied here by what each box is
+   made of: cards, tints, controls, chips and tracks.
+   ------------------------------------------------------------- */
+.training-shell { --tr-r-card: 16px; --tr-r-inner: 10px; }
+
+/* Cards and panels. */
+.training-shell [style*="background: var(--tr-card)"],
+.training-shell .tape,
+.training-shell .tr-drawer { border-radius: var(--tr-r-card); }
+.training-shell [style*="background: var(--tr-tint)"],
+.training-shell [style*="background: var(--tr-paper)"] { border-radius: var(--tr-r-inner); }
+
+/* Controls that sit on the card colour: segmented rows clip their buttons to the curve. */
+.training-shell [style*="display: flex"][style*="background: var(--tr-card)"] { overflow: hidden; border-radius: var(--tr-r-inner); }
+.training-shell .tape-step,
+.training-shell .tr-pr-chip { border-radius: var(--tr-r-inner); }
+/* Buttons that reset every property inline need the rounding to insist. */
+.training-shell button[style*="background: var(--tr-card)"],
+.training-shell button.hv-tab, .training-shell button.hv-row { border-radius: var(--tr-r-inner) !important; }
+.training-shell .tape-step { overflow: hidden; }
+.training-shell input, .training-shell select, .training-shell textarea { border-radius: 8px; }
+.training-shell input[type="range"], .training-shell input[type="checkbox"] { border-radius: 4px; }
+
+/* Rows and cells that light up on hover or selection. */
+.training-shell .hv-cell, .training-shell .tape-row { border-radius: 8px; }
+.training-shell .training-nav button, .training-shell .training-nav .tr-nav-link { border-radius: 10px !important; margin: 2px 10px !important; border-bottom: 0 !important; }
+.training-shell .training-nav { border-top: 0 !important; }
+
+/* Small chips, pills and day squares. */
+.training-shell [style*="padding: 3px 7px"], .training-shell [style*="padding: 4px 8px"],
+.training-shell .tr-pr-pill { border-radius: 6px; }
+.training-shell [style*="border-radius: 2px"] { border-radius: 3px !important; }
+
+/* Bars and tracks get round ends. */
+.training-shell [style*="background: var(--tr-track)"],
+.training-shell [style*="background: var(--tr-track)"] > div,
+.training-shell .tape-bar, .training-shell .tape-bar i { border-radius: 999px; }
+.training-shell .tape-bar { overflow: hidden; }
+.training-shell .h2h-dots span { border-radius: 999px; }
+
+/* Folded sections become rounded rows of their own. */
+.training-shell .tr-fold { border: 0.5px solid var(--tr-rule) !important; border-radius: var(--tr-r-card); padding: 0 20px; margin-top: 10px; background: var(--tr-card); }
+.training-shell .tr-fold:last-child { border-bottom: 0.5px solid var(--tr-rule) !important; }
+
+/* Nursing's boxes follow suit. */
+.training-shell .ns-page :is(.ns-bank, .ns-case, .ns-deadlines, .ns-fb, .ns-hours, .ns-map-year, .ns-module, .ns-next, .ns-rota, .ns-rows, .ns-sessions, .sl-look) { border-radius: var(--tr-r-card); overflow: hidden; }
+.training-shell .ns-page .ns-stats { border-radius: var(--tr-r-card); overflow: hidden; }
+.training-shell .ns-page .dash-stat-card { border-radius: var(--tr-r-card); }
+.training-shell .ns-page :is(.ns-chip, .ns-tag, .sl-tag, .ns-deadline-date, .ns-jump a) { border-radius: 8px; }
+.training-shell .ns-page .ns-fold { border: 0.5px solid var(--tr-rule) !important; border-radius: var(--tr-r-card); padding: 0 20px; margin-top: 10px; background: var(--tr-card); }
+.training-shell .ns-page .ns-fold:last-of-type { border-bottom: 0.5px solid var(--tr-rule) !important; }
+.training-shell [role="radiogroup"], .training-shell [role="tablist"] { border-radius: var(--tr-r-inner); overflow: hidden; }
