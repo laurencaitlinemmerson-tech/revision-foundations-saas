@@ -98,7 +98,7 @@ const CSS = `
 .dc-pearl {
   background: var(--amber-50);
   padding: 14px 18px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
 }
 
 .dc-pearl-label {
@@ -184,7 +184,7 @@ const CSS = `
   letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 3px 8px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 400;
 }
@@ -319,7 +319,7 @@ const CSS = `
   background: var(--red-50);
   color: var(--red-600);
   padding: 3px 11px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   font-weight: 300;
 }
 
@@ -454,13 +454,13 @@ const CSS = `
 .dc-pulse path { stroke: var(--gold, #cbae78); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: dc-pulse-draw 2.6s ease-out 0.3s forwards; }
 @keyframes dc-pulse-draw { to { stroke-dashoffset: 0; } }
 .dc-golden { gap: 14px; border: none; }
-.dc-golden-cell { border: 0.5px solid var(--hairline-firm); border-radius: 2px; background: var(--surface-page); transition: transform 0.2s ease, border-color 0.2s ease; }
+.dc-golden-cell { border: 0.5px solid var(--hairline-firm); border-radius: var(--radius-box); background: var(--surface-page); transition: transform 0.2s ease, border-color 0.2s ease; }
 .dc-golden-cell:last-child { border-right: 0.5px solid var(--hairline-firm); }
 .dc-golden-cell:hover { transform: translateY(-2px); border-color: var(--gold); }
 .dc-golden-numeral { color: var(--gold); font-size: 34px; }
 .dc-section-title { border: none; padding: 18px 0 0; margin-top: 56px; font-size: 28px; position: relative; }
 .dc-section-title::before { content: ''; position: absolute; top: 0; left: 0; width: 44px; height: 3px; border-radius: 999px; background: var(--gold); }
-.dc-content-grid, .dc-table { border-radius: 2px; }
+.dc-content-grid, .dc-table { border-radius: var(--radius-box); }
 .dc-content-grid { overflow: hidden; border-color: var(--hairline-firm); }
 .dc-table { border-collapse: separate; border-spacing: 0; overflow: hidden; border-color: var(--hairline-firm); }
 .dc-table th { background: transparent; color: var(--gold-deep, #8a7350); border-bottom-color: var(--hairline-firm); }
@@ -472,10 +472,10 @@ const CSS = `
 .dc-step-letter { text-shadow: none; }
 .dc-step-name { font-size: 34px; }
 .dc-step-badge, .dc-red-pill { border-radius: 999px; }
-.dc-pearl { background: transparent; border: 0.5px solid var(--hairline-firm); border-left: 3px solid var(--gold); border-radius: 2px; padding: 18px 24px; }
+.dc-pearl { background: transparent; border: 0.5px solid var(--hairline-firm); border-left: 3px solid var(--gold); border-radius: var(--radius-box); padding: 18px 24px; }
 .dc-pearl-label { color: var(--gold-deep, #8a7350); font-size: 10px; letter-spacing: 0.18em; margin-bottom: 8px; }
 .dc-pearl p { color: var(--ink-mid); font-size: 13.5px; line-height: 1.75; }
-.dc-diagram { border-radius: 2px; border-color: var(--hairline-firm); background: var(--surface-page); }
+.dc-diagram { border-radius: var(--radius-box); border-color: var(--hairline-firm); background: var(--surface-page); }
 .dc-reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
 .dc-reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {

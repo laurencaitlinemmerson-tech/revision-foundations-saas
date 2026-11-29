@@ -148,7 +148,7 @@ export default function PWAInstallPrompt() {
           className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-[21rem] z-50"
         >
           <div
-            className="rounded-none p-4 shadow-2xl"
+            className="rounded-xl p-4 shadow-2xl"
             style={{
               background: 'rgba(250,250,248,0.97)',
               border: '0.5px solid rgba(26,24,21,0.12)',

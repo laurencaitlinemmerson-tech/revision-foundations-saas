@@ -102,7 +102,9 @@ html.lenis, html.lenis body {
   --space-2xl: 3rem;
   --space-3xl: 4rem;
   
-  /* Radius scale */
+  /* Radius scale. --radius-box is the site-wide corner for cards, panels,
+     tags and controls; change it here to soften or sharpen everything. */
+  --radius-box: 12px;
   --radius-sm: 0.5rem;
   --radius-md: 1rem;
   --radius-lg: 1.5rem;
@@ -262,7 +264,9 @@ html.lenis, html.lenis body {
 
 /* =============================================
    NIGHT READING MODE
-   Warm dark rather than pure black: #191713 instead of #000. Pure black on
+   A plum-tinted near-black (#0A090C), matching the operator dashboard, with
+   raised cards a step lighter so panels still separate from the page.
+   Still not pure #000. Pure black on
    a bright OLED panel maximises halation around light text, which is the
    opposite of what you want at 1am the night before an OSCE.
    ============================================= */
@@ -324,60 +328,60 @@ html[data-a11y-theme='night'] {
   --state-info-text:         #9CC7F0;
   --state-info-solid:        #7DB4E5;
 
-  --state-locked-surface:    #252220;
+  --state-locked-surface:    #1A171E;
   --state-locked-border:     #47433F;
   --state-locked-text:       #A8A29A;
   --state-locked-solid:      #8D8880;
 
-  --mastery-0: #332F2B;
+  --mastery-0: #26222B;
   --mastery-1: #2F4D45;
   --mastery-2: #47826F;
   --mastery-3: #5FAE94;
   --mastery-4: #8FD3C0;
 
-  --ink-strong: #F5F2EC;
-  --ink-mid:    #DED9D0;
-  --ink-soft:   #ADA79D;
-  --ink-faint:  #8D8880;
+  --ink-strong: #F6F3F8;
+  --ink-mid:    #DCD6E0;
+  --ink-soft:   #ABA4B0;
+  --ink-faint:  #8C8592;
 
-  --surface-page:   #191713;
-  --surface-raised: #211E1A;
-  --surface-sunken: #131110;
+  --surface-page:   #0A090C;
+  --surface-raised: #141217;
+  --surface-sunken: #070609;
   --hairline-soft:  rgba(255,255,255,0.10);
   --hairline-firm:  rgba(255,255,255,0.18);
 
-  --fab-bg:   #2C2822;
+  --fab-bg:   #1E1B22;
   --fab-text: #F5F2EC;
 
   /* Inverted: on a dark page the light button is the loud one. */
   --action-bg:       #F0EBE2;
-  --action-text:     #191713;
+  --action-text:     #0A090C;
   --action-bg-hover: #FFFFFF;
 
   /* Already dark — nudged up so an inverse panel still separates from page. */
-  --surface-inverse:      #2C2822;
+  --surface-inverse:      #1E1B22;
   --surface-inverse-text: #F5F2EC;
 
-  --nav-bg:          rgba(25,23,19,0.90);
-  --nav-bg-scrolled: rgba(25,23,19,0.97);
-  --surface-translucent: rgba(44,40,34,0.80);
+  --nav-bg:          rgba(10,9,12,0.88);
+  --nav-bg-scrolled: rgba(10,9,12,0.96);
+  --surface-translucent: rgba(30,27,34,0.80);
 
   /* Remap the legacy warm-editorial tokens so existing markup follows along
      instead of leaving light-mode cream backgrounds stranded in the dark. */
-  --cream:        #191713;
-  --cream-pink:   #201D19;
-  --linen-light:  #211E1A;
-  --linen-deep:   #35312C;
-  --linen-medium: #423D37;
-  --wash:         #201D19;
-  --bg-primary:   #191713;
-  --bg-secondary: #211E1A;
-  --bg-card:      #211E1A;
+  --cream:        #0A090C;
+  --cream-pink:   #121015;
+  --linen-light:  #141217;
+  --linen-deep:   #2A2630;
+  --linen-medium: #35303C;
+  --wash:         #121015;
+  --bg-primary:   #0A090C;
+  --bg-secondary: #141217;
+  --bg-card:      #141217;
   --hairline:     rgba(255,255,255,0.10);
 
-  --espresso:        #F5F2EC;
-  --ink:             #F5F2EC;
-  --charcoal:        #DED9D0;
+  --espresso:        #F6F3F8;
+  --ink:             #F6F3F8;
+  --charcoal:        #DCD6E0;
   --charcoal-light:  #ADA79D;
   --text-primary:    #DED9D0;
   --text-secondary:  #ADA79D;
@@ -400,9 +404,9 @@ html[data-a11y-theme='night'] {
   --stone:        #3A3A34;
   --amber-bg:     #332A17;
   --lavender:     #4A3A30;
-  --lilac-soft:   #262320;
-  --lilac:        #35312C;
-  --lilac-medium: #3E3931;
+  --lilac-soft:   #17151A;
+  --lilac:        #2A2630;
+  --lilac-medium: #35303C;
   --pink-soft:    #4E332E;
   --mint:         #2F4D45;
   --peach:        #4A3B27;
@@ -415,7 +419,7 @@ html[data-a11y-theme='night'] {
   --amber-50: #332A17;  --amber-600: #E5C283; --amber-800: #F0D9AE;
   --sage-50: #1E2820;   --sage-600: #AFC9A6;  --sage-800: #C9DCC3;
   --red-50: #37201B;    --red-600: #F3A491;
-  --gray-50: #252220;   --gray-600: #A8A29A;  --gray-800: #C9C4BC;
+  --gray-50: #1A171E;   --gray-600: #A8A29A;  --gray-800: #C9C4BC;
 
   --shadow-sm: none;
   --shadow-md: none;
@@ -578,7 +582,7 @@ h1 em, h2 em, h3 em, .brand-title em, .display-accent {
   padding: var(--space-xl);
   box-shadow: none;
   border: 0.5px solid var(--hairline-firm);
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   transition: transform var(--transition-smooth),
               box-shadow var(--transition-smooth),
               border-color var(--transition-base),
@@ -604,7 +608,7 @@ h1 em, h2 em, h3 em, .brand-title em, .display-accent {
 .card-glass {
   background: var(--linen-light);
   border: 0.5px solid var(--hairline-firm);
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   padding: var(--space-xl);
 }
 
@@ -613,7 +617,7 @@ h1 em, h2 em, h3 em, .brand-title em, .display-accent {
   background: var(--espresso);
   padding: var(--space-xl);
   border: 0.5px solid rgba(255,255,255,0.12);
-  border-radius: 2px;
+  border-radius: var(--radius-box);
 }
 
 /* =============================================
@@ -1627,7 +1631,7 @@ img[loading="lazy"]:not([src=""]) {
 :where(a, button, [role='button'], input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--topic-assessment-solid);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-box);
 }
 
 /* Print: colour-coded chips must survive a black-and-white printout, which is
@@ -1863,4 +1867,22 @@ img[loading="lazy"]:not([src=""]) {
   .print-block {
     display: block !important;
   }
+}
+
+
+/* =============================================
+   ROUNDED BY DEFAULT
+   Boxes drawn with an inline border, or Tailwind's border utility, but no
+   corner of their own get the site corner. Anything that sets its own
+   radius (a circle, a pill) keeps it, since inline styles win.
+   ============================================= */
+[style*="border: 0.5px solid"], [style*="border: 1px solid"], [style*="border: 1.5px solid"],
+.border:not([class*="rounded"]), .border-2:not([class*="rounded"]) {
+  border-radius: var(--radius-box);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+  border-radius: calc(var(--radius-box) - 2px);
+}
+button[style*="border: 0.5px solid"], a[style*="border: 0.5px solid"], a[style*="padding"][style*="background: var(--action-bg)"] {
+  border-radius: calc(var(--radius-box) - 2px);
 }

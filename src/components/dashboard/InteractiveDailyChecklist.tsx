@@ -163,7 +163,7 @@ Today&apos;s micro-wins
       </div>
 
       {/* Progress Bar */}
-      <div style={{ height: '4px', background: 'rgba(0,0,0,0.06)', borderRadius: '2px', overflow: 'hidden', marginBottom: '18px' }}>
+      <div style={{ height: '4px', background: 'rgba(0,0,0,0.06)', borderRadius: 'var(--radius-box)', overflow: 'hidden', marginBottom: '18px' }}>
         <div
           style={{
             height: '100%',
@@ -233,7 +233,7 @@ Today&apos;s micro-wins
                 style={{
                   width: '18px',
                   height: '18px',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--radius-box)',
                   border: `1.5px solid ${g.completed ? '#0F6E56' : 'rgba(0,0,0,0.25)'}`,
                   background: g.completed ? '#0F6E56' : 'transparent',
                   display: 'flex',

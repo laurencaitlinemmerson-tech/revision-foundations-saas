@@ -660,7 +660,7 @@ export const MOCK_PAGE_CSS = `
   line-height: 1.72;
   background: var(--surface-raised);
   border: 0.5px solid var(--hairline-firm);
-  border-radius: 0;
+  border-radius: var(--radius-box);
   outline: none;
   resize: vertical;
   transition: border-color 0.15s;
@@ -1197,7 +1197,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-deter-toggle:hover { background: rgba(163,45,45,0.03); }
 .mk-deter-response-wrap { margin-top: 12px; padding: 16px; background: rgba(163,45,45,0.03); border: 0.5px solid rgba(163,45,45,0.1); }
 .mk-deter-response-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red-600); margin-bottom: 8px; }
-.mk-deter-response-textarea { width: 100%; min-height: 80px; padding: 12px; font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; font-weight: 300; color: var(--ink-mid); line-height: 1.6; background: var(--surface-raised); border: 0.5px solid var(--hairline-firm); border-radius: 0; outline: none; resize: vertical; }
+.mk-deter-response-textarea { width: 100%; min-height: 80px; padding: 12px; font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; font-weight: 300; color: var(--ink-mid); line-height: 1.6; background: var(--surface-raised); border: 0.5px solid var(--hairline-firm); border-radius: var(--radius-box); outline: none; resize: vertical; }
 .mk-deter-response-textarea:focus { border-color: rgba(163,45,45,0.3); }
 
 /* Part B transition */

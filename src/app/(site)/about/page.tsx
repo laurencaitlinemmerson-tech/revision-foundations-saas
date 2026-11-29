@@ -249,7 +249,7 @@ export default function AboutPage() {
             {/* Story */}
             <div>
               <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', marginBottom: '20px' }}>
-                <div style={{ width: '3px', minHeight: '1.4rem', flexShrink: 0, marginTop: '4px', background: 'var(--blue-600)', borderRadius: '0' }} />
+                <div style={{ width: '3px', minHeight: '1.4rem', flexShrink: 0, marginTop: '4px', background: 'var(--blue-600)', borderRadius: 'var(--radius-box)' }} />
                 <div>
                   <p style={sectionLabel}>The route here</p>
                   <h2
@@ -290,7 +290,7 @@ export default function AboutPage() {
                 style={{
                   borderLeft: '2px solid rgba(26,24,21,0.18)',
                   paddingLeft: '20px',
-                  borderRadius: '0',
+                  borderRadius: 'var(--radius-box)',
                 }}
               >
                 <p
@@ -366,7 +366,7 @@ export default function AboutPage() {
 
             <div>
               <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', marginBottom: '20px' }}>
-                <div style={{ width: '3px', minHeight: '1.4rem', flexShrink: 0, marginTop: '4px', background: 'var(--teal-600)', borderRadius: '0' }} />
+                <div style={{ width: '3px', minHeight: '1.4rem', flexShrink: 0, marginTop: '4px', background: 'var(--teal-600)', borderRadius: 'var(--radius-box)' }} />
                 <div>
                   <p style={sectionLabel}>Why I made it</p>
                   <h2
@@ -411,7 +411,7 @@ export default function AboutPage() {
                     alignItems: 'flex-start',
                   }}
                 >
-                  <div style={{ width: '3px', minHeight: '1.2rem', flexShrink: 0, marginTop: '4px', background: item.bar, borderRadius: '0' }} />
+                  <div style={{ width: '3px', minHeight: '1.2rem', flexShrink: 0, marginTop: '4px', background: item.bar, borderRadius: 'var(--radius-box)' }} />
                   <div>
                     <p style={{ fontFamily: serif, fontSize: '13px', fontWeight: 500, color: ink, marginBottom: '5px' }}>
                       {item.title}
@@ -433,7 +433,7 @@ export default function AboutPage() {
 
             <div>
               <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', marginBottom: '20px' }}>
-                <div style={{ width: '3px', minHeight: '1.4rem', flexShrink: 0, marginTop: '4px', background: 'var(--amber-600)', borderRadius: '0' }} />
+                <div style={{ width: '3px', minHeight: '1.4rem', flexShrink: 0, marginTop: '4px', background: 'var(--amber-600)', borderRadius: 'var(--radius-box)' }} />
                 <div>
                   <p style={sectionLabel}>A small note</p>
                   <h2

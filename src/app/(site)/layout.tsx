@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import Navbar from '@/components/Navbar';
+import SiteShell from '@/components/SiteShell';
 import Footer from '@/components/Footer';
 
 export default function SiteLayout({
@@ -17,11 +17,5 @@ export default function SiteLayout({
     return <>{children}</>;
   }
 
-  return (
-    <>
-      <Navbar />
-      {children}
-      <Footer />
-    </>
-  );
+  return <SiteShell footer={<Footer />}>{children}</SiteShell>;
 }

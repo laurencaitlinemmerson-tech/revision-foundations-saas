@@ -504,7 +504,7 @@ const CSS = `
 .ih-seg { fill: none; stroke-width: 1.1; stroke-linecap: round; opacity: 0.9; filter: drop-shadow(0 0 0.6px rgba(255,255,255,0.9)); }
 .ih-seg.is-new { stroke-dasharray: 1; animation: ih-draw 1.6s ease-out forwards; }
 @keyframes ih-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.ih-ecg { display: block; width: 100%; min-width: 480px; height: auto; border-radius: 2px; background: var(--surface-sunken); }
+.ih-ecg { display: block; width: 100%; min-width: 480px; height: auto; border-radius: var(--radius-box); background: var(--surface-sunken); }
 .ih-trace { transition: stroke-dashoffset 0.9s ease, stroke-width 0.25s ease, opacity 0.25s ease, filter 0.25s ease; }
 .ih-cursor { transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease; }
 .ih-handle { transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease; cursor: grab; outline: none; }
@@ -585,7 +585,7 @@ const CSS = `
   padding: 16px 18px 14px 20px;
   border: 0.5px solid var(--hairline-firm);
   border-left: 4px solid var(--accent, var(--gold));
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   background: var(--surface-sunken);
   min-height: 92px;
   transition: border-left-color 0.4s ease;

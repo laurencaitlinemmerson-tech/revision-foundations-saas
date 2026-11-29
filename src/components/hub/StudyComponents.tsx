@@ -10,7 +10,7 @@ export const STUDY_COMPONENTS_CSS = `
 .sc-glossary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
 .sc-glossary-chip {
   display: inline-flex; align-items: baseline; gap: 6px;
-  font-size: 11px; padding: 6px 14px; border-radius: 0;
+  font-size: 11px; padding: 6px 14px; border-radius: var(--radius-box);
   background: var(--surface-sunken); border: 0.5px solid var(--hairline-soft);
   font-family: 'Inter', -apple-system, sans-serif;
   transition: background 0.15s;
@@ -24,7 +24,7 @@ export const STUDY_COMPONENTS_CSS = `
   border: 0.5px solid rgba(83,74,183,0.2);
   background: linear-gradient(135deg, var(--surface-raised) 0%, var(--topic-assessment-surface) 100%);
   padding: 20px 24px 22px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   margin-bottom: 18px;
 }
 .sc-formula-label {
@@ -43,7 +43,7 @@ export const STUDY_COMPONENTS_CSS = `
 /* ── Clinical Callout ── */
 .sc-callout {
   padding: 16px 20px 18px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   margin-bottom: 18px;
 }
 .sc-callout-label {
@@ -234,7 +234,7 @@ export const STUDY_COMPONENTS_CSS = `
   padding: 16px 20px;
   background: var(--surface-sunken);
   border: 0.5px solid var(--hairline-firm);
-  border-radius: 0;
+  border-radius: var(--radius-box);
   margin-bottom: 18px;
   text-decoration: none;
   transition: background 0.15s, border-color 0.15s;

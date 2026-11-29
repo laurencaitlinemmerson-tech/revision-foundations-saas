@@ -74,7 +74,7 @@ export default function EcgTrace() {
       </div>
       <figcaption className="ecgtr-cap">A real 30-second Apple Watch ECG (lead I equivalent), cropped to about four seconds. Average 66 beats a minute, so sinus rhythm.</figcaption>
       <style>{`
-        .ecgtr { margin: 0 0 32px; padding: 24px; border: 0.5px solid var(--hairline-firm); background: var(--surface-page); border-radius: 2px; }
+        .ecgtr { margin: 0 0 32px; padding: 24px; border: 0.5px solid var(--hairline-firm); background: var(--surface-page); border-radius: var(--radius-box); }
         .ecgtr-scroll { overflow-x: auto; }
         .ecgtr-svg { display: block; width: 100%; height: auto; min-width: 640px; }
         .ecgtr-cap { margin-top: 14px; text-align: center; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }

@@ -78,7 +78,7 @@
 
 .dash-rail {
   border: 0.5px solid var(--hairline-firm);
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   background: var(--surface-raised, #fff);
   padding: 8px 22px 6px;
 }
@@ -138,7 +138,7 @@
 .dash-analytics-row { gap: 12px !important; }
 .dash-stat-card {
   border: 0.5px solid var(--hairline-firm);
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   background: var(--surface-raised, #fff);
   padding: 24px 22px 22px;
   transition: border-color 0.2s ease, transform 0.2s ease;
@@ -160,7 +160,7 @@
 .dash-shell main [style*="border: 0.5px solid"]:not([style*="50%"]):not([style*="999px"]),
 .dash-shell main [style*="border:1px solid"]:not([style*="50%"]):not([style*="999px"]),
 .dash-shell main [style*="border: 1px solid"]:not([style*="50%"]):not([style*="999px"]) {
-  border-radius: 2px !important;
+  border-radius: var(--radius-box) !important;
   box-shadow: none !important;
 }
 .dash-shell main section > div:not(.dash-section-head):not(.dash-analytics-row):not(.dash-prog-pair)[style*="border"],
@@ -169,14 +169,14 @@
 .dash-shell main .dash-signal-card,
 .dash-shell main .rwp-day-tile {
   border: 0.5px solid var(--hairline-firm) !important;
-  border-radius: 2px !important;
+  border-radius: var(--radius-box) !important;
   box-shadow: none !important;
   transform: none !important;
 }
 .dash-shell main .dash-signals-grid { gap: 12px !important; }
 .dash-shell main .dash-empty-actions a {
   border: 0.5px solid var(--hairline-firm) !important;
-  border-radius: 2px !important;
+  border-radius: var(--radius-box) !important;
   background: var(--surface-raised, #fff) !important;
 }
 .dash-shell main .dash-empty-actions a:hover { border-color: var(--gold) !important; }
@@ -224,7 +224,7 @@
 
 /* one joined strip of figures instead of four separate boxes */
 .dash-analytics-row { gap: 0 !important; border: 0.5px solid var(--hairline-firm); margin-bottom: 4px; }
-.dash-stat-card { border: none; border-right: 0.5px solid var(--hairline-firm); border-radius: 0; background: transparent; }
+.dash-stat-card { border: none; border-right: 0.5px solid var(--hairline-firm); border-radius: var(--radius-box); background: transparent; }
 .dash-stat-card:last-child { border-right: none; }
 .dash-stat-card:hover { transform: none; background: rgba(203, 174, 120, 0.06); }
 .dash-stat-value { font-style: italic; color: var(--gold-deep, #8f7a54); }

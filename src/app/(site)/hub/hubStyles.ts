@@ -399,7 +399,7 @@ export const CSS = `
   color: var(--ink-mid);
   outline: none;
   font-family: inherit;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   -webkit-appearance: none;
 }
 .hbc-search:focus { border-color: var(--border-strong); }
@@ -503,7 +503,7 @@ export const CSS = `
   color: var(--ink-strong);
   font-size: 12px;
   padding: 9px 12px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
 }
 .hbc-filter-btn {
   display: inline-flex;

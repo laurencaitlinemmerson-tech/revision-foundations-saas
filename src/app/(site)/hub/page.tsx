@@ -171,7 +171,7 @@ const CSS = `
   background: transparent;
   border: 0.5px solid var(--hairline-firm);
   padding: 3px 9px;
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   font-weight: 300;
   letter-spacing: 0.02em;
 }

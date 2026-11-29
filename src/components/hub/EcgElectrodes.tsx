@@ -130,7 +130,7 @@ export function ThreeLeadFigure() {
 function Styles() {
   return (
     <style>{`
-      .ecgel { margin: 0 0 32px; padding: 24px; border: 0.5px solid var(--hairline-firm); background: var(--surface-page); border-radius: 2px; }
+      .ecgel { margin: 0 0 32px; padding: 24px; border: 0.5px solid var(--hairline-firm); background: var(--surface-page); border-radius: var(--radius-box); }
       .ecgel svg { display: block; width: 100%; height: auto; min-width: 520px; }
       .ecgel { overflow-x: auto; }
       .ecgel-cap { margin-top: 14px; text-align: center; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }

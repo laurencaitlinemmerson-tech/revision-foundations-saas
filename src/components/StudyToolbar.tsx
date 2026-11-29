@@ -139,7 +139,7 @@ const TOOLBAR_CSS = `
 .study-key-terms-mode td:first-child {
   background: linear-gradient(to bottom, transparent 60%, rgba(24, 95, 165, 0.12) 60%);
   padding: 0 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   transition: background 0.2s;
 }
 

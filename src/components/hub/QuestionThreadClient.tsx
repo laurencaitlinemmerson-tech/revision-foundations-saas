@@ -502,7 +502,7 @@ const CSS = `
   color: var(--ink-mid);
   outline: none;
   font-family: inherit;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   resize: none;
   -webkit-appearance: none;
   min-height: 220px;

@@ -166,7 +166,7 @@ const CSS = `
   letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 3px 8px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 400;
 }
@@ -256,14 +256,14 @@ const CSS = `
   background: var(--red-50);
   color: var(--red-600);
   padding: 3px 11px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   font-weight: 300;
 }
 
 .tc-pearl {
   background: var(--amber-50);
   padding: 14px 18px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
 }
 
 .tc-pearl-label {
@@ -375,13 +375,13 @@ const CSS = `
 .tc-pulse path { stroke: var(--gold, #cbae78); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: tc-pulse-draw 2.6s ease-out 0.3s forwards; }
 @keyframes tc-pulse-draw { to { stroke-dashoffset: 0; } }
 .tc-golden { gap: 14px; border: none; }
-.tc-golden-cell { border: 0.5px solid var(--hairline-firm); border-radius: 2px; background: var(--surface-page); transition: transform 0.2s ease, border-color 0.2s ease; }
+.tc-golden-cell { border: 0.5px solid var(--hairline-firm); border-radius: var(--radius-box); background: var(--surface-page); transition: transform 0.2s ease, border-color 0.2s ease; }
 .tc-golden-cell:last-child { border-right: 0.5px solid var(--hairline-firm); }
 .tc-golden-cell:hover { transform: translateY(-2px); border-color: var(--gold); }
 .tc-golden-numeral { color: var(--gold); font-size: 34px; }
 .tc-section-title { border: none; padding: 18px 0 0; margin-top: 56px; font-size: 28px; position: relative; }
 .tc-section-title::before { content: ''; position: absolute; top: 0; left: 0; width: 44px; height: 3px; border-radius: 999px; background: var(--gold); }
-.tc-content-grid, .tc-table { border-radius: 2px; }
+.tc-content-grid, .tc-table { border-radius: var(--radius-box); }
 .tc-content-grid { overflow: hidden; border-color: var(--hairline-firm); }
 .tc-table { border-collapse: separate; border-spacing: 0; overflow: hidden; border-color: var(--hairline-firm); }
 .tc-table th { background: transparent; color: var(--gold-deep, #8a7350); border-bottom-color: var(--hairline-firm); }
@@ -393,10 +393,10 @@ const CSS = `
 .tc-step-letter { text-shadow: none; }
 .tc-step-name { font-size: 34px; }
 .tc-step-badge, .tc-red-pill { border-radius: 999px; }
-.tc-pearl { background: transparent; border: 0.5px solid var(--hairline-firm); border-left: 3px solid var(--gold); border-radius: 2px; padding: 18px 24px; }
+.tc-pearl { background: transparent; border: 0.5px solid var(--hairline-firm); border-left: 3px solid var(--gold); border-radius: var(--radius-box); padding: 18px 24px; }
 .tc-pearl-label { color: var(--gold-deep, #8a7350); font-size: 10px; letter-spacing: 0.18em; margin-bottom: 8px; }
 .tc-pearl p { color: var(--ink-mid); font-size: 13.5px; line-height: 1.75; }
-.tc-diagram { border-radius: 2px; border-color: var(--hairline-firm); background: var(--surface-page); }
+.tc-diagram { border-radius: var(--radius-box); border-color: var(--hairline-firm); background: var(--surface-page); }
 .tc-reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
 .tc-reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {

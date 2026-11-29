@@ -58,6 +58,18 @@ export default function AccessibilitySettings() {
   }, [settings, mounted]);
 
   // Close panel on Escape, or when clicking outside
+  // The sidebar's light/dark switch writes the same settings; follow it so the
+  // two controls never disagree. Our own broadcasts compare equal and do nothing.
+  useEffect(() => {
+    function onExternal(e: Event) {
+      const next = (e as CustomEvent<A11ySettings>).detail;
+      if (!next) return;
+      setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    }
+    window.addEventListener(A11Y_CHANGE_EVENT, onExternal);
+    return () => window.removeEventListener(A11Y_CHANGE_EVENT, onExternal);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {

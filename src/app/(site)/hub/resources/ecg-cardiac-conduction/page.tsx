@@ -297,7 +297,7 @@ const CSS = `
   letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 3px 8px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 400;
 }
@@ -387,14 +387,14 @@ const CSS = `
   background: var(--red-50);
   color: var(--red-600);
   padding: 3px 11px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   font-weight: 300;
 }
 
 .ecg-pearl {
   background: var(--amber-50);
   padding: 14px 18px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
 }
 
 .ecg-pearl-label {
@@ -529,7 +529,7 @@ const CSS = `
 }
 .ecg-golden-cell {
   border: 0.5px solid var(--hairline-firm);
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   background: var(--surface-page);
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -538,7 +538,7 @@ const CSS = `
 .ecg-golden-numeral { color: var(--gold); font-size: 34px; }
 
 .ecg-diagram {
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   padding: 28px;
   border-color: var(--hairline-firm);
   background: var(--surface-page);
@@ -548,7 +548,7 @@ const CSS = `
 
 .ecg-key { grid-template-columns: 1fr; }
 .ecg-key-col {
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   padding: 22px 26px;
   background: var(--surface-sunken);
   border-color: var(--hairline-firm);
@@ -578,7 +578,7 @@ const CSS = `
 }
 
 .ecg-rhythm-card {
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   border-color: var(--hairline-firm);
   border-left: 4px solid var(--hairline-firm);
   background: var(--surface-page);
@@ -589,7 +589,7 @@ const CSS = `
 .ecg-rhythm-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
 .ecg-rhythm-name { font-size: 20px; }
 .ecg-rhythm-svg-wrap {
-  border-radius: 2px;
+  border-radius: var(--radius-box);
   padding: 14px 16px;
   border-color: var(--hairline-firm);
   background-color: rgba(214, 96, 96, 0.035);
@@ -602,7 +602,7 @@ const CSS = `
 }
 .ecg-rhythm-svg-wrap svg path { stroke-linecap: round; stroke-linejoin: round; }
 
-.ecg-content-grid, .ecg-table { border-radius: 2px; }
+.ecg-content-grid, .ecg-table { border-radius: var(--radius-box); }
 .ecg-content-grid { overflow: hidden; border-color: var(--hairline-firm); }
 .ecg-table { border-collapse: separate; border-spacing: 0; overflow: hidden; border-color: var(--hairline-firm); }
 .ecg-table tbody tr:nth-child(even) td { background: rgba(203, 174, 120, 0.06); }
@@ -610,7 +610,7 @@ const CSS = `
 .ecg-step { border-top-color: var(--hairline-soft); }
 .ecg-step-letter { text-shadow: 0 6px 24px rgba(203, 174, 120, 0.35); }
 .ecg-step-badge, .ecg-red-pill { border-radius: 999px; }
-.ecg-pearl { background: transparent; border: 0.5px solid var(--hairline-firm); border-left: 3px solid var(--gold); border-radius: 2px; padding: 18px 24px; }
+.ecg-pearl { background: transparent; border: 0.5px solid var(--hairline-firm); border-left: 3px solid var(--gold); border-radius: var(--radius-box); padding: 18px 24px; }
 .ecg-pearl-label { color: var(--gold-deep, #8a7350); font-size: 10px; letter-spacing: 0.18em; margin-bottom: 8px; }
 .ecg-pearl p { color: var(--ink-mid); font-size: 13.5px; line-height: 1.75; }
 
@@ -622,7 +622,7 @@ const CSS = `
 }
 @media (max-width: 860px) {
   .ecg-headline { font-size: 36px; }
-  .ecg-diagram { padding: 18px; border-radius: 2px; }
+  .ecg-diagram { padding: 18px; border-radius: var(--radius-box); }
   .ecg-golden-cell:nth-child(2) { border-right: 0.5px solid var(--hairline-firm); }
 }
 @media (max-width: 520px) {

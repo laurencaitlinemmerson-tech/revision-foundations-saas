@@ -156,7 +156,7 @@ const CSS = `
 .ma-pearl {
   background: var(--amber-50);
   padding: 14px 18px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
 }
 
 .ma-pearl-label {
@@ -196,7 +196,7 @@ const CSS = `
   background: var(--red-50);
   color: var(--red-600);
   padding: 3px 11px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   font-weight: 300;
 }
 
@@ -246,7 +246,7 @@ const CSS = `
   letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 3px 8px;
-  border-radius: 0;
+  border-radius: var(--radius-box);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 400;
 }
@@ -410,13 +410,13 @@ const CSS = `
 .ma-pulse path { stroke: var(--gold, #cbae78); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ma-pulse-draw 2.6s ease-out 0.3s forwards; }
 @keyframes ma-pulse-draw { to { stroke-dashoffset: 0; } }
 .ma-golden { gap: 14px; border: none; }
-.ma-golden-cell { border: 0.5px solid var(--hairline-firm); border-radius: 2px; background: var(--surface-page); transition: transform 0.2s ease, border-color 0.2s ease; }
+.ma-golden-cell { border: 0.5px solid var(--hairline-firm); border-radius: var(--radius-box); background: var(--surface-page); transition: transform 0.2s ease, border-color 0.2s ease; }
 .ma-golden-cell:last-child { border-right: 0.5px solid var(--hairline-firm); }
 .ma-golden-cell:hover { transform: translateY(-2px); border-color: var(--gold); }
 .ma-golden-numeral { color: var(--gold); font-size: 34px; }
 .ma-section-title { border: none; padding: 18px 0 0; margin-top: 56px; font-size: 28px; position: relative; }
 .ma-section-title::before { content: ''; position: absolute; top: 0; left: 0; width: 44px; height: 3px; border-radius: 999px; background: var(--gold); }
-.ma-content-grid, .ma-table { border-radius: 2px; }
+.ma-content-grid, .ma-table { border-radius: var(--radius-box); }
 .ma-content-grid { overflow: hidden; border-color: var(--hairline-firm); }
 .ma-table { border-collapse: separate; border-spacing: 0; overflow: hidden; border-color: var(--hairline-firm); }
 .ma-table th { background: transparent; color: var(--gold-deep, #8a7350); border-bottom-color: var(--hairline-firm); }
@@ -428,10 +428,10 @@ const CSS = `
 .ma-step-letter { text-shadow: none; }
 .ma-step-name { font-size: 34px; }
 .ma-step-badge, .ma-red-pill { border-radius: 999px; }
-.ma-pearl { background: transparent; border: 0.5px solid var(--hairline-firm); border-left: 3px solid var(--gold); border-radius: 2px; padding: 18px 24px; }
+.ma-pearl { background: transparent; border: 0.5px solid var(--hairline-firm); border-left: 3px solid var(--gold); border-radius: var(--radius-box); padding: 18px 24px; }
 .ma-pearl-label { color: var(--gold-deep, #8a7350); font-size: 10px; letter-spacing: 0.18em; margin-bottom: 8px; }
 .ma-pearl p { color: var(--ink-mid); font-size: 13.5px; line-height: 1.75; }
-.ma-diagram { border-radius: 2px; border-color: var(--hairline-firm); background: var(--surface-page); }
+.ma-diagram { border-radius: var(--radius-box); border-color: var(--hairline-firm); background: var(--surface-page); }
 .ma-reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
 .ma-reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -596,7 +596,7 @@ export default function MedicationAbbreviationsPage() {
                   ))}
                 </div>
                 {showResult && (
-                  <button onClick={handleNext} style={{ background: '#2C2A27', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '3px', cursor: 'pointer', fontSize: '10px', letterSpacing: '0.14em', textTransform: 'uppercase' as const }}>
+                  <button onClick={handleNext} style={{ background: '#2C2A27', color: 'white', border: 'none', padding: '10px 20px', borderRadius: 'var(--radius-box)', cursor: 'pointer', fontSize: '10px', letterSpacing: '0.14em', textTransform: 'uppercase' as const }}>
                     {currentQuestion < quizQuestions.length - 1 ? 'Next Question →' : 'See Results'}
                   </button>
                 )}
@@ -609,7 +609,7 @@ export default function MedicationAbbreviationsPage() {
                 <p style={{ fontSize: '14px', color: 'var(--ink-soft)', marginBottom: '16px', fontWeight: 300 }}>
                   {score >= 8 ? 'Excellent. These abbreviations are looking solid.' : score >= 5 ? 'Good effort. Review the ones you missed and you will be fine.' : 'Keep practising. Use the guide below and try again.'}
                 </p>
-                <button onClick={resetQuiz} style={{ background: 'transparent', color: 'var(--ink-mid)', border: '0.5px solid var(--hairline-firm)', padding: '8px 18px', borderRadius: '3px', cursor: 'pointer', fontSize: '10px', letterSpacing: '0.14em', textTransform: 'uppercase' as const }}>
+                <button onClick={resetQuiz} style={{ background: 'transparent', color: 'var(--ink-mid)', border: '0.5px solid var(--hairline-firm)', padding: '8px 18px', borderRadius: 'var(--radius-box)', cursor: 'pointer', fontSize: '10px', letterSpacing: '0.14em', textTransform: 'uppercase' as const }}>
                   Try Again
                 </button>
               </div>
