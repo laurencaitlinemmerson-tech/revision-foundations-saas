@@ -12,7 +12,7 @@ import { BarSeries, Figure, LineSeries, Sparkline } from './charts';
 import MuscleMapPanel from './MuscleMapPanel';
 import OperatorFrame, { PAGE_LINKS, type SideItem } from './OperatorFrame';
 import {
-  BodyCard, CompareScreen, DayPanel, ForecastScreen, MacroPieCard, PrBanner, StrengthScreen, VersusCharts,
+  BodyCard, CompareScreen, DayPanel, ForecastScreen, MacroPieCard, StrengthScreen, VersusCharts,
 } from './ExplorePanels';
 import { TAGS } from './palette';
 
@@ -814,7 +814,6 @@ function Dashboard({ v }: { v: TrainingVals }) {
         </section>
       )}
 
-      <PrBanner v={v} />
 
       <section style={{ marginTop: 32, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: GRID_GAP, alignItems: 'start' }}>
         <MacroPieCard v={v} />

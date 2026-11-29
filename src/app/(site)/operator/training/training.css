@@ -382,18 +382,6 @@
   .training-shell .ns-page .ns-container { padding: 24px 18px 80px; }
 }
 
-/* New personal records: a pink wash so a PR is noticed, not just listed. */
-.training-shell .tr-pr-banner {
-  margin-top: 32px; padding: 20px 24px;
-  border: 0.5px solid var(--tr-pink-line);
-  background: linear-gradient(120deg, var(--tr-pink-fill), var(--tr-plum-fill-faint));
-}
-.training-shell .tr-pr-chip {
-  all: unset; box-sizing: border-box; cursor: pointer; padding: 10px 14px; min-width: 180px;
-  background: var(--tr-card); border: 0.5px solid var(--tr-pink-line);
-  transition: transform 150ms ease, border-color 150ms ease;
-}
-.training-shell .tr-pr-chip:hover { transform: translateY(-1px); border-color: var(--tr-pink); }
 .training-shell .tr-pr-pill {
   display: inline-block; margin-left: 8px; padding: 1px 6px; font-size: 9.5px; letter-spacing: 0.08em;
   color: var(--tr-on-accent); background: var(--tr-pink); vertical-align: 1px;

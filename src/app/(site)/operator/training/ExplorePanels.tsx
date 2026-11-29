@@ -797,37 +797,6 @@ export function BodyCard({ v }: { v: TrainingVals }) {
   );
 }
 
-/** New bests from the last fortnight, loud enough to notice. */
-export function PrBanner({ v }: { v: TrainingVals }) {
-  const prs = v.strength.recentPrs;
-  if (!prs.length) return null;
-  const fresh = prs.filter((p) => p.daysAgo <= 2);
-  return (
-    <section className="tr-pr-banner" aria-label="New personal records">
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-          <span aria-hidden="true" style={{ fontSize: 18 }}>🏆</span>
-          <span style={display(22)}>
-            {fresh.length ? `${fresh.length} new PR${fresh.length === 1 ? '' : 's'}!` : `${prs.length} PR${prs.length === 1 ? '' : 's'} in the last fortnight`}
-          </span>
-        </div>
-        <span style={{ fontSize: 11, color: MUTED }}>A PR beats every earlier session of that lift</span>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
-        {prs.slice(0, 6).map((p) => (
-          <button key={`${p.key}${p.date}`} type="button" onClick={p.select} className="tr-pr-chip">
-            <span style={{ display: 'block', fontSize: 13, color: INK }}>{p.exercise}</span>
-            <span style={{ display: 'block', fontSize: 12, color: PINK, marginTop: 3 }}>
-              {nf(p.topKg, p.topKg % 1 ? 1 : 0)} kg × {p.topReps} · +{nf(p.gain, 1)} kg est. 1RM
-            </span>
-            <span style={{ display: 'block', fontSize: 10.5, color: MUTED, marginTop: 2 }}>{dateLabel(p.date)}</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* ── Head to head over the fortnight ───────────────────────────────────── */
 
 export function VersusCharts({ v }: { v: TrainingVals }) {
