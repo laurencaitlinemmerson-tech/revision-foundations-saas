@@ -968,8 +968,8 @@ function Ring({ pct, color, label }: { pct: number | null; color: string; label:
   return (
     <svg width={76} height={76} viewBox="0 0 76 76" role="img" aria-label={label} style={{ flexShrink: 0 }}>
       <circle cx={38} cy={38} r={r} fill="none" stroke="var(--tr-track)" strokeWidth={6} />
-      <circle cx={38} cy={38} r={r} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round"
-        strokeDasharray={`${c * p} ${c}`} transform="rotate(-90 38 38)" style={{ transition: 'stroke-dasharray 500ms ease' }} />
+      {p > 0 && <circle cx={38} cy={38} r={r} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round"
+        strokeDasharray={`${c * p} ${c}`} transform="rotate(-90 38 38)" style={{ transition: 'stroke-dasharray 500ms ease' }} />}
       <text x={38} y={42} textAnchor="middle" fontSize={14} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>
         {pct === null ? '—' : `${Math.round(p * 100)}%`}
       </text>
@@ -1029,7 +1029,7 @@ export function TapeCard({ v }: { v: TrainingVals }) {
         <div className="tape-bar tape-bar-l"><i style={{ width: w(r.you), background: r.winner === 'them' ? 'var(--tr-plum-soft)' : PLUM }} /></div>
         <div className="tape-label">
           {r.label}
-          {r.winner && <span style={{ color: r.winner === 'you' ? PLUM : PINK }}>{r.winner === 'you' ? '◂' : '▸'}</span>}
+          {r.winner && <span style={{ color: r.winner === 'you' ? PLUM : PINK }} aria-label={r.winner === 'you' ? 'you lead' : 'they lead'}>{r.winner === 'you' ? '←' : '→'}</span>}
         </div>
         <div className="tape-bar tape-bar-r"><i style={{ width: w(r.them), background: r.winner === 'you' ? 'var(--tr-pink-line)' : PINK }} /></div>
         <div className="tape-val" style={{ textAlign: 'right', alignItems: 'flex-end' }}>
@@ -1095,7 +1095,7 @@ export function TapeCard({ v }: { v: TrainingVals }) {
 
       <div className="tape-foot">
         <span>{Y.name} published {Y.updatedAt ?? '—'}</span>
-        <span style={{ color: MUTED }}>Lines beside each figure are the seven days up to the chosen day · ◂ ▸ marks who leads</span>
+        <span style={{ color: MUTED }}>Lines beside each figure are the seven days up to the chosen day · ← → marks who leads</span>
         {T && <span>{T.name} published {T.updatedAt ?? '—'}</span>}
       </div>
     </section>
