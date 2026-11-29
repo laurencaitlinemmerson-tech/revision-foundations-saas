@@ -12,7 +12,7 @@ import { BarSeries, Figure, LineSeries, Sparkline } from './charts';
 import MuscleMapPanel from './MuscleMapPanel';
 import OperatorFrame, { PAGE_LINKS, type SideItem } from './OperatorFrame';
 import {
-  BodyCard, CompareScreen, DayPanel, ForecastScreen, MacroPieCard, StrengthScreen, VersusCharts,
+  BodyCard, CompareScreen, DayPanel, ForecastScreen, MacroPieCard, StrengthScreen, TapeCard, VersusCharts,
 } from './ExplorePanels';
 import { TAGS } from './palette';
 
@@ -1195,147 +1195,6 @@ function Versus({ youShare, height = 6 }: { youShare: string; height?: number })
   );
 }
 
-function Stepper({
-  label, onPrev, onNext, canPrev, canNext,
-}: {
-  label: string; onPrev: () => void; onNext: () => void; canPrev: boolean; canNext: boolean;
-}) {
-  const arrow = (dir: string, on: () => void, enabled: boolean, aria: string) => (
-    <button
-      type="button" onClick={on} disabled={!enabled} aria-label={aria}
-      className={enabled ? 'hv-tab' : undefined}
-      style={{
-        all: 'unset', cursor: enabled ? 'pointer' : 'default', padding: '8px 16px',
-        fontSize: 16, lineHeight: 1, color: enabled ? SOFT : 'var(--tr-disabled)',
-      }}
-    >
-      {dir}
-    </button>
-  );
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', border: RULE, background: CARD }}>
-      {arrow('\u2039', onPrev, canPrev, 'Previous day')}
-      <span style={{
-        flex: 1, textAlign: 'center', fontSize: 11, letterSpacing: '0.14em',
-        textTransform: 'uppercase', color: INK, padding: '0 12px', minWidth: 140,
-      }}>
-        {label}
-      </span>
-      {arrow('\u203a', onNext, canNext, 'Next day')}
-    </div>
-  );
-}
-
-type Card = NonNullable<TrainingVals['h2h']['you']>;
-
-function PersonCard({ p, dayLabel, stepper }: { p: Card; dayLabel: string; stepper: ReactNode }) {
-  return (
-    <div style={{ ...card, padding: CARD_PAD }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <div style={{
-          width: 52, height: 52, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
-          border: `1px solid ${p.accent}`, background: CARD,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontFamily: 'var(--font-display)', fontSize: 20, color: p.accent,
-        }}>
-          {/* The peer's own https URL on their domain, so next/image's optimiser
-              has no configured loader for it — a plain img is correct here. */}
-          {p.avatarUrl
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={p.avatarUrl} alt="" width={52} height={52} style={{ objectFit: 'cover' }} />
-            : p.initial}
-        </div>
-        <div style={{ minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-            <span style={display(24)}>{p.name}</span>
-            {p.isLeader && (
-              <span style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: p.accent }}>
-                Leading
-              </span>
-            )}
-          </div>
-          <div style={{ fontSize: 13, color: MUTED, marginTop: 4 }}>{p.journey}</div>
-        </div>
-      </div>
-
-      <div style={{ fontSize: 13, color: SOFT, marginTop: 18, paddingBottom: 18, borderBottom: RULE }}>
-        {p.vitals}
-      </div>
-
-      <div style={{ marginTop: 20 }}>{stepper}</div>
-
-      <div style={{ marginTop: 22, paddingBottom: 20, borderBottom: RULE }}>
-        <Figure value={p.headline} style={display(40)} />
-        <div style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: MUTED, marginTop: 8 }}>
-          Steps · {p.headlineNote}
-        </div>
-      </div>
-
-      <div style={{ marginTop: 22 }}>
-        <Eyebrow>This week</Eyebrow>
-        {p.weekRows.map((r) => (
-          <div key={r.label} style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-            padding: `${ROW_Y}px 0`, borderBottom: RULE_SOFT, fontSize: 13, color: SOFT,
-          }}>
-            <span>{r.label}</span>
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: INK }}>{r.value}</span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ marginTop: 24 }}>
-        <Eyebrow>{dayLabel}</Eyebrow>
-        {p.dayRows.map((r) => (
-          <div key={r.label} style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-            padding: `${ROW_Y}px 0`, borderBottom: RULE_SOFT, fontSize: 13, color: SOFT,
-          }}>
-            <span>{r.label}</span>
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: r.color }}>{r.value}</span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ marginTop: 24 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-          <Eyebrow>{p.goalLabel}</Eyebrow>
-          <span style={{ fontSize: 12, color: SOFT }}>{p.goalText}</span>
-        </div>
-        <Bar pct={p.goalPct} color={p.accent} height={5} />
-      </div>
-
-      {/* [] is "logged nothing today"; null is "does not publish food". */}
-      {p.food !== null && (
-        <div style={{ marginTop: 24 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-            <Eyebrow>Food</Eyebrow>
-            <span style={{ fontSize: 12, color: SOFT }}>{p.foodTotal}</span>
-          </div>
-          {p.food.length === 0 && (
-            <div style={{ fontSize: 12.5, color: MUTED, marginTop: 12, fontStyle: 'italic' }}>
-              Nothing logged today.
-            </div>
-          )}
-          {p.food.map((f) => (
-            <div key={f.key} style={{ padding: `${ROW_Y}px 0`, borderBottom: RULE_SOFT }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'baseline' }}>
-                <span style={{ fontSize: 13, color: INK }}>{f.name}</span>
-                <span style={{ fontSize: 12.5, color: SOFT, flexShrink: 0 }}>{f.kcal}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, marginTop: 5 }}>
-                <span style={{ fontSize: 11.5, color: MUTED }}>{f.meta}</span>
-                <span style={{ fontSize: 11.5, color: MUTED, flexShrink: 0 }}>{f.macros}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div style={{ fontSize: 11, color: MUTED, marginTop: 18 }}>Published {p.updatedAt}</div>
-    </div>
-  );
-}
 
 function HeadToHead({ v }: { v: TrainingVals }) {
   const h = v.h2h;
@@ -1344,13 +1203,6 @@ function HeadToHead({ v }: { v: TrainingVals }) {
   if (!h.you) {
     return <Empty title="Your own document could not be built." note="The peer endpoint reads from your stored data; check the sync has run." />;
   }
-
-  const stepper = (
-    <Stepper
-      label={h.dayLabel} onPrev={h.prevDay} onNext={h.nextDay}
-      canPrev={h.canGoBackDay} canNext={h.canGoForwardDay}
-    />
-  );
 
   return (
     <div style={{ marginTop: 40 }}>
@@ -1426,19 +1278,8 @@ function HeadToHead({ v }: { v: TrainingVals }) {
         </div>
       )}
 
-      {/* The two of you, side by side. This is the substance. */}
-      <div className="training-pair" style={{
-        display: 'grid', gridTemplateColumns: '1fr 1fr', gap: GRID_GAP, marginTop: GRID_GAP,
-      }}>
-        <PersonCard p={h.you} dayLabel={h.dayLabel} stepper={stepper} />
-        {h.them
-          ? <PersonCard p={h.them} dayLabel={h.dayLabel} stepper={stepper} />
-          : (
-            <div style={{ ...card, padding: CARD_PAD, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Empty title="Not connected" note={h.peerMessage ?? 'Their side is not answering right now.'} />
-            </div>
-          )}
-      </div>
+      {/* The two of you on one card: the chosen day and the week, side by side. */}
+      <div style={{ marginTop: GRID_GAP }}><TapeCard v={v} /></div>
 
       {/* The rounds, as a quiet ledger. */}
       <section style={{ marginTop: SECTION_GAP }}>

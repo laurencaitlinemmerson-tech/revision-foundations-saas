@@ -31,7 +31,7 @@ import { deriveHeadToHead } from './headToHead';
 import type { PeerData } from './peerData';
 import type { BriefData } from './briefData';
 import { adaptiveTargets } from './adaptive';
-import { buildVersus, type VersusMetric } from './versus';
+import { buildTape, buildVersus, type VersusMetric } from './versus';
 import {
   MEASURES, compare, dailyTable, forecast as forecastWeight, liftTrends, measureOf, shiftDay, type MeasureId,
 } from './explore';
@@ -3098,6 +3098,7 @@ export function deriveVals(
     macroPie,
     prKeys: prDays,
     versus: buildVersus(peer.you, peer.them),
+    tape: buildTape(peer.you, peer.them, st.dayOffset),
     versusMetric: st.versusMetric,
     setVersusMetric: (m: VersusMetric) => set({ versusMetric: m }),
     openForecast: () => set({ screen: 'Forecast' }),

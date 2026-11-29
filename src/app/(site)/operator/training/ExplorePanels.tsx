@@ -960,3 +960,144 @@ export function VersusCharts({ v }: { v: TrainingVals }) {
     </>
   );
 }
+
+/* ── Head to head: the tale of the tape ────────────────────────────────── */
+
+function Ring({ pct, color, label }: { pct: number | null; color: string; label: string }) {
+  const r = 30, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct ?? 0));
+  return (
+    <svg width={76} height={76} viewBox="0 0 76 76" role="img" aria-label={label} style={{ flexShrink: 0 }}>
+      <circle cx={38} cy={38} r={r} fill="none" stroke="var(--tr-track)" strokeWidth={6} />
+      <circle cx={38} cy={38} r={r} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round"
+        strokeDasharray={`${c * p} ${c}`} transform="rotate(-90 38 38)" style={{ transition: 'stroke-dasharray 500ms ease' }} />
+      <text x={38} y={42} textAnchor="middle" fontSize={14} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>
+        {pct === null ? '—' : `${Math.round(p * 100)}%`}
+      </text>
+    </svg>
+  );
+}
+
+function MiniSpark({ vals, color }: { vals: Array<number | null>; color: string }) {
+  const pts = vals.map((v, i) => [i, v] as const).filter((p): p is readonly [number, number] => p[1] !== null);
+  if (pts.length < 2) return <span style={{ display: 'inline-block', width: 56, height: 16 }} />;
+  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), span = hi - lo || 1;
+  const d = pts.map(([i, v], k) => `${k ? 'L' : 'M'}${(i / 6) * 54 + 1},${15 - ((v - lo) / span) * 13}`).join(' ');
+  const [li, lv] = pts[pts.length - 1];
+  return (
+    <svg width={56} height={16} viewBox="0 0 56 16" aria-hidden="true" style={{ display: 'block' }}>
+      <path d={d} fill="none" stroke={color} strokeWidth={1.25} strokeLinejoin="round" opacity={0.85} />
+      <circle cx={(li / 6) * 54 + 1} cy={15 - ((lv - lo) / span) * 13} r={1.8} fill={color} />
+    </svg>
+  );
+}
+
+export function TapeCard({ v }: { v: TrainingVals }) {
+  const t = v.tape;
+  const h = v.h2h;
+  if (!t.ok || !t.you) return null;
+  const Y = t.you, T = t.them;
+  const fmt = (x: number | null, r: { unit: string; decimals: number }) =>
+    x === null ? '—' : `${x < 0 ? '−' : ''}${nf(Math.abs(x), r.decimals)}${r.unit === 'h' ? 'h' : r.unit === 'g' ? 'g' : ''}`;
+
+  const head = (s: NonNullable<typeof Y>, color: string, align: 'left' | 'right') => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexDirection: align === 'right' ? 'row-reverse' : 'row', textAlign: align, minWidth: 0 }}>
+      <Ring pct={s.goalPct} color={color} label={`${s.name}: ${Math.round((s.goalPct ?? 0) * 100)}% of the way to goal`} />
+      <div style={{ minWidth: 0 }}>
+        <div style={display(24, INK)}>{s.name}</div>
+        <div style={{ fontSize: 12, color: SOFT, marginTop: 6 }}>
+          {s.startKg !== null && s.weightKg !== null ? `${nf(s.startKg, 1)} → ${nf(s.weightKg, 1)} kg` : s.weightKg !== null ? `${nf(s.weightKg, 1)} kg` : 'No weight published'}
+        </div>
+        <div style={{ fontSize: 11, color: MUTED, marginTop: 3 }}>
+          {[s.toGoKg !== null ? `${nf(s.toGoKg, 1)} kg to ${s.goalKg !== null ? nf(s.goalKg, 0) : 'goal'}` : null, s.bodyFat !== null ? `${nf(s.bodyFat, 1)}% bf` : null].filter(Boolean).join(' · ') || ' '}
+        </div>
+      </div>
+    </div>
+  );
+
+  const rows = (list: typeof t.day, sparks: boolean) => list.map((r) => {
+    const max = Math.max(Math.abs(r.you ?? 0), Math.abs(r.them ?? 0)) || 1;
+    const w = (x: number | null) => `${x === null ? 0 : Math.max(3, (Math.abs(x) / max) * 100)}%`;
+    const tone = (side: 'you' | 'them') => (r.winner === side ? (side === 'you' ? PLUM : PINK) : r.winner ? MUTED : INK);
+    const target = (x: number | null, tgt?: number | null) => (x !== null && tgt ? `${Math.round((x / tgt) * 100)}% of ${nf(tgt)}g` : null);
+    return (
+      <div key={r.key} className="tape-row">
+        <div className="tape-val" style={{ textAlign: 'left' }}>
+          <b style={{ color: tone('you') }}>{fmt(r.you, r)}</b>
+          {sparks && <MiniSpark vals={r.youSpark} color={PLUM} />}
+          {target(r.you, r.youTarget) && <span>{target(r.you, r.youTarget)}</span>}
+        </div>
+        <div className="tape-bar tape-bar-l"><i style={{ width: w(r.you), background: r.winner === 'them' ? 'var(--tr-plum-soft)' : PLUM }} /></div>
+        <div className="tape-label">
+          {r.label}
+          {r.winner && <span style={{ color: r.winner === 'you' ? PLUM : PINK }}>{r.winner === 'you' ? '◂' : '▸'}</span>}
+        </div>
+        <div className="tape-bar tape-bar-r"><i style={{ width: w(r.them), background: r.winner === 'you' ? 'var(--tr-pink-line)' : PINK }} /></div>
+        <div className="tape-val" style={{ textAlign: 'right', alignItems: 'flex-end' }}>
+          <b style={{ color: tone('them') }}>{fmt(r.them, r)}</b>
+          {sparks && <MiniSpark vals={r.themSpark} color={PINK} />}
+          {target(r.them, r.themTarget) && <span>{target(r.them, r.themTarget)}</span>}
+        </div>
+      </div>
+    );
+  });
+
+  const dayWins = t.day.filter((r) => r.winner === 'you').length;
+  const dayLosses = t.day.filter((r) => r.winner === 'them').length;
+
+  return (
+    <section className="tape" aria-label="You and them, side by side">
+      <div className="tape-head">
+        {head(Y, PLUM, 'left')}
+        <div className="tape-vs">vs</div>
+        {T ? head(T, PINK, 'right') : <div style={{ fontSize: 13, color: MUTED, textAlign: 'right' }}>{h.peerMessage ?? 'Their side is not answering.'}</div>}
+      </div>
+
+      <div className="tape-sub">
+        <div className="tape-step">
+          <button type="button" onClick={h.prevDay} disabled={!h.canGoBackDay} aria-label="Earlier day">‹</button>
+          <span>{h.dayLabel}</span>
+          <button type="button" onClick={h.nextDay} disabled={!h.canGoForwardDay} aria-label="Later day">›</button>
+        </div>
+        {T && (dayWins + dayLosses > 0) && (
+          <span style={{ fontSize: 12, color: SOFT }}>
+            Day won <b style={{ color: PLUM, fontWeight: 500 }}>{dayWins}</b> – <b style={{ color: PINK, fontWeight: 500 }}>{dayLosses}</b>
+          </span>
+        )}
+      </div>
+
+      <div className="tape-rows">{rows(t.day, true)}</div>
+
+      <div style={{ ...eyebrow, margin: '22px 0 4px', textAlign: 'center' }}>This week</div>
+      <div className="tape-rows">{rows(t.week, false)}</div>
+
+      {(h.you?.food?.length || h.them?.food?.length) ? (
+        <details className="tape-food">
+          <summary>What each of you ate · {h.dayLabel.toLowerCase()}</summary>
+          <div className="tape-food-cols">
+            {[h.you, h.them].map((p, i) => p && (
+              <div key={i}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: i ? PINK : PLUM, marginBottom: 6 }}>
+                  <span>{p.name}</span><span>{p.foodTotal}</span>
+                </div>
+                {p.food === null ? <div style={{ fontSize: 12, color: MUTED }}>Does not publish food.</div>
+                  : !p.food.length ? <div style={{ fontSize: 12, color: MUTED, fontStyle: 'italic' }}>Nothing logged.</div>
+                    : p.food.map((f) => (
+                      <div key={f.key} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 0', borderBottom: RULE_SOFT, fontSize: 12.5 }}>
+                        <span style={{ color: INK, minWidth: 0 }}>{f.name}{f.macros && <span style={{ color: MUTED, fontSize: 11 }}> · {f.macros}</span>}</span>
+                        <span style={{ color: SOFT, whiteSpace: 'nowrap' }}>{f.kcal}</span>
+                      </div>
+                    ))}
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : null}
+
+      <div className="tape-foot">
+        <span>{Y.name} published {Y.updatedAt ?? '—'}</span>
+        <span style={{ color: MUTED }}>Lines beside each figure are the seven days up to the chosen day · ◂ ▸ marks who leads</span>
+        {T && <span>{T.name} published {T.updatedAt ?? '—'}</span>}
+      </div>
+    </section>
+  );
+}
