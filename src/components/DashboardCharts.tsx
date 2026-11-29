@@ -264,7 +264,7 @@ function WeeklyBarGraph({ sessions }: { sessions: number[] }) {
           <span key={i} style={{
             flex: 1, textAlign: 'center',
             fontSize: '9px', letterSpacing: '0.04em',
-            color: i === todayIdx ? '#1A1815' : 'rgba(0,0,0,0.3)',
+            color: i === todayIdx ? 'var(--ink-strong)' : 'color-mix(in srgb, var(--ink-strong) 30%, transparent)',
             fontWeight: i === todayIdx ? 500 : 300,
           }}>
             {d}

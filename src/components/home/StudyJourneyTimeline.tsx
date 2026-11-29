@@ -72,7 +72,7 @@ const steps = [
     eyebrow: '05 · Walk in calmer',
     title: 'Walk into exams and placement feeling more ready.',
     body: 'The point is not to know everything. It is to feel clearer on the essentials and less scrambled when you need to perform.',
-    accent: '#1A1815',
+    accent: 'var(--ink-strong)',
     accentBg: parchment,
     links: [
       { href: '/pricing', label: 'See the full setup' },

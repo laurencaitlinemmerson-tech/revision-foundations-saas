@@ -801,10 +801,10 @@ export default function DrugCalculationsCheatSheetPage() {
               <div key={step.unit} className="dc-stair-step">
                 <div style={{ width: `${step.offset * 56}px`, flexShrink: 0 }} />
                 <div className="dc-stair-box" style={{
-                  background: i === 2 ? 'var(--amber-50)' : i % 2 === 0 ? '#F5F3F0' : 'var(--surface-page)',
+                  background: i === 2 ? 'var(--amber-50)' : i % 2 === 0 ? 'var(--surface-sunken)' : 'var(--surface-page)',
                   borderBottom: i === 4 ? '0.5px solid rgba(0,0,0,0.12)' : 'none',
                 }}>
-                  <span className="dc-stair-unit" style={{ color: i === 2 ? 'var(--amber-800)' : '#1A1815' }}>{step.unit}</span>
+                  <span className="dc-stair-unit" style={{ color: i === 2 ? 'var(--amber-800)' : 'var(--ink-strong)' }}>{step.unit}</span>
                   <span className="dc-stair-label" style={{ color: i === 2 ? 'var(--amber-800)' : 'var(--ink-faint)' }}>{step.label}</span>
                   {i < 4 && (
                     <span className="dc-stair-arrow">
@@ -827,7 +827,7 @@ export default function DrugCalculationsCheatSheetPage() {
               <div key={step.unit} className="dc-stair-step">
                 <div style={{ width: `${step.offset * 56}px`, flexShrink: 0 }} />
                 <div className="dc-stair-box" style={{
-                  background: i % 2 === 0 ? '#F5F3F0' : 'var(--surface-page)',
+                  background: i % 2 === 0 ? 'var(--surface-sunken)' : 'var(--surface-page)',
                   borderBottom: i === 2 ? '0.5px solid rgba(0,0,0,0.12)' : 'none',
                 }}>
                   <span className="dc-stair-unit" style={{ color: 'var(--ink-strong)' }}>{step.unit}</span>

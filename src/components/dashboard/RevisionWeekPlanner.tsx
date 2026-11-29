@@ -220,7 +220,7 @@ export default function RevisionWeekPlanner() {
               background: 'var(--surface-raised)', color: ink, whiteSpace: 'nowrap',
               transition: 'all 0.2s ease',
             }}
-            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.02)'; (e.currentTarget as HTMLButtonElement).style.background = '#F5F3F0'; }}
+            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.02)'; (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-sunken)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = ''; (e.currentTarget as HTMLButtonElement).style.background = '#fff'; }}
           >
             {copyState === 'done' ? 'Copied ✓' : 'Copy as text'}

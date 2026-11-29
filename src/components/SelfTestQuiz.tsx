@@ -86,7 +86,7 @@ export default function SelfTestQuiz({
             transition: 'background 0.15s',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--purple-50)')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = '#F5F3F0')}
+          onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--surface-sunken)')}
         >
           <div>
             <p style={{ fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-faint)', marginBottom: '5px', fontWeight: 400 }}>
