@@ -133,11 +133,13 @@ const CSS = `
   background: #1A1815;
   border: 0.5px solid #1A1815;
   color: #fff;
+  border-radius: var(--radius-box);
 }
 .gl-letter-btn-available {
   background: var(--surface-page);
   border: 0.5px solid var(--hairline-firm);
   color: var(--ink-mid);
+  border-radius: var(--radius-box);
 }
 .gl-letter-btn-available:hover {
   background: var(--surface-sunken);
@@ -147,6 +149,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-soft);
   color: var(--ink-faint);
   cursor: default;
+  border-radius: var(--radius-box);
 }
 
 .gl-sections { display: flex; flex-direction: column; gap: 6px; }
@@ -162,6 +165,7 @@ const CSS = `
   cursor: pointer;
   text-align: left;
   transition: background 0.12s;
+  border-radius: var(--radius-box);
 }
 .gl-letter-header:hover { background: var(--surface-sunken); }
 .gl-letter-header-open { background: var(--surface-sunken) !important; }
@@ -221,6 +225,7 @@ const CSS = `
   text-align: center;
   padding: 60px 0;
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 .gl-empty p { font-size: 14px; color: var(--ink-faint); margin-bottom: 12px; }
 .gl-empty button {

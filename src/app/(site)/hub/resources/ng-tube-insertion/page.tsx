@@ -156,6 +156,7 @@ const CSS = `
   grid-template-columns: repeat(3, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ng-content-grid-4 {
@@ -163,6 +164,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ng-content-col {
@@ -288,6 +290,7 @@ const CSS = `
   gap: 0;
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ng-ph-safe {
@@ -349,6 +352,7 @@ const CSS = `
 .ng-factors {
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ng-factor-row {
@@ -439,6 +443,7 @@ const CSS = `
 .ng-info-box {
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ng-info-row {

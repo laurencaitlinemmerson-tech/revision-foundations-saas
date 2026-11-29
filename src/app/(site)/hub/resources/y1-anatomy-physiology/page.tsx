@@ -180,6 +180,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ap-content-col {
@@ -305,6 +306,7 @@ const CSS = `
   padding: 12px 16px;
   margin-bottom: 12px;
   letter-spacing: 0.02em;
+  border-radius: var(--radius-box);
 }
 
 .ap-body-text {

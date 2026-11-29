@@ -106,6 +106,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 40px;
+  border-radius: var(--radius-box);
 }
 
 .nd-intro-cell {
@@ -144,6 +145,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 18px 20px;
   margin-bottom: 20px;
+  border-radius: var(--radius-box);
 }
 
 .nd-jump-label {
@@ -240,6 +242,7 @@ const CSS = `
   grid-template-columns: repeat(3, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .nd-content-col {
@@ -372,6 +375,7 @@ const CSS = `
   grid-template-columns: repeat(3, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 40px;
+  border-radius: var(--radius-box);
 }
 
 .nd-mini-cell {
@@ -398,6 +402,7 @@ const CSS = `
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 
 .nd-checklist-col {
@@ -449,6 +454,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   background: var(--surface-raised);
   padding: 22px 22px 24px;
+  border-radius: var(--radius-box);
 }
 
 .nd-route-label {
@@ -488,6 +494,7 @@ const CSS = `
   background: var(--surface-sunken);
   padding: 26px 24px 28px;
   margin-top: 40px;
+  border-radius: var(--radius-box);
 }
 
 .nd-summary-card h2 {

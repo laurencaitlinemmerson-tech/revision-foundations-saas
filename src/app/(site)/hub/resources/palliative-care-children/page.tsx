@@ -98,6 +98,7 @@ const CSS = `
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .pc-principle-cell {
@@ -195,6 +196,7 @@ const CSS = `
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .pc-content-col {

@@ -75,6 +75,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   background: var(--surface-sunken);
   padding: 22px 24px;
+  border-radius: var(--radius-box);
 }
 
 .hbc-briefing-label {
@@ -126,6 +127,7 @@ export const CSS = `
   background: var(--action-bg);
   color: var(--action-text);
   border: 0.5px solid var(--action-bg);
+  border-radius: var(--radius-box);
 }
 .hbc-briefing-btn-primary:hover { background: var(--action-bg-hover); }
 
@@ -133,6 +135,7 @@ export const CSS = `
   background: var(--surface-raised);
   color: var(--ink-strong);
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 .hbc-briefing-btn-secondary:hover { background: var(--surface-page); }
 
@@ -142,6 +145,7 @@ export const CSS = `
   gap: 0.5px;
   border: 0.5px solid var(--hairline-firm);
   background: var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 
 .hbc-briefing-stat {
@@ -204,6 +208,7 @@ export const CSS = `
   background: var(--surface-raised);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  border-radius: var(--radius-box);
 }
 .hbc-lens-card:hover {
   border-color: var(--border-strong);
@@ -248,6 +253,7 @@ export const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 52px;
+  border-radius: var(--radius-box);
 }
 
 .hbc-pathway {
@@ -326,6 +332,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 24px 28px;
   margin-bottom: 48px;
+  border-radius: var(--radius-box);
 }
 
 .hbc-active-banner {
@@ -337,6 +344,7 @@ export const CSS = `
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
+  border-radius: var(--radius-box);
 }
 .hbc-active-banner-eyebrow {
   font-size: 9px;
@@ -372,6 +380,7 @@ export const CSS = `
   color: var(--ink-soft);
   white-space: nowrap;
   flex-shrink: 0;
+  border-radius: var(--radius-box);
 }
 .hbc-clear-btn:hover { background: var(--surface-page); }
 
@@ -451,6 +460,7 @@ export const CSS = `
   text-transform: uppercase;
   cursor: pointer;
   font-family: inherit;
+  border-radius: var(--radius-box);
 }
 .hbc-shortcut-btn span {
   color: var(--ink-faint);
@@ -519,6 +529,7 @@ export const CSS = `
   background: transparent;
   color: var(--ink-soft);
   transition: background 0.1s, color 0.1s;
+  border-radius: var(--radius-box);
 }
 .hbc-filter-btn:hover { background: var(--surface-sunken); }
 .hbc-filter-btn.active {
@@ -574,6 +585,7 @@ export const CSS = `
   text-transform: uppercase;
   cursor: pointer;
   font-family: inherit;
+  border-radius: var(--radius-box);
 }
 
 .hbc-active-pill span {
@@ -595,6 +607,7 @@ export const CSS = `
   background: var(--hairline-firm);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 52px;
+  border-radius: var(--radius-box);
 }
 
 .hbc-card {
@@ -735,6 +748,7 @@ export const CSS = `
   padding: 6px 16px;
   color: var(--ink-strong);
   background: var(--surface-raised);
+  border-radius: var(--radius-box);
 }
 
 
@@ -745,6 +759,7 @@ export const CSS = `
   padding: 64px 40px;
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 52px;
+  border-radius: var(--radius-box);
 }
 .hbc-empty-title {
   font-family: 'Playfair Display', serif;
@@ -770,6 +785,7 @@ export const CSS = `
   cursor: pointer;
   font-family: inherit;
   color: var(--ink-strong);
+  border-radius: var(--radius-box);
 }
 .hbc-empty-clear:hover { background: var(--surface-sunken); }
 
@@ -778,6 +794,7 @@ export const CSS = `
 .hbc-questions {
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 52px;
+  border-radius: var(--radius-box);
 }
 
 .hbc-q-header {
@@ -831,6 +848,7 @@ export const CSS = `
   display: inline-block;
   text-align: center;
   white-space: nowrap;
+  border-radius: var(--radius-box);
 }
 .hbc-q-btn-primary:hover { background: var(--action-bg-hover); }
 .hbc-q-btn-secondary {
@@ -847,6 +865,7 @@ export const CSS = `
   display: inline-block;
   text-align: center;
   white-space: nowrap;
+  border-radius: var(--radius-box);
 }
 .hbc-q-btn-secondary:hover { background: var(--surface-sunken); }
 
@@ -920,6 +939,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 2px 8px;
   color: var(--ink-soft);
+  border-radius: var(--radius-box);
 }
 
 

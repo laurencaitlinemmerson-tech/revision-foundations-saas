@@ -243,7 +243,8 @@ export default async function OnboardingPage({
               border: 1px solid rgba(28, 24, 19, 0.1);
               padding: 22px 22px 24px;
               box-shadow: none;
-            }
+  border-radius: var(--radius-box);
+}
             .ob-recommendation-label {
               margin: 0 0 10px;
               text-transform: uppercase;
@@ -282,7 +283,8 @@ export default async function OnboardingPage({
               background: color-mix(in srgb, var(--surface-raised) 84%, transparent);
               border: 1px solid rgba(28, 24, 19, 0.1);
               padding: 24px;
-            }
+  border-radius: var(--radius-box);
+}
             .ob-card-kicker {
               margin: 0 0 10px;
               text-transform: uppercase;
@@ -333,7 +335,8 @@ export default async function OnboardingPage({
               border: 1px solid rgba(28, 24, 19, 0.1);
               background: var(--surface-raised);
               color: inherit;
-            }
+  border-radius: var(--radius-box);
+}
             .ob-action:hover {
               background: var(--surface-raised);
               border-color: rgba(28, 24, 19, 0.18);
@@ -361,7 +364,8 @@ export default async function OnboardingPage({
               padding: 18px;
               text-decoration: none;
               color: inherit;
-            }
+  border-radius: var(--radius-box);
+}
             .ob-route-card:hover {
               border-color: rgba(28, 24, 19, 0.18);
               background: rgba(255, 248, 240, 0.92);

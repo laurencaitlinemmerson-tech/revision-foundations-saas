@@ -86,6 +86,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .ae-golden-cell {
@@ -183,6 +184,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ae-content-col {
@@ -326,6 +328,7 @@ const CSS = `
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 
 .ae-paeds-cell {
@@ -370,6 +373,7 @@ const CSS = `
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 
 .ae-checklist-col {
@@ -407,6 +411,7 @@ const CSS = `
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-box);
 }
 
 .ae-check-box.ae-checked {

@@ -57,7 +57,7 @@ export default function ColouringSheetsPage() {
         .cs-title { margin: 0 0 18px; font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.08; color: var(--ink-strong); }
         .cs-lede { max-width: 62ch; margin: 0 0 44px; font-size: 16px; line-height: 1.75; font-weight: 300; color: var(--ink-soft); }
         .cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-        .cs-card { border: 0.5px solid var(--hairline-firm); padding: 20px 22px 22px; background: var(--surface-page); transition: border-color 0.2s ease; }
+        .cs-card { border: 0.5px solid var(--hairline-firm); padding: 20px 22px 22px; background: var(--surface-page); transition: border-color 0.2s ease; border-radius: var(--radius-box); }
         .cs-card:hover { border-color: var(--gold); }
         .cs-thumb { height: 260px; display: flex; align-items: center; justify-content: center; border-bottom: 0.5px solid var(--hairline-soft); margin-bottom: 18px; padding-bottom: 18px; }
         .cs-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }

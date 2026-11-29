@@ -180,6 +180,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .pe-content-col {
@@ -226,6 +227,7 @@ const CSS = `
   grid-template-columns: repeat(2, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .pe-grid-2-col {
@@ -265,6 +267,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .pe-golden-cell {

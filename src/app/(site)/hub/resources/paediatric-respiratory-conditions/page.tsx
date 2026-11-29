@@ -97,6 +97,7 @@ const CSS = `
   padding: 8px 14px;
   margin-bottom: 24px;
   text-decoration: none;
+  border-radius: var(--radius-box);
 }
 .prc-prereq:hover { color: var(--ink-strong); }
 
@@ -115,6 +116,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .prc-golden-cell {
@@ -210,6 +212,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .prc-content-col {

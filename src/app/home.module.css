@@ -98,6 +98,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--surface-sunken);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .airwayCol {
@@ -216,7 +217,8 @@
   .airwayCol {
     border: 1px solid var(--surface-sunken) !important;
     margin-bottom: 10px;
-  }
+  border-radius: var(--radius-box);
+}
 
   .obsTable {
     grid-template-columns: 1fr 1fr;

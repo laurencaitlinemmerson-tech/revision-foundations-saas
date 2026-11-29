@@ -177,6 +177,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ps-content-col {
@@ -223,6 +224,7 @@ const CSS = `
   grid-template-columns: repeat(2, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ps-grid-2-col {
@@ -262,6 +264,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .ps-golden-cell {
@@ -315,6 +318,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 16px 20px;
   margin-bottom: 6px;
+  border-radius: var(--radius-box);
 }
 
 .ps-challenge-title {

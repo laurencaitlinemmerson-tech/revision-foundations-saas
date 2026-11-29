@@ -169,7 +169,8 @@ export default function AccessibilitySettings() {
           overflow-y: auto;
           overscroll-behavior: contain;
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        }
+  border-radius: var(--radius-box);
+}
         .a11y-panel h2 {
           font-family: 'Playfair Display', Georgia, serif;
           font-weight: 400;
@@ -271,7 +272,8 @@ export default function AccessibilitySettings() {
           padding: 6px 10px;
           cursor: pointer;
           color: var(--ink-mid, #2C2A27);
-        }
+  border-radius: var(--radius-box);
+}
         .a11y-fab[data-compact] {
           left: auto;
           right: 14px;

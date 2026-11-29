@@ -75,6 +75,7 @@ const CSS = `
   grid-template-columns: 1fr 1fr;
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 84px;
+  border-radius: var(--radius-box);
 }
 
 .hub-branch {
@@ -206,6 +207,7 @@ const CSS = `
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 
 .hub-more-grid:has(:nth-child(4)) {
@@ -253,6 +255,7 @@ const CSS = `
   background: var(--surface-sunken);
   padding: 60px 64px 56px;
   margin-bottom: 84px;
+  border-radius: var(--radius-box);
 }
 
 .hub-mock-inner {

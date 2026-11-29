@@ -314,6 +314,7 @@ const CSS = `
   grid-template-columns: repeat(2, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .nr-content-grid-3 {
@@ -321,6 +322,7 @@ const CSS = `
   grid-template-columns: repeat(3, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .nr-content-col {
@@ -378,6 +380,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
   color: var(--ink-strong);
+  border-radius: var(--radius-box);
 }
 
 /* Memory aid */
@@ -390,6 +393,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   color: var(--ink-strong);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 /* Step colour system */

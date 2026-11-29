@@ -89,6 +89,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .ecg-golden-cell {
@@ -128,6 +129,7 @@ const CSS = `
   padding: 24px;
   margin-bottom: 18px;
   background: var(--surface-page);
+  border-radius: var(--radius-box);
 }
 .ecg-diagram img {
   display: block;
@@ -155,6 +157,7 @@ const CSS = `
 .ecg-key-col {
   border: 0.5px solid var(--hairline-firm);
   padding: 18px 20px;
+  border-radius: var(--radius-box);
 }
 .ecg-key-title {
   font-size: 10px;
@@ -190,6 +193,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 20px 22px 22px;
   margin-bottom: 14px;
+  border-radius: var(--radius-box);
 }
 
 .ecg-rhythm-header {
@@ -228,6 +232,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-soft);
   padding: 10px 12px;
   margin-bottom: 12px;
+  border-radius: var(--radius-box);
 }
 .ecg-rhythm-svg-wrap svg {
   display: block;
@@ -327,6 +332,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ecg-content-col {

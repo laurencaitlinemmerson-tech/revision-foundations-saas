@@ -123,6 +123,7 @@ const CSS = `
   grid-template-columns: repeat(3, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .dc-golden-cell {
@@ -219,6 +220,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
   color: var(--ink-strong);
+  border-radius: var(--radius-box);
 }
 
 .dc-formula-sm {
@@ -229,6 +231,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   color: var(--ink-strong);
   margin-top: 8px;
+  border-radius: var(--radius-box);
 }
 
 /* 4-column content grid */
@@ -237,6 +240,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .dc-content-grid-3 {
@@ -244,6 +248,7 @@ const CSS = `
   grid-template-columns: repeat(3, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .dc-content-grid-2 {
@@ -251,6 +256,7 @@ const CSS = `
   grid-template-columns: repeat(2, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .dc-content-col {

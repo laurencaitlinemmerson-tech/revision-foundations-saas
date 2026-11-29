@@ -81,6 +81,7 @@ export const CSS = `
   box-shadow: none;
   padding: 34px 36px 32px;
   margin-bottom: 36px;
+  border-radius: var(--radius-box);
 }
 .qb-hero::before {
   content: '';
@@ -126,12 +127,14 @@ export const CSS = `
   background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   border: 0.5px solid var(--hairline-firm);
   padding: 7px 11px;
+  border-radius: var(--radius-box);
 }
 
 .qb-hero-note {
   border: 0.5px solid var(--hairline-firm);
   background: color-mix(in srgb, var(--surface-raised) 78%, transparent);
   padding: 18px 20px;
+  border-radius: var(--radius-box);
 }
 
 .qb-hero-note-kicker {
@@ -188,6 +191,7 @@ export const CSS = `
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  border-radius: var(--radius-box);
 }
 .qb-btn-primary:hover { background: #2C2A27; }
 
@@ -205,6 +209,7 @@ export const CSS = `
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  border-radius: var(--radius-box);
 }
 .qb-btn-secondary:hover { background: var(--surface-sunken); }
 
@@ -212,6 +217,7 @@ export const CSS = `
 .qb-stats {
   border: 0.5px solid var(--hairline-firm);
   padding: 22px 24px;
+  border-radius: var(--radius-box);
 }
 .qb-stats-kicker {
   font-size: 9px;
@@ -290,6 +296,7 @@ export const CSS = `
   box-shadow: none;
   padding: 24px 26px 22px;
   margin-bottom: 36px;
+  border-radius: var(--radius-box);
 }
 .qb-shelf::before {
   content: '';
@@ -434,6 +441,7 @@ export const CSS = `
   font-family: inherit;
   white-space: nowrap;
   transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+  border-radius: var(--radius-box);
 }
 .qb-filter-pill:hover {
   transform: translateY(-1px);
@@ -465,6 +473,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 5px 9px;
   white-space: nowrap;
+  border-radius: var(--radius-box);
 }
 
 .qb-clear-btn {
@@ -481,6 +490,7 @@ export const CSS = `
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  border-radius: var(--radius-box);
 }
 .qb-clear-btn:hover { background: var(--surface-raised); border-color: var(--border-strong); }
 
@@ -501,6 +511,7 @@ export const CSS = `
   background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(250,250,248,1) 100%);
   box-shadow: none;
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  border-radius: var(--radius-box);
 }
 .qb-q-row::before {
   content: '';
@@ -583,6 +594,7 @@ export const CSS = `
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  border-radius: var(--radius-box);
 }
 .qb-q-open-arrow {
   display: inline-block;
@@ -677,6 +689,7 @@ export const CSS = `
   background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   padding: 6px 10px;
   color: var(--ink-soft);
+  border-radius: var(--radius-box);
 }
 .qb-q-tag-more { color: var(--charcoal-light); }
 
@@ -690,6 +703,7 @@ export const CSS = `
   padding: 6px;
   width: 220px;
   max-width: 100%;
+  border-radius: var(--radius-box);
 }
 
 /* Empty / no-matches states */
@@ -697,6 +711,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 36px 40px;
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 .qb-empty-kicker {
   font-size: 9px;
@@ -776,6 +791,7 @@ export const CSS = `
   max-height: 90vh;
   overflow-y: auto;
   overflow-x: hidden;
+  border-radius: var(--radius-box);
 }
 
 .qb-modal-header {
@@ -832,6 +848,7 @@ export const CSS = `
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-box);
 }
 .qb-modal-close:hover { background: var(--surface-sunken); }
 .qb-modal-close svg { width: 14px; height: 14px; color: var(--ink-strong); }
@@ -916,6 +933,7 @@ export const CSS = `
   background: transparent;
   color: var(--ink-soft);
   transition: all 0.1s;
+  border-radius: var(--radius-box);
 }
 .qb-form-tag-btn:hover { background: var(--surface-sunken); }
 .qb-form-tag-btn.active { background: #1A1815; color: var(--surface-page); border-color: #1A1815; }
@@ -943,6 +961,7 @@ export const CSS = `
   display: inline-block;
   border: 0.5px solid var(--hairline-firm);
   padding: 4px;
+  border-radius: var(--radius-box);
 }
 .qb-img-remove {
   position: absolute;
@@ -955,6 +974,7 @@ export const CSS = `
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-box);
 }
 .qb-img-remove svg { width: 12px; height: 12px; }
 

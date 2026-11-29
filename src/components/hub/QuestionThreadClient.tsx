@@ -81,6 +81,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 32px 36px;
   margin-bottom: 40px;
+  border-radius: var(--radius-box);
 }
 
 .qt-q-kicker {
@@ -145,6 +146,7 @@ const CSS = `
   display: inline-block;
   overflow: hidden;
   margin-bottom: 20px;
+  border-radius: var(--radius-box);
 }
 
 .qt-q-tags {
@@ -161,6 +163,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 2px 8px;
   color: var(--ink-soft);
+  border-radius: var(--radius-box);
 }
 
 /* Answers section */
@@ -180,6 +183,7 @@ const CSS = `
   gap: 16px;
   position: relative;
   overflow: hidden;
+  border-radius: var(--radius-box);
 }
 .qt-answers-header::after {
   content: '';
@@ -234,13 +238,14 @@ const CSS = `
   border-radius: 999px;
 }
 .qt-badge.accepted { background: var(--topic-skills-surface); color: var(--teal-600); }
-.qt-badge.lauren { border: 0.5px solid var(--hairline-firm); background: var(--surface-raised); color: var(--ink-strong); }
+.qt-badge.lauren { border: 0.5px solid var(--hairline-firm); background: var(--surface-raised); color: var(--ink-strong); border-radius: var(--radius-box); }
 
 /* No-answers state */
 .qt-no-answers {
   border: 0.5px solid var(--hairline-firm);
   padding: 28px 32px;
   margin-bottom: 32px;
+  border-radius: var(--radius-box);
 }
 .qt-no-answers-kicker {
   font-size: 9px;
@@ -278,6 +283,7 @@ const CSS = `
   overflow: hidden;
   border: 0.5px solid var(--hairline-firm);
   box-shadow: none;
+  border-radius: var(--radius-box);
 }
 .qt-answer::after {
   content: '';
@@ -334,6 +340,7 @@ const CSS = `
   background: var(--surface-raised);
   color: var(--ink-strong);
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 
 .qt-answer-highlight-copy {
@@ -362,6 +369,7 @@ const CSS = `
   font-size: 11px;
   letter-spacing: 0.06em;
   flex-shrink: 0;
+  border-radius: var(--radius-box);
 }
 .qt-answer-avatar.lauren-av { background: var(--teal-600); color: white; border-color: var(--teal-600); }
 .qt-answer-avatar.student-av { background: var(--surface-raised); color: var(--ink-soft); }
@@ -401,6 +409,7 @@ const CSS = `
   display: inline-block;
   overflow: hidden;
   margin-top: 14px;
+  border-radius: var(--radius-box);
 }
 
 /* Reply form */
@@ -411,6 +420,7 @@ const CSS = `
   padding: 28px 32px;
   position: relative;
   overflow: hidden;
+  border-radius: var(--radius-box);
 }
 .qt-reply::after {
   content: '';
@@ -490,6 +500,7 @@ const CSS = `
   background: color-mix(in srgb, var(--surface-raised) 90%, transparent);
   padding: 18px;
   box-shadow: none;
+  border-radius: var(--radius-box);
 }
 
 .qt-form-textarea {
@@ -557,6 +568,7 @@ const CSS = `
   display: inline-block;
   border: 0.5px solid var(--hairline-firm);
   padding: 4px;
+  border-radius: var(--radius-box);
 }
 .qt-img-remove {
   position: absolute;
@@ -569,6 +581,7 @@ const CSS = `
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-box);
 }
 .qt-img-remove svg { width: 12px; height: 12px; }
 
@@ -593,6 +606,7 @@ const CSS = `
   border: 0.5px solid var(--hairline-firm);
   background: color-mix(in srgb, var(--surface-raised) 78%, transparent);
   padding: 20px 22px;
+  border-radius: var(--radius-box);
 }
 .qt-reply-tip-kicker {
   font-size: 9px;
@@ -655,6 +669,7 @@ const CSS = `
   font-family: inherit;
   text-decoration: none;
   display: inline-block;
+  border-radius: var(--radius-box);
 }
 .qt-btn-primary:hover { background: #2C2A27; }
 
@@ -670,6 +685,7 @@ const CSS = `
   font-family: inherit;
   text-decoration: none;
   display: inline-block;
+  border-radius: var(--radius-box);
 }
 .qt-btn-secondary:hover { background: var(--surface-sunken); }
 
@@ -686,6 +702,7 @@ const CSS = `
   background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(247,244,239,0.94) 100%);
   box-shadow: none;
   overflow: hidden;
+  border-radius: var(--radius-box);
 }
 
 .qt-sidebar-header {
@@ -821,6 +838,7 @@ const CSS = `
   background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   padding: 5px 9px;
   color: var(--ink-soft);
+  border-radius: var(--radius-box);
 }
 
 .qt-form-textarea:focus-visible,

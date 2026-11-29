@@ -83,6 +83,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .ms-golden-cell {
@@ -178,6 +179,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ms-content-col {
@@ -317,6 +319,7 @@ const CSS = `
   grid-template-columns: repeat(2, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .ms-grid-2-cell {
@@ -340,6 +343,7 @@ const CSS = `
   padding: 24px 16px 14px;
   margin-bottom: 32px;
   background: var(--surface-page);
+  border-radius: var(--radius-box);
 }
 .ms-diagram svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
 .ms-diagram-caption {

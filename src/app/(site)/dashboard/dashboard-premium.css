@@ -223,7 +223,7 @@
 .dash-jump a:hover { border-color: var(--gold); color: var(--gold-deep, #8f7a54); }
 
 /* one joined strip of figures instead of four separate boxes */
-.dash-analytics-row { gap: 0 !important; border: 0.5px solid var(--hairline-firm); margin-bottom: 4px; }
+.dash-analytics-row { gap: 0 !important; border: 0.5px solid var(--hairline-firm); margin-bottom: 4px; border-radius: var(--radius-box); }
 .dash-stat-card { border: none; border-right: 0.5px solid var(--hairline-firm); border-radius: var(--radius-box); background: transparent; }
 .dash-stat-card:last-child { border-right: none; }
 .dash-stat-card:hover { transform: none; background: rgba(203, 174, 120, 0.06); }

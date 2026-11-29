@@ -484,7 +484,8 @@ const PDF_CSS = `
     border: 0.5px solid var(--hairline-firm);
     box-shadow: none;
     animation: nudge-in 0.25s ease;
-  }
+  border-radius: var(--radius-box);
+}
   @keyframes nudge-in {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -536,7 +537,8 @@ const PDF_CSS = `
     display: grid;
     grid-template-columns: 1fr 1fr;
     border: 0.5px solid var(--hairline-firm);
-  }
+  border-radius: var(--radius-box);
+}
   .resource-quiz-cta-link {
     display: flex;
     align-items: center;

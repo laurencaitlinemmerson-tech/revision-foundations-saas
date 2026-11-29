@@ -101,6 +101,7 @@ export const STUDY_COMPONENTS_CSS = `
   font-size: 12px; font-weight: 400; color: var(--ink-mid);
   padding: 5px 10px;
   background: var(--surface-sunken); border: 0.5px solid var(--hairline-soft);
+  border-radius: var(--radius-box);
 }
 .sc-mnemonic-step:first-of-type { border-radius: 3px 0 0 3px; }
 .sc-mnemonic-step:last-of-type { border-radius: 0 3px 3px 0; }
@@ -116,6 +117,7 @@ export const STUDY_COMPONENTS_CSS = `
   display: grid; grid-template-columns: 1fr 1fr;
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 .sc-split-side { padding: 18px 20px; }
 .sc-split-side:first-child { border-right: 0.5px solid var(--hairline-firm); }
@@ -138,6 +140,7 @@ export const STUDY_COMPONENTS_CSS = `
   display: grid; grid-template-columns: repeat(3, 1fr);
   gap: 0; border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 .sc-qref-card {
   padding: 16px 16px 18px;
@@ -182,6 +185,7 @@ export const STUDY_COMPONENTS_CSS = `
 .sc-condition {
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 .sc-condition-header {
   padding: 14px 20px;
@@ -216,6 +220,7 @@ export const STUDY_COMPONENTS_CSS = `
   background: var(--surface-page); cursor: pointer; font-family: 'Inter', sans-serif;
   font-size: 12px; font-weight: 400; color: var(--ink-mid);
   transition: background 0.15s;
+  border-radius: var(--radius-box);
 }
 .sc-expand-trigger:hover { background: var(--surface-sunken); }
 .sc-expand-icon {
@@ -226,6 +231,7 @@ export const STUDY_COMPONENTS_CSS = `
 .sc-expand-body {
   padding: 16px 16px 18px;
   border: 0.5px solid var(--hairline-firm); border-top: none;
+  border-radius: var(--radius-box);
 }
 
 /* ── Related Resource Link ── */

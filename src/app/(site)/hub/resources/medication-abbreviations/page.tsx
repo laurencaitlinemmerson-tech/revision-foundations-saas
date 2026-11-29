@@ -349,6 +349,7 @@ const CSS = `
   padding: 24px;
   margin-bottom: 32px;
   background: var(--surface-raised);
+  border-radius: var(--radius-box);
 }
 
 .ma-quiz-option {
@@ -364,6 +365,7 @@ const CSS = `
   background: var(--surface-page);
   cursor: pointer;
   transition: background 0.12s;
+  border-radius: var(--radius-box);
 }
 .ma-quiz-option:hover { background: var(--surface-sunken); }
 

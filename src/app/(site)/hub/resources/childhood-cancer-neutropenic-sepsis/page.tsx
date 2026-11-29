@@ -86,6 +86,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .oc-golden-cell {
@@ -183,6 +184,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .oc-content-col {
@@ -328,6 +330,7 @@ const CSS = `
   grid-template-columns: repeat(2, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .oc-grid-2-cell {
@@ -371,6 +374,7 @@ const CSS = `
   text-align: center;
   margin-bottom: 18px;
   line-height: 1.7;
+  border-radius: var(--radius-box);
 }
 
 /* Diagram */
@@ -379,6 +383,7 @@ const CSS = `
   padding: 20px 16px 14px;
   margin-bottom: 18px;
   background: var(--surface-page);
+  border-radius: var(--radius-box);
 }
 .oc-diagram svg { display: block; width: 100%; height: auto; }
 .oc-diagram-caption {

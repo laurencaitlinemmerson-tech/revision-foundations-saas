@@ -96,6 +96,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 .pm-principle-cell {
   padding: 22px 20px 24px;
@@ -181,6 +182,7 @@ const CSS = `
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 .pm-col {
   padding: 14px 14px 18px;

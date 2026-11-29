@@ -90,7 +90,7 @@ export default function AnnotatedDiagram({
       <figcaption className="ad-caption">{caption}</figcaption>
       {sheet && <div className="ad-sheet"><SheetLinks slug={sheet} /></div>}
       <style>{`
-        .ad-figure { margin: 0 0 40px; padding: 24px; border: 0.5px solid var(--hairline-firm); background: var(--surface-page); }
+        .ad-figure { margin: 0 0 40px; padding: 24px; border: 0.5px solid var(--hairline-firm); background: var(--surface-page); border-radius: var(--radius-box); }
         .ad-scroll { overflow-x: auto; }
         .ad-svg { display: block; width: 100%; height: auto; }
         .ad-label { font-family: var(--font-display, 'Playfair Display', serif); font-size: 34px; fill: var(--ink-strong); }

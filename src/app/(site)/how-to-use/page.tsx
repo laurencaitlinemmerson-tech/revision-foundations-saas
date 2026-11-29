@@ -105,6 +105,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 60px;
+  border-radius: var(--radius-box);
 }
 
 .how-golden-cell {
@@ -202,6 +203,7 @@ const CSS = `
   grid-template-columns: repeat(4, 1fr);
   border: 0.5px solid var(--hairline-firm);
   margin-bottom: 18px;
+  border-radius: var(--radius-box);
 }
 
 .how-content-col {
@@ -314,6 +316,7 @@ const CSS = `
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 
 .how-mini-cell {
@@ -340,6 +343,7 @@ const CSS = `
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 0.5px solid var(--hairline-firm);
+  border-radius: var(--radius-box);
 }
 
 .how-checklist-col {

@@ -10,7 +10,7 @@ function Frame({ caption, sheet, children }: { caption: string; sheet: string; c
       <figcaption className="hf-caption">{caption}</figcaption>
       <div className="hf-sheet"><SheetLinks slug={sheet} /></div>
       <style>{`
-        .hf-figure { margin: 0 0 40px; padding: 24px; border: 0.5px solid var(--hairline-firm); background: var(--surface-page); }
+        .hf-figure { margin: 0 0 40px; padding: 24px; border: 0.5px solid var(--hairline-firm); background: var(--surface-page); border-radius: var(--radius-box); }
         .hf-caption { margin-top: 14px; text-align: center; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
         @media (max-width: 720px) { .hf-figure { padding: 16px; } }
       `}</style>
