@@ -3096,6 +3096,7 @@ export function deriveVals(
     calendar,
     dayDetail,
     macroPie,
+    prKeys: prDays,
     versus: buildVersus(peer.you, peer.them),
     versusMetric: st.versusMetric,
     setVersusMetric: (m: VersusMetric) => set({ versusMetric: m }),

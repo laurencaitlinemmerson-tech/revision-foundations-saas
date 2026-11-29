@@ -844,7 +844,7 @@ function Dashboard({ v }: { v: TrainingVals }) {
         </div>
       </section>
 
-      <MuscleMapPanel m={v.muscleMap} vitals={v.sessionVitals} onOpenDay={v.openDay} />
+      <MuscleMapPanel m={v.muscleMap} vitals={v.sessionVitals} prKeys={v.prKeys} onOpenDay={v.openDay} />
 
       <div style={{ marginTop: SECTION_GAP }}>
         <Fold title="Score and trends" aside="six dimensions">

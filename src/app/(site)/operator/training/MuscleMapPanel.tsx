@@ -187,8 +187,10 @@ function LiftChart({ h, next }: { h: LiftHistory; next: string | null }) {
   );
 }
 
-export default function MuscleMapPanel({ m, vitals = {}, onOpenDay, children }: {
+export default function MuscleMapPanel({ m, vitals = {}, prKeys, onOpenDay, children }: {
   m: MuscleMap;
+  /** `exercise|date` for every session that beat all earlier ones, by estimated 1RM. One rule, shared with the PR banner. */
+  prKeys?: Set<string>;
   vitals?: Record<string, { min: number | null; kcal: number | null; hr: number | null }>;
   onOpenDay?: (date: string) => void;
   children?: ReactNode;
@@ -201,7 +203,14 @@ export default function MuscleMapPanel({ m, vitals = {}, onOpenDay, children }: 
   const [compare, setCompare] = useState(false);
   const sel = held ?? hover;
 
-  const s = m.sessions[Math.min(idx, Math.max(0, m.sessions.length - 1))];
+  const raw = m.sessions[Math.min(idx, Math.max(0, m.sessions.length - 1))];
+  const s = raw && prKeys ? (() => {
+    const exercises = raw.exercises.map((e) => {
+      const pb = prKeys.has(`${e.key}|${raw.date}`);
+      return { ...e, pb, firstLog: e.firstLog && !pb };
+    });
+    return { ...raw, exercises, totals: { ...raw.totals, pbs: exercises.filter((e) => e.pb).length } };
+  })() : raw;
   const bal: MuscleBalance | null = view === 'week' ? m.balance.week : view === 'month' ? m.balance.month : null;
   const prev = view === 'week' && compare ? m.balance.prevWeek : null;
   const load: Load | null = s?.load ?? null;
@@ -224,7 +233,12 @@ export default function MuscleMapPanel({ m, vitals = {}, onOpenDay, children }: 
   const vit = s ? vitals[s.date] : undefined;
   // The heaviest set is the one the chips light up, as on the gym floor.
   const kgOf = (label: string) => Number((/([\d.]+)\s*kg/.exec(label) ?? [])[1] ?? 0);
-  const topIndex = (sets: Array<{ label: string }>) => sets.reduce((best, st, i) => (kgOf(st.label) >= kgOf(sets[best].label) ? i : best), 0);
+  const repsOf = (label: string) => Number((/[×x]\s*(\d+)/.exec(label) ?? [])[1] ?? 0);
+  // Heaviest weight wins; at the same weight, the most reps; on a full tie, the first.
+  const topIndex = (sets: Array<{ label: string }>) => sets.reduce((best, st, i) => {
+    const kg = kgOf(st.label), bk = kgOf(sets[best].label);
+    return kg > bk || (kg === bk && repsOf(st.label) > repsOf(sets[best].label)) ? i : best;
+  }, 0);
 
   const figure = (shapes: Shape[], label: string) => (
     <figure>
