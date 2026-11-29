@@ -53,56 +53,64 @@ type Shape =
 const mirror = (d: string) => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${200 - Number(x)},${y}`);
 const both = (k: MuscleKey, d: string): Shape[] => [{ k, t: 'p', d }, { k, t: 'p', d: mirror(d) }];
 
-/** One silhouette for both views: head, neck, shoulders, arms, torso and legs. */
-const OUTLINE_LEFT: Array<[number, number]> = [
-  [100, 64], [88, 64], [72, 68], [57, 74], [47, 86], [43, 104], [39, 130], [37, 150], [33, 176], [29, 200],
-  [27, 214], [25, 226], [30, 233], [36, 224], [41, 206], [46, 182], [51, 158], [55, 134], [59, 114],
-  [62, 140], [64, 170], [62, 196], [64, 216], [66, 252], [70, 300], [72, 326], [70, 352], [72, 382],
-  [74, 398], [70, 410], [90, 413], [92, 400], [93, 370], [94, 332], [96, 292], [98, 244], [100, 228],
+/**
+ * One silhouette for both views, drawn as a petite woman: shoulder-length
+ * hair, narrow shoulders, a defined waist, wider hips and fuller thighs.
+ * Each part is the left half; the right half is its mirror.
+ */
+const BODY_LEFT = [
+  // Hair, behind the head, falling to the shoulders.
+  'M100,9 C82,9 76,22 77,40 C77,56 75,68 80,78 L100,78 Z',
+  // Torso: shoulder, waist, hip.
+  'M100,61 L93,61 C88,66 78,68 70,72 C64,75 62,82 64,92 L68,104 C70,116 72,130 76,148 '
+    + 'C78,160 66,176 63,198 C63,212 68,222 80,226 L100,228 Z',
+  // Arm and hand.
+  'M67,75 C57,79 53,92 52,108 L50,150 C48,170 46,190 46,206 C44,214 46,224 51,224 '
+    + 'C56,224 57,214 56,206 C58,190 61,170 62,150 L68,104 Z',
+  // Leg and foot.
+  'M63,196 C61,230 68,270 76,300 C72,320 72,345 82,388 L80,402 C86,406 94,406 96,400 '
+    + 'L95,388 C99,350 98,320 95,300 C98,270 100,245 100,226 Z',
 ];
-const OUTLINE = (() => {
-  const left = OUTLINE_LEFT.map(([x, y]) => `${x},${y}`);
-  const right = [...OUTLINE_LEFT].reverse().map(([x, y]) => `${200 - x},${y}`);
-  return `M${left.join(' L')} L${right.join(' L')} Z`;
-})();
 
 const SILHOUETTE = (
   <>
-    <ellipse cx="100" cy="34" rx="18" ry="22" />
-    <path d="M90,50 L110,50 L113,68 L87,68 Z" />
-    <path d={OUTLINE} />
+    {BODY_LEFT.map((d) => (
+      <g key={d}><path d={d} /><path d={mirror(d)} /></g>
+    ))}
+    <ellipse cx="100" cy="32" rx="17" ry="21" />
+    <path d="M93,48 L107,48 L108,64 L92,64 Z" />
   </>
 );
 
 const ABS: Shape[] = [0, 1, 2].flatMap((row) => [
-  { k: 'abs' as MuscleKey, t: 'r' as const, x: 87.5, y: 117 + row * 24, w: 11.5, h: 21 },
-  { k: 'abs' as MuscleKey, t: 'r' as const, x: 101, y: 117 + row * 24, w: 11.5, h: 21 },
+  { k: 'abs' as MuscleKey, t: 'r' as const, x: 90.5, y: 118 + row * 21, w: 8.5, h: 18 },
+  { k: 'abs' as MuscleKey, t: 'r' as const, x: 101, y: 118 + row * 21, w: 8.5, h: 18 },
 ]);
 
 const FRONT: Shape[] = [
-  ...both('deltsFront', 'M60,77 C50,80 45,91 46,104 C52,101 59,96 65,91 C67,84 65,78 60,77 Z'),
-  ...both('deltsSide', 'M47,88 C43,94 42,102 44,110 L48,106 C47,99 47,93 49,89 Z'),
-  ...both('chest', 'M98,76 C86,73 72,77 66,90 C66,103 77,113 98,112 Z'),
-  ...both('biceps', 'M49,110 C43,122 42,139 46,150 C52,146 56,132 56,117 C55,111 52,108 49,110 Z'),
-  ...both('forearms', 'M45,158 C39,172 35,190 32,204 L38,207 C43,193 48,177 51,161 Z'),
+  ...both('deltsFront', 'M70,73 C63,75 60,82 61,92 C65,90 70,87 74,83 C75,78 74,74 70,73 Z'),
+  ...both('deltsSide', 'M60,80 C55,85 53,92 53,100 L57,98 C57,92 58,87 61,84 Z'),
+  ...both('chest', 'M98,80 C88,78 78,82 74,92 C74,104 84,112 98,111 Z'),
+  ...both('biceps', 'M55,108 C51,120 51,136 53,146 C58,142 61,130 62,116 C61,110 58,107 55,108 Z'),
+  ...both('forearms', 'M52,158 C49,172 47,188 47,202 L53,204 C55,190 58,175 60,160 Z'),
   ...ABS,
-  ...both('obliques', 'M67,118 C65,140 67,164 73,184 L84,182 C81,160 81,138 85,118 Z'),
-  ...both('quads', 'M68,222 C64,252 68,290 76,316 L88,316 C92,290 94,256 92,228 C84,223 76,221 68,222 Z'),
-  ...both('adductors', 'M94,230 C96,250 96,270 95,288 L98.5,278 C99,260 99,244 98.5,232 Z'),
-  ...both('calves', 'M75,336 C71,352 72,374 76,392 L85,392 C88,374 88,352 86,336 Z'),
+  ...both('obliques', 'M73,120 C74,138 78,152 76,176 L86,176 C84,156 84,138 87,120 Z'),
+  ...both('quads', 'M66,226 C63,252 68,284 77,306 L89,306 C93,284 96,256 95,232 C86,226 76,224 66,226 Z'),
+  ...both('adductors', 'M96,234 C97,252 97,268 96,284 L99,274 C99.5,258 99.5,244 99,234 Z'),
+  ...both('calves', 'M76,322 C72,338 73,360 78,380 L88,380 C92,360 93,338 90,322 Z'),
 ];
 
 const BACK: Shape[] = [
-  { k: 'traps', t: 'p', d: 'M100,56 L124,72 L114,100 L100,104 L86,100 L76,72 Z' },
-  ...both('deltsRear', 'M60,77 C49,80 45,94 46,106 C54,102 62,96 68,88 C68,81 66,77 60,77 Z'),
-  { k: 'midBack', t: 'p', d: 'M88,103 L112,103 L108,135 L92,135 Z' },
-  ...both('lats', 'M66,104 C62,130 70,160 88,180 L91,140 L85,106 Z'),
-  ...both('triceps', 'M49,110 C43,124 42,142 46,152 C52,148 56,133 56,117 C55,111 52,108 49,110 Z'),
-  ...both('forearms', 'M45,158 C39,172 35,190 32,204 L38,207 C43,193 48,177 51,161 Z'),
-  { k: 'lowerBack', t: 'r', x: 89, y: 140, w: 22, h: 42 },
-  ...both('glutes', 'M70,192 C64,210 70,230 90,232 C98,228 99,210 98,194 C90,188 78,188 70,192 Z'),
-  ...both('hamstrings', 'M70,238 C66,266 70,296 76,318 L88,318 C92,292 94,264 92,240 Z'),
-  ...both('calves', 'M73,330 C67,350 70,372 76,388 L86,388 C90,370 90,350 86,330 Z'),
+  { k: 'traps', t: 'p', d: 'M100,58 L118,72 L110,94 L100,98 L90,94 L82,72 Z' },
+  ...both('deltsRear', 'M70,73 C62,75 59,84 60,95 C66,92 72,87 76,81 C76,76 74,73 70,73 Z'),
+  { k: 'midBack', t: 'p', d: 'M90,100 L110,100 L106,128 L94,128 Z' },
+  ...both('lats', 'M72,104 C72,124 78,146 89,162 L92,130 L87,100 Z'),
+  ...both('triceps', 'M55,108 C51,120 51,136 53,146 C58,142 61,130 62,116 C61,110 58,107 55,108 Z'),
+  ...both('forearms', 'M52,158 C49,172 47,188 47,202 L53,204 C55,190 58,175 60,160 Z'),
+  { k: 'lowerBack', t: 'r', x: 91, y: 132, w: 18, h: 40 },
+  ...both('glutes', 'M67,186 C61,204 66,228 88,232 C98,228 99,208 98,190 C88,182 76,182 67,186 Z'),
+  ...both('hamstrings', 'M67,238 C64,264 69,290 77,308 L89,308 C93,288 96,262 95,240 Z'),
+  ...both('calves', 'M74,320 C69,340 71,362 77,382 L88,382 C92,362 93,340 90,320 Z'),
 ];
 
 /** Sets a week against the 10–20 range: the band is the target, the bar is you, the tick last week. */
