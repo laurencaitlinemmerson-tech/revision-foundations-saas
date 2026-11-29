@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { TrainingVals } from './logic';
 import {
   AMBER, AVATAR, BLUE, BLUE_LINE, BLUE_SOFT, CARD, GREEN, INK, LILAC_HAZE, MUTED, ON_ACCENT, PAPER,
@@ -489,22 +489,84 @@ function Empty({ title, note }: { title: string; note: string }) {
   );
 }
 
+/** Remembers whether the sidebar is hidden, on this device only. */
+const SIDEBAR_KEY = 'operator-training-sidebar';
+
+function useSidebarHidden(): [boolean, (hidden: boolean) => void] {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    // localStorage is only readable after mount.
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHidden(window.localStorage.getItem(SIDEBAR_KEY) === 'hidden');
+    } catch {
+      // Blocked storage: the sidebar just starts open.
+    }
+  }, []);
+  const set = (next: boolean) => {
+    setHidden(next);
+    try {
+      if (next) window.localStorage.setItem(SIDEBAR_KEY, 'hidden');
+      else window.localStorage.removeItem(SIDEBAR_KEY);
+    } catch {
+      // Private mode: the choice still holds for this visit.
+    }
+  };
+  return [hidden, set];
+}
+
+/** Two stacked bars and a side panel: reads as "sidebar". */
+function SidebarIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" />
+      <path d="M6 2.5v11" stroke="currentColor" />
+    </svg>
+  );
+}
+
 export default function TrainingView({ v }: { v: TrainingVals }) {
+  const [sidebarHidden, setSidebarHidden] = useSidebarHidden();
   return (
     <div
       className="training-grid"
+      data-sidebar={sidebarHidden ? 'hidden' : 'shown'}
       style={{ display: 'grid', gridTemplateColumns: '252px 1fr', minHeight: '100vh', background: PAPER }}
     >
+      {sidebarHidden && (
+        <button
+          type="button"
+          className="tr-sidebar-show hv-tab"
+          onClick={() => setSidebarHidden(false)}
+          aria-label="Show sidebar"
+          title="Show sidebar"
+        >
+          <SidebarIcon />
+          <span>Menu</span>
+        </button>
+      )}
       <aside
+        id="training-sidebar"
+        hidden={sidebarHidden}
         className="training-aside"
         style={{
           borderRight: RULE, background: SIDEBAR, padding: '40px 0 28px',
           position: 'sticky', top: 0, height: '100vh', display: 'flex', flexDirection: 'column',
         }}
       >
-        <div style={{ padding: '0 28px 32px' }}>
+        <div className="training-brand" style={{ padding: '0 28px 32px', position: 'relative' }}>
           <Eyebrow>The Nurse Lab</Eyebrow>
           <div style={{ ...display(24), marginTop: 6 }}>Training</div>
+          <button
+            type="button"
+            className="tr-sidebar-hide hv-tab"
+            onClick={() => setSidebarHidden(true)}
+            aria-label="Hide sidebar"
+            aria-controls="training-sidebar"
+            title="Hide sidebar"
+          >
+            <SidebarIcon />
+          </button>
         </div>
         <nav className="training-nav" style={{ display: 'flex', flexDirection: 'column', borderTop: RULE }}>
           {v.nav.map((item) => (
@@ -561,10 +623,10 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
             <span>Study &amp; today</span>
           </Link>
         </nav>
-        <div style={{ marginTop: 'auto', padding: `20px ${CARD_PAD}px 0` }}>
+        <div className="training-aside-theme" style={{ marginTop: 'auto', padding: `20px ${CARD_PAD}px 0` }}>
           <ThemeToggle />
         </div>
-        <div style={{ marginTop: 20, padding: CARD_PAD, borderTop: RULE }}>
+        <div className="training-aside-user" style={{ marginTop: 20, padding: CARD_PAD, borderTop: RULE }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{
               width: 36, height: 36, borderRadius: '50%', background: AVATAR,
@@ -3045,12 +3107,12 @@ function PlanStrip({ p }: { p: TrainingVals['plan'] }) {
         {p.setupRequired && <span style={{ color: AMBER }}> {p.setupNote}</span>}
       </p>
 
-      <div style={{
+      <div className="tr-week-plan" style={{
         display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)',
         gap: 1, marginTop: 20, borderTop: RULE_SOFT,
       }}>
         {p.days.map((d) => (
-          <div key={d.key} style={{
+          <div key={d.key} className="tr-week-day" style={{
             padding: '16px 12px 14px 0',
             background: d.isToday ? TINT : 'transparent',
             borderBottom: RULE_SOFT,
@@ -3064,7 +3126,7 @@ function PlanStrip({ p }: { p: TrainingVals['plan'] }) {
             <div style={{ fontSize: 10.5, color: MUTED, marginTop: 3 }}>{d.dateLabel}</div>
 
             {/* What was asked for, chosen here. */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 12 }}>
+            <div className="tr-week-kinds" style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 12 }}>
               {p.kinds.map((k) => (
                 <button
                   key={k.key}
@@ -3086,7 +3148,7 @@ function PlanStrip({ p }: { p: TrainingVals['plan'] }) {
             </div>
 
             {/* What actually happened. */}
-            <div style={{ marginTop: 12, fontSize: 10.5, lineHeight: 1.6 }}>
+            <div className="tr-week-did" style={{ marginTop: 12, fontSize: 10.5, lineHeight: 1.6 }}>
               {d.done && <span style={{ color: GREEN }}>{d.didLabel} done</span>}
               {!d.done && d.missed && <span style={{ color: ROSE }}>missed</span>}
               {!d.done && !d.missed && <span style={{ color: MUTED }}>—</span>}
