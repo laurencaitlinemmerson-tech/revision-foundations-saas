@@ -817,15 +817,6 @@ export function VersusCharts({ v }: { v: TrainingVals }) {
   const bw = Math.max(3, Math.min(14, slot * 0.34));
   const hd = row.days.find((d) => d.date === hover) ?? null;
 
-  // The step race.
-  const RW = 680, RH = 190, RL = 52, RB = 26;
-  const raceMax = Math.max(1, ...vs.race.flatMap((d) => [d.you ?? 0, d.them ?? 0]));
-  const rx = (i: number) => RL + (vs.race.length <= 1 ? (RW - RL - 12) / 2 : (i / (vs.race.length - 1)) * (RW - RL - 12));
-  const ry = (y: number) => 12 + (1 - y / raceMax) * (RH - 12 - RB);
-  const line = (k: 'you' | 'them') => vs.race.map((d, i) => (d[k] === null ? null : `${rx(i)},${ry(d[k] as number)}`)).filter(Boolean).join(' ');
-  const raceLast = vs.race[vs.race.length - 1];
-  const rt = ticks(0, raceMax, 3);
-
   const who = (l: 'you' | 'them' | null) => (l === 'you' ? vs.youName : l === 'them' ? vs.themName : null);
 
   return (
@@ -897,35 +888,7 @@ export function VersusCharts({ v }: { v: TrainingVals }) {
         </div>
       </section>
 
-      <section className="training-pair" style={{ marginTop: 28, display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr)', gap: 28, alignItems: 'start' }}>
-        <div style={{ ...card, padding: '22px 24px' }}>
-          <div style={eyebrow}>Step race · this week</div>
-          {raceLast && (
-            <div style={{ ...display(22), marginTop: 10 }}>
-              {(raceLast.you ?? 0) === (raceLast.them ?? 0) ? 'Dead level'
-                : `${(raceLast.you ?? 0) > (raceLast.them ?? 0) ? vs.youName : vs.themName} ahead by ${nf(Math.abs((raceLast.you ?? 0) - (raceLast.them ?? 0)))}`}
-            </div>
-          )}
-          <svg viewBox={`0 0 ${RW} ${RH}`} style={{ width: '100%', height: 'auto', display: 'block', marginTop: 12 }} role="img"
-            aria-label="Cumulative steps this week for both of you">
-            {rt.map((t) => (
-              <g key={t}>
-                <line x1={RL} x2={RW - 12} y1={ry(t)} y2={ry(t)} stroke={GRID} strokeWidth={0.5} />
-                <text x={RL - 8} y={ry(t) + 3.5} textAnchor="end" fontSize={10} fill={MUTED}>{t >= 1000 ? `${nf(t / 1000)}k` : nf(t)}</text>
-              </g>
-            ))}
-            {vs.race.map((d, i) => <text key={d.date} x={rx(i)} y={RH - 6} textAnchor="middle" fontSize={10} fill={MUTED}>{d.label}</text>)}
-            <polyline points={line('them')} fill="none" stroke={PINK} strokeWidth={2} />
-            <polyline points={line('you')} fill="none" stroke={PLUM} strokeWidth={2} />
-            {vs.race.map((d, i) => (
-              <g key={d.date}>
-                {d.them !== null && <circle cx={rx(i)} cy={ry(d.them)} r={3} fill={PINK} />}
-                {d.you !== null && <circle cx={rx(i)} cy={ry(d.you)} r={3} fill={PLUM} />}
-              </g>
-            ))}
-          </svg>
-        </div>
-
+      <section style={{ marginTop: 28 }}>
         <div style={{ ...card, padding: '22px 24px' }}>
           <div style={eyebrow}>Who leads what · 14-day averages</div>
           <div style={{ marginTop: 10 }}>

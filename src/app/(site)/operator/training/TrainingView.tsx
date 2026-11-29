@@ -1206,31 +1206,23 @@ function HeadToHead({ v }: { v: TrainingVals }) {
 
   return (
     <div style={{ marginTop: 40 }}>
-      {/* The scoreboard leads — compact, two figures and a line, rather than the
-          oversized headline it replaced. */}
+      {/* The scoreboard as one line: the score, a dot per round, and how much is settled. */}
       {h.connected && (
-        <div style={{ ...card, padding: '30px 40px', background: TINT, marginBottom: GRID_GAP }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32, flexWrap: 'wrap' }}>
-            <div style={{ textAlign: 'center' }}>
-              <Figure value={String(h.yourPoints)} style={{ ...display(46, h.leader === 'you' ? PLUM : INK), lineHeight: 1 }} />
-              <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED, marginTop: 9 }}>
-                {h.you.name}
-              </div>
-            </div>
-            <div style={{ fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', color: MUTED }}>vs</div>
-            <div style={{ textAlign: 'center' }}>
-              <Figure value={String(h.theirPoints)} style={{ ...display(46, h.leader === 'them' ? PINK : INK), lineHeight: 1 }} />
-              <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED, marginTop: 9 }}>
-                {h.them?.name}
-              </div>
-            </div>
+        <div className="h2h-score">
+          <div className="h2h-score-main">
+            <span style={{ color: h.leader === 'you' ? PLUM : SOFT }}>{h.you.name}</span>
+            <b style={{ color: h.leader === 'you' ? PLUM : INK }}>{h.yourPoints}</b>
+            <span className="h2h-dash">–</span>
+            <b style={{ color: h.leader === 'them' ? PINK : INK }}>{h.theirPoints}</b>
+            <span style={{ color: h.leader === 'them' ? PINK : SOFT }}>{h.them?.name}</span>
           </div>
-          <div style={{ textAlign: 'center', marginTop: 22, paddingTop: 18, borderTop: RULE }}>
-            <div style={{ ...display(20), color: INK }}>{h.scoreline}</div>
-            <div style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>
-              {h.weekLabel} · {h.roundsDecided} of {h.roundsTotal} rounds settled
-            </div>
+          <div className="h2h-dots" aria-label={`${h.roundsDecided} of ${h.roundsTotal} rounds settled`}>
+            {h.rounds.map((r) => (
+              <span key={r.key} title={`${r.label}: ${r.winner === 'you' ? h.you?.name : r.winner === 'them' ? h.them?.name : 'open'}`}
+                style={{ background: r.winner === 'you' ? PLUM : r.winner === 'them' ? PINK : 'var(--tr-track)' }} />
+            ))}
           </div>
+          <div className="h2h-score-note">{h.weekLabel} · {h.roundsDecided} of {h.roundsTotal} rounds settled</div>
         </div>
       )}
 
