@@ -79,16 +79,17 @@
 @media (prefers-reduced-motion: reduce) { .ss-drawer { animation: none; } }
 @media print { .ss-aside, .ss-top { display: none !important; } .ss-main { margin-left: 0 !important; } }
 
-/* Motion, in the spirit of Apple's: long, springy ease-outs, small travel. */
-.ss-page { animation: ss-page 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+/* Motion, in the spirit of Apple's: long, springy ease-outs, small travel.
+   Only on the sales pages (home and pricing), marked data-motion='apple'. */
+.ss-root[data-motion='apple'] .ss-page { animation: ss-page 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 @keyframes ss-page { from { opacity: 0; transform: translateY(10px); } }
 .ss-reveal { opacity: 0; transform: translateY(28px) scale(0.985); transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1), transform 900ms cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--ss-delay, 0ms); }
 .ss-reveal:not(.is-in) { will-change: opacity, transform; }
 .ss-reveal.is-in { opacity: 1; transform: none; }
 /* Once settled, leave no transform behind: it would trap position: fixed children. */
-.ss-main :is(a, button)[style*="border"] { transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease, background-color 160ms ease, border-color 160ms ease; }
-.ss-main a[style*="border"]:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.35); }
-.ss-main :is(a, button):active { transform: scale(0.97); }
+.ss-root[data-motion='apple'] .ss-main :is(a, button)[style*="border"] { transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease, background-color 160ms ease, border-color 160ms ease; }
+.ss-root[data-motion='apple'] .ss-main a[style*="border"]:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.35); }
+.ss-root[data-motion='apple'] .ss-main :is(a, button):active { transform: scale(0.97); }
 .ss-link:active { transform: scale(0.97); }
 .ss-link { transition: background 150ms ease, color 150ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -99,3 +100,21 @@ html[data-a11y-motion='reduced'] :is(.ss-page, .ss-reveal) { animation: none !im
   .ss-main :is(a, button):active, .ss-main a[style*="border"]:hover { transform: none; }
 }
 @media print { .ss-reveal { opacity: 1 !important; transform: none !important; } }
+
+/* Hiding the sidebar: the page takes the full width, a small button brings it back. */
+.ss-brand-row { display: flex; align-items: flex-start; justify-content: space-between; }
+.ss-hide {
+  display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-top: -4px;
+  border-radius: 9px; border: 0; background: transparent; color: var(--ink-faint); cursor: pointer;
+}
+.ss-hide:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+.ss-show {
+  position: fixed; top: 16px; left: 16px; z-index: 115; display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 12px; border-radius: 12px; cursor: pointer; font-size: 13px;
+  background: var(--surface-raised); color: var(--ink-strong); border: 0.5px solid var(--hairline-firm);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.35);
+}
+.ss-root[data-sidebar="hidden"] .ss-main { margin-left: 0; }
+.ss-root[data-sidebar="hidden"] .ss-aside { display: none; }
+.ss-theme button { font-size: 12px; }
+@media (max-width: 900px) { .ss-hide, .ss-show { display: none; } }

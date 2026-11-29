@@ -8,6 +8,7 @@ import {
   type A11ySettings,
   applyA11ySettingsToRoot,
   DEFAULT_A11Y_SETTINGS,
+  resolveTheme,
   readA11ySettingsFromStorage,
 } from '@/lib/accessibility';
 
@@ -58,6 +59,20 @@ export default function AccessibilitySettings() {
   }, [settings, mounted]);
 
   // Close panel on Escape, or when clicking outside
+  // When following the device, flip as soon as it flips (sunset, Control Centre).
+  const [deviceDark, setDeviceDark] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => setDeviceDark(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  useEffect(() => {
+    if (!mounted || settings.theme !== 'default') return;
+    applyA11ySettingsToRoot(document.documentElement, settings);
+  }, [deviceDark, mounted, settings]);
+
   // The sidebar's light/dark switch writes the same settings; follow it so the
   // two controls never disagree. Our own broadcasts compare equal and do nothing.
   useEffect(() => {
@@ -117,10 +132,11 @@ export default function AccessibilitySettings() {
   const dyslexic = settings.font === 'dyslexic';
   const loose = settings.lineHeight === 'loose';
   const reduced = settings.motion === 'reduced';
-  const night = settings.theme === 'night';
+  // What is showing: an explicit choice, or the device's when following it.
+  const night = resolveTheme(settings.theme, deviceDark) === 'night';
   const presetEnabled = dyslexic && loose && reduced;
 
-  const anyOn = dyslexic || loose || reduced || night;
+  const anyOn = dyslexic || loose || reduced || settings.theme === 'night';
 
   return (
     <>
@@ -391,7 +407,7 @@ export default function AccessibilitySettings() {
               type="checkbox"
               className="a11y-toggle"
               checked={night}
-              onChange={(e) => update('theme', e.target.checked, 'night')}
+              onChange={(e) => setSettings((prev) => ({ ...prev, theme: e.target.checked ? 'night' : 'light' }))}
             />
           </div>
 

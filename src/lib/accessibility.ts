@@ -2,7 +2,8 @@ export type A11ySettings = {
   font: 'default' | 'dyslexic';
   lineHeight: 'default' | 'loose';
   motion: 'default' | 'reduced';
-  theme: 'default' | 'night';
+  /** 'default' follows the device; 'light' and 'night' are explicit choices. */
+  theme: 'default' | 'light' | 'night';
 };
 
 export const DEFAULT_A11Y_SETTINGS: A11ySettings = {
@@ -24,6 +25,22 @@ export function mergeA11ySettings(
   };
 }
 
+/** Whether the device asks for dark, where that can be known. */
+export function devicePrefersDark(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch {
+    return false;
+  }
+}
+
+/** The theme actually shown: an explicit choice, or the device's when following it. */
+export function resolveTheme(theme: A11ySettings['theme'], prefersDark = devicePrefersDark()): 'default' | 'night' {
+  if (theme === 'night') return 'night';
+  if (theme === 'light') return 'default';
+  return prefersDark ? 'night' : 'default';
+}
+
 export function applyA11ySettingsToRoot(
   root: Pick<Element, 'setAttribute'>,
   settings: A11ySettings,
@@ -31,7 +48,15 @@ export function applyA11ySettingsToRoot(
   root.setAttribute('data-a11y-font', settings.font);
   root.setAttribute('data-a11y-lineheight', settings.lineHeight);
   root.setAttribute('data-a11y-motion', settings.motion);
-  root.setAttribute('data-a11y-theme', settings.theme);
+  // The CSS only knows night or not; the choice behind it stays in storage.
+  const shown = resolveTheme(settings.theme);
+  root.setAttribute('data-a11y-theme', shown);
+  // The bootstrap paints the page dark inline before CSS loads; keep that in step.
+  const style = (root as Partial<HTMLElement>).style;
+  if (style) {
+    style.colorScheme = shown === 'night' ? 'dark' : '';
+    style.backgroundColor = shown === 'night' ? '#0A090C' : '';
+  }
 }
 
 export function readA11ySettingsFromStorage(
@@ -90,22 +115,25 @@ export function getA11yBootstrapScript() {
     (function () {
       try {
         var raw = window.localStorage.getItem('${A11Y_STORAGE_KEY}');
-        if (!raw) return;
-        var parsed = JSON.parse(raw);
+        var parsed = raw ? JSON.parse(raw) : {};
         var settings = {
           font: parsed && parsed.font === 'dyslexic' ? 'dyslexic' : 'default',
           lineHeight: parsed && parsed.lineHeight === 'loose' ? 'loose' : 'default',
           motion: parsed && parsed.motion === 'reduced' ? 'reduced' : 'default',
-          theme: parsed && parsed.theme === 'night' ? 'night' : 'default'
+          theme: parsed && (parsed.theme === 'night' || parsed.theme === 'light') ? parsed.theme : 'default'
         };
+        // 'default' follows the device, so a student on a dark phone gets dark from the first paint.
+        var dark = false;
+        try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+        var shown = settings.theme === 'night' || (settings.theme === 'default' && dark) ? 'night' : 'default';
         var root = document.documentElement;
         root.setAttribute('data-a11y-font', settings.font);
         root.setAttribute('data-a11y-lineheight', settings.lineHeight);
         root.setAttribute('data-a11y-motion', settings.motion);
-        root.setAttribute('data-a11y-theme', settings.theme);
-        if (settings.theme === 'night') {
+        root.setAttribute('data-a11y-theme', shown);
+        if (shown === 'night') {
           root.style.colorScheme = 'dark';
-          root.style.backgroundColor = '#191713';
+          root.style.backgroundColor = '#0A090C';
         }
       } catch (error) {
         /* no-op */
