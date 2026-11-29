@@ -112,7 +112,7 @@ export default function ResourceDiscussion({ slug }: { slug: string }) {
             type="submit"
             disabled={submitting || !newComment.trim()}
             className="flex items-center gap-2 px-5 py-2 text-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
-            style={{ background: '#1A1815', color: 'var(--surface-page)' }}
+            style={{ background: 'var(--action-bg)', color: 'var(--action-text)' }}
           >
             <Send className="w-4 h-4" />
             {submitting ? 'Posting...' : 'Post Comment'}
@@ -126,7 +126,7 @@ export default function ResourceDiscussion({ slug }: { slug: string }) {
           <Link
             href="/sign-in"
             className="inline-flex items-center gap-2 px-5 py-2 text-sm transition-all"
-            style={{ background: '#1A1815', color: 'var(--surface-page)' }}
+            style={{ background: 'var(--action-bg)', color: 'var(--action-text)' }}
           >
             Open account page
           </Link>

@@ -78,7 +78,7 @@ export default function GroupChat({ chatId }: { chatId: string }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Type a message..."
         />
-        <button type="submit" className="px-4 py-2 font-semibold" style={{ background: '#1A1815', color: 'var(--surface-page)' }}>Send</button>
+        <button type="submit" className="px-4 py-2 font-semibold" style={{ background: 'var(--action-bg)', color: 'var(--action-text)' }}>Send</button>
       </form>
     </div>
   );

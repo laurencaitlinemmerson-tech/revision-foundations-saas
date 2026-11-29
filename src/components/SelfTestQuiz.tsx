@@ -145,7 +145,7 @@ export default function SelfTestQuiz({
                     </span>
                   </div>
                   <div style={{ height: '1px', background: 'rgba(0,0,0,0.08)' }}>
-                    <div style={{ height: '100%', background: '#1A1815', width: progressWidth, transition: 'width 0.25s ease' }} />
+                    <div style={{ height: '100%', background: 'var(--action-bg)', width: progressWidth, transition: 'width 0.25s ease' }} />
                   </div>
                 </div>
 
@@ -215,8 +215,8 @@ export default function SelfTestQuiz({
                     style={{
                       width: '100%',
                       padding: '11px 16px',
-                      background: '#1A1815',
-                      color: 'var(--surface-page)',
+                      background: 'var(--action-bg)',
+                      color: 'var(--action-text)',
                       border: 'none',
                       fontSize: '10px',
                       letterSpacing: '0.14em',
@@ -269,11 +269,11 @@ export default function SelfTestQuiz({
                     style={{
                       padding: '9px 20px',
                       border: 'none',
-                      background: '#1A1815',
+                      background: 'var(--action-bg)',
                       fontSize: '10px',
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: 'var(--surface-page)',
+                      color: 'var(--action-text)',
                       cursor: 'pointer',
                     }}
                   >

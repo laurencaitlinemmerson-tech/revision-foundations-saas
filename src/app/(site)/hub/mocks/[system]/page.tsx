@@ -52,7 +52,7 @@ export default async function SystemMocksPage({ params }: Props) {
             </p>
             <Link
               href="/hub/mocks"
-              style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--surface-page)', background: '#1A1815', padding: '10px 20px', textDecoration: 'none' }}
+              style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--action-text)', background: 'var(--action-bg)', padding: '10px 20px', textDecoration: 'none' }}
             >
               View all systems
             </Link>

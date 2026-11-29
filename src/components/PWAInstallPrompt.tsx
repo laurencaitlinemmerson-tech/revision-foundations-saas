@@ -214,8 +214,8 @@ export default function PWAInstallPrompt() {
                   onClick={handleInstall}
                   className="w-full px-4 py-2 text-sm transition-colors"
                   style={{
-                    background: '#1A1815',
-                    color: 'var(--surface-page)',
+                    background: 'var(--action-bg)',
+                    color: 'var(--action-text)',
                   }}
                 >
                   Install App

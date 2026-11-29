@@ -201,12 +201,12 @@ export default function RevisionWeekPlanner() {
               fontFamily: serif, fontSize: '11px', letterSpacing: '0.08em',
               padding: '9px 20px', cursor: icsState === 'done' ? 'default' : 'pointer',
               border: 'none', whiteSpace: 'nowrap',
-              background: icsState === 'done' ? '#6B9E87' : '#1A1815',
-              color: 'var(--surface-page)',
+              background: icsState === 'done' ? '#6B9E87' : 'var(--action-bg)',
+              color: icsState === 'done' ? '#FFFFFF' : 'var(--action-text)',
               transition: 'all 0.2s ease',
             }}
-            onMouseEnter={e => { if (icsState !== 'done') { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.02)'; (e.currentTarget as HTMLButtonElement).style.background = '#2C2A27'; } }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = ''; (e.currentTarget as HTMLButtonElement).style.background = icsState === 'done' ? '#6B9E87' : '#1A1815'; }}
+            onMouseEnter={e => { if (icsState !== 'done') { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.02)'; (e.currentTarget as HTMLButtonElement).style.background = 'var(--action-bg-hover)'; } }}
+            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = ''; (e.currentTarget as HTMLButtonElement).style.background = icsState === 'done' ? '#6B9E87' : 'var(--action-bg)'; }}
           >
             {icsState === 'done' ? 'Downloaded ✓' : 'Add to calendar (.ics) ↓'}
           </button>

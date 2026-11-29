@@ -676,8 +676,8 @@ export default function HubClient({
                 </p>
               </div>
               <Link href="/pricing" style={{
-                fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--surface-page)',
-                background: '#1A1815', padding: '10px 20px', textDecoration: 'none', whiteSpace: 'nowrap'
+                fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--action-text)',
+                background: 'var(--action-bg)', padding: '10px 20px', textDecoration: 'none', whiteSpace: 'nowrap'
               }}>
                 See pricing &rarr;
               </Link>
