@@ -547,3 +547,27 @@
 .training-shell .h2h-dots { display: flex; gap: 5px; }
 .training-shell .h2h-dots span { width: 22px; height: 6px; }
 .training-shell .h2h-score-note { margin-left: auto; font-size: 12px; color: var(--tr-muted); }
+
+/* Motion: things arrive rather than appear. Each plays on first show and again
+   when the day or measure changes (the containers are keyed on it). */
+@keyframes tr-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes tr-grow { from { transform: scaleX(0); } }
+@keyframes tr-up { from { transform: scaleY(0); } }
+@keyframes tr-pop { 0% { transform: scale(0.2); opacity: 0; } 70% { transform: scale(1.15); } }
+@keyframes tr-draw { from { stroke-dashoffset: 1; } }
+@keyframes tr-ring { from { stroke-dashoffset: var(--c); } to { stroke-dashoffset: var(--o); } }
+.training-shell .tr-rise { animation: tr-rise 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.training-shell .tr-grow-l, .training-shell .tr-grow-r { animation: tr-grow 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 120ms; }
+.training-shell .tr-grow-l { transform-origin: right center; }
+.training-shell .tr-grow-r { transform-origin: left center; }
+.training-shell .tr-up { animation: tr-up 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 28ms); }
+.training-shell .tr-pop { animation: tr-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(240ms + var(--i, 0) * 90ms); }
+.training-shell .tr-draw { stroke-dasharray: 1; animation: tr-draw 900ms ease-out both; animation-delay: 200ms; }
+.training-shell .tr-ring-fill { animation: tr-ring 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.training-shell .tape-row { transition: background 160ms ease; }
+.training-shell .tape-row:hover { background: var(--tr-tint); }
+.training-shell .tape-row:hover .tape-label { color: var(--tr-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .training-shell .tr-rise, .training-shell .tr-grow-l, .training-shell .tr-grow-r, .training-shell .tr-up,
+  .training-shell .tr-pop, .training-shell .tr-draw, .training-shell .tr-ring-fill { animation: none; }
+}

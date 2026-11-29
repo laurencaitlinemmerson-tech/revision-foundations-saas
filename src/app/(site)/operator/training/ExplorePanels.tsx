@@ -844,7 +844,7 @@ export function VersusCharts({ v }: { v: TrainingVals }) {
           </div>
 
           <div style={{ position: 'relative', marginTop: 10 }}>
-            <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img"
+            <svg key={row.id} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img"
               aria-label={`${row.label} each day for ${vs.youName} and ${vs.themName}`}>
               {yt.map((t) => (
                 <g key={t}>
@@ -857,7 +857,8 @@ export function VersusCharts({ v }: { v: TrainingVals }) {
               {row.days.map((d, i) => {
                 const cx = L + slot * (i + 0.5);
                 const bar = (val: number | null, x: number, fill: string) => val === null ? null : (
-                  <rect x={x} width={bw} y={Math.min(sy(val), sy(0))} height={Math.max(1, Math.abs(sy(val) - sy(0)))} fill={fill} />
+                  <rect className="tr-up" x={x} width={bw} y={Math.min(sy(val), sy(0))} height={Math.max(1, Math.abs(sy(val) - sy(0)))} fill={fill}
+                    style={{ ['--i' as string]: i, transformOrigin: `${x + bw / 2}px ${sy(0)}px` } as CSSProperties} />
                 );
                 return (
                   <g key={d.date} onMouseEnter={() => setHover(d.date)} onMouseLeave={() => setHover(null)} style={{ cursor: 'default' }}>
@@ -931,8 +932,9 @@ function Ring({ pct, color, label }: { pct: number | null; color: string; label:
   return (
     <svg width={76} height={76} viewBox="0 0 76 76" role="img" aria-label={label} style={{ flexShrink: 0 }}>
       <circle cx={38} cy={38} r={r} fill="none" stroke="var(--tr-track)" strokeWidth={6} />
-      {p > 0 && <circle cx={38} cy={38} r={r} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round"
-        strokeDasharray={`${c * p} ${c}`} transform="rotate(-90 38 38)" style={{ transition: 'stroke-dasharray 500ms ease' }} />}
+      {p > 0 && <circle className="tr-ring-fill" cx={38} cy={38} r={r} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round"
+        strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform="rotate(-90 38 38)"
+        style={{ ['--c' as string]: c, ['--o' as string]: c * (1 - p) } as CSSProperties} />}
       <text x={38} y={42} textAnchor="middle" fontSize={14} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>
         {pct === null ? '—' : `${Math.round(p * 100)}%`}
       </text>
@@ -948,7 +950,7 @@ function MiniSpark({ vals, color }: { vals: Array<number | null>; color: string 
   const [li, lv] = pts[pts.length - 1];
   return (
     <svg width={56} height={16} viewBox="0 0 56 16" aria-hidden="true" style={{ display: 'block' }}>
-      <path d={d} fill="none" stroke={color} strokeWidth={1.25} strokeLinejoin="round" opacity={0.85} />
+      <path className="tr-draw" pathLength={1} d={d} fill="none" stroke={color} strokeWidth={1.25} strokeLinejoin="round" opacity={0.85} />
       <circle cx={(li / 6) * 54 + 1} cy={15 - ((lv - lo) / span) * 13} r={1.8} fill={color} />
     </svg>
   );
@@ -977,24 +979,24 @@ export function TapeCard({ v }: { v: TrainingVals }) {
     </div>
   );
 
-  const rows = (list: typeof t.day, sparks: boolean) => list.map((r) => {
+  const rows = (list: typeof t.day, sparks: boolean) => list.map((r, ri) => {
     const max = Math.max(Math.abs(r.you ?? 0), Math.abs(r.them ?? 0)) || 1;
     const w = (x: number | null) => `${x === null ? 0 : Math.max(3, (Math.abs(x) / max) * 100)}%`;
     const tone = (side: 'you' | 'them') => (r.winner === side ? (side === 'you' ? PLUM : PINK) : r.winner ? MUTED : INK);
     const target = (x: number | null, tgt?: number | null) => (x !== null && tgt ? `${Math.round((x / tgt) * 100)}% of ${nf(tgt)}g` : null);
     return (
-      <div key={r.key} className="tape-row">
+      <div key={r.key} className="tape-row tr-rise" style={{ ['--i' as string]: ri } as CSSProperties}>
         <div className="tape-val" style={{ textAlign: 'left' }}>
           <b style={{ color: tone('you') }}>{fmt(r.you, r)}</b>
           {sparks && <MiniSpark vals={r.youSpark} color={PLUM} />}
           {target(r.you, r.youTarget) && <span>{target(r.you, r.youTarget)}</span>}
         </div>
-        <div className="tape-bar tape-bar-l"><i style={{ width: w(r.you), background: r.winner === 'them' ? 'var(--tr-plum-soft)' : PLUM }} /></div>
+        <div className="tape-bar tape-bar-l"><i className="tr-grow-l" style={{ width: w(r.you), background: r.winner === 'them' ? 'var(--tr-plum-soft)' : PLUM }} /></div>
         <div className="tape-label">
           {r.label}
           {r.winner && <span style={{ color: r.winner === 'you' ? PLUM : PINK }} aria-label={r.winner === 'you' ? 'you lead' : 'they lead'}>{r.winner === 'you' ? '←' : '→'}</span>}
         </div>
-        <div className="tape-bar tape-bar-r"><i style={{ width: w(r.them), background: r.winner === 'you' ? 'var(--tr-pink-line)' : PINK }} /></div>
+        <div className="tape-bar tape-bar-r"><i className="tr-grow-r" style={{ width: w(r.them), background: r.winner === 'you' ? 'var(--tr-pink-line)' : PINK }} /></div>
         <div className="tape-val" style={{ textAlign: 'right', alignItems: 'flex-end' }}>
           <b style={{ color: tone('them') }}>{fmt(r.them, r)}</b>
           {sparks && <MiniSpark vals={r.themSpark} color={PINK} />}
@@ -1028,7 +1030,7 @@ export function TapeCard({ v }: { v: TrainingVals }) {
         )}
       </div>
 
-      <div className="tape-rows">{rows(t.day, true)}</div>
+      <div className="tape-rows" key={`day-${h.dayLabel}`}>{rows(t.day, true)}</div>
 
       <div style={{ ...eyebrow, margin: '22px 0 4px', textAlign: 'center' }}>This week</div>
       <div className="tape-rows">{rows(t.week, false)}</div>
@@ -1063,4 +1065,25 @@ export function TapeCard({ v }: { v: TrainingVals }) {
       </div>
     </section>
   );
+}
+
+/** Counts from the previous value to the new one, for a score that should feel alive. */
+export function CountUp({ value, ms = 700 }: { value: number; ms?: number }) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / ms);
+      const eased = 1 - (1 - k) ** 3;
+      setShown(Math.round(a + (value - a) * eased));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return <>{shown}</>;
 }

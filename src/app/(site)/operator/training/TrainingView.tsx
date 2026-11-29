@@ -12,7 +12,7 @@ import { BarSeries, Figure, LineSeries, Sparkline } from './charts';
 import MuscleMapPanel from './MuscleMapPanel';
 import OperatorFrame, { PAGE_LINKS, type SideItem } from './OperatorFrame';
 import {
-  BodyCard, CompareScreen, DayPanel, ForecastScreen, MacroPieCard, StrengthScreen, TapeCard, VersusCharts,
+  BodyCard, CompareScreen, DayPanel, ForecastScreen, CountUp, MacroPieCard, StrengthScreen, TapeCard, VersusCharts,
 } from './ExplorePanels';
 import { TAGS } from './palette';
 
@@ -1211,15 +1211,15 @@ function HeadToHead({ v }: { v: TrainingVals }) {
         <div className="h2h-score">
           <div className="h2h-score-main">
             <span style={{ color: h.leader === 'you' ? PLUM : SOFT }}>{h.you.name}</span>
-            <b style={{ color: h.leader === 'you' ? PLUM : INK }}>{h.yourPoints}</b>
+            <b style={{ color: h.leader === 'you' ? PLUM : INK }}><CountUp value={h.yourPoints} /></b>
             <span className="h2h-dash">–</span>
-            <b style={{ color: h.leader === 'them' ? PINK : INK }}>{h.theirPoints}</b>
+            <b style={{ color: h.leader === 'them' ? PINK : INK }}><CountUp value={h.theirPoints} /></b>
             <span style={{ color: h.leader === 'them' ? PINK : SOFT }}>{h.them?.name}</span>
           </div>
           <div className="h2h-dots" aria-label={`${h.roundsDecided} of ${h.roundsTotal} rounds settled`}>
-            {h.rounds.map((r) => (
-              <span key={r.key} title={`${r.label}: ${r.winner === 'you' ? h.you?.name : r.winner === 'them' ? h.them?.name : 'open'}`}
-                style={{ background: r.winner === 'you' ? PLUM : r.winner === 'them' ? PINK : 'var(--tr-track)' }} />
+            {h.rounds.map((r, ri) => (
+              <span key={r.key} className="tr-pop" title={`${r.label}: ${r.winner === 'you' ? h.you?.name : r.winner === 'them' ? h.them?.name : 'open'}`}
+                style={{ background: r.winner === 'you' ? PLUM : r.winner === 'them' ? PINK : 'var(--tr-track)', ['--i' as string]: ri } as CSSProperties} />
             ))}
           </div>
           <div className="h2h-score-note">{h.weekLabel} · {h.roundsDecided} of {h.roundsTotal} rounds settled</div>
