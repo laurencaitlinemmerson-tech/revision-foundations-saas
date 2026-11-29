@@ -46,12 +46,12 @@ export default function PinnedNote({ compact = false }: PinnedNoteProps) {
         compact
           ? {
               border: `0.5px solid ${border}`,
-              background: 'linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(245,243,240,0.92) 100%)',
+              background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 72%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 92%, transparent) 100%)',
               padding: '16px 16px 14px',
             }
           : {
               border: `0.5px solid ${borderMid}`,
-              background: 'white',
+              background: 'var(--surface-raised)',
               padding: '20px 22px 22px',
             }
       }

@@ -197,7 +197,7 @@ export default function TopicStrengthDrilldown({ topics, title }: TopicStrengthD
                         fontFamily: serif,
                         fontSize: '11px',
                         textDecoration: 'none',
-                        background: 'white',
+                        background: 'var(--surface-raised)',
                       }}
                     >
                       <span>Find guides on this</span>

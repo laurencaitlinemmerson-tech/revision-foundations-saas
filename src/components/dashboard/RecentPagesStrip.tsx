@@ -44,7 +44,7 @@ export default function RecentPagesStrip() {
           className="rps-chip"
           style={{
             fontFamily: serif, fontSize: '12px', color: bodyColor,
-            background: 'white', border: border,
+            background: 'var(--surface-raised)', border: border,
             borderLeft: `2px solid ${accentForHref(page.href)}`,
             padding: '6px 12px', textDecoration: 'none',
           }}

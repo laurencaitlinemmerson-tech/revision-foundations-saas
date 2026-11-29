@@ -193,7 +193,7 @@
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.4),
+    color-mix(in srgb, var(--surface-raised) 40%, transparent),
     transparent
   );
   animation: shimmer 3s infinite;

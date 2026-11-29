@@ -268,7 +268,7 @@ export default function GlossaryPage() {
       {/* Header */}
       <section
         className="border-b border-[rgba(26,24,21,0.08)] pt-28 pb-10"
-        style={{ background: 'linear-gradient(180deg, rgba(250,248,244,0.98) 0%, rgba(245,243,240,0.9) 100%)' }}
+        style={{ background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-page) 98%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 90%, transparent) 100%)' }}
       >
         <div className="max-w-4xl mx-auto px-6">
           <Link href="/hub" className="inline-flex items-center text-sm text-[var(--charcoal)]/55 hover:text-[var(--espresso)] mb-8 transition-colors underline underline-offset-4">

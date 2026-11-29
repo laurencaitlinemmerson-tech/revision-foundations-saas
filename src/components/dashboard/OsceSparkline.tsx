@@ -89,7 +89,7 @@ export default function OsceSparkline() {
   const latest = scores[scores.length - 1];
 
   return (
-    <div className="dash-osce-panel" style={{ border: `0.5px solid ${borderMid}`, borderRadius: 'var(--radius-sm)', background: 'white', padding: '24px 24px 28px' }}>
+    <div className="dash-osce-panel" style={{ border: `0.5px solid ${borderMid}`, borderRadius: 'var(--radius-sm)', background: 'var(--surface-raised)', padding: '24px 24px 28px' }}>
       <p style={{ fontFamily: serif, fontSize: '10px', letterSpacing: '0.18em', textTransform: 'uppercase', color: muted, marginBottom: '18px' }}>
         Your OSCE progress
       </p>

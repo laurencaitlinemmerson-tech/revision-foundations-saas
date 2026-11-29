@@ -77,7 +77,7 @@ export const CSS = `
   gap: 36px;
   align-items: end;
   border: 0.5px solid var(--hairline-firm);
-  background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(247,244,239,0.96) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 98%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 96%, transparent) 100%);
   box-shadow: none;
   padding: 34px 36px 32px;
   margin-bottom: 36px;
@@ -292,7 +292,7 @@ export const CSS = `
   position: relative;
   overflow: hidden;
   border: 0.5px solid var(--hairline-firm);
-  background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(247,244,239,0.96) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 96%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 96%, transparent) 100%);
   box-shadow: none;
   padding: 24px 26px 22px;
   margin-bottom: 36px;
@@ -508,7 +508,7 @@ export const CSS = `
   padding: 26px 28px 24px;
   border: 0.5px solid var(--hairline-firm);
   text-decoration: none;
-  background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(250,250,248,1) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 98%, transparent) 0%, color-mix(in srgb, var(--surface-page) 100%, transparent) 100%);
   box-shadow: none;
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   border-radius: var(--radius-box);
@@ -783,7 +783,7 @@ export const CSS = `
 }
 
 .qb-modal {
-  background: linear-gradient(180deg, rgba(250,250,248,1) 0%, rgba(247,244,239,0.96) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-page) 100%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 96%, transparent) 100%);
   border: 0.5px solid var(--hairline-firm);
   box-shadow: 0 40px 90px rgba(26,24,21,0.2);
   width: 100%;
@@ -802,7 +802,7 @@ export const CSS = `
   align-items: flex-start;
   gap: 16px;
   border-bottom: 0.5px solid var(--hairline-firm);
-  background: linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(247,244,239,0.24) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 78%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 24%, transparent) 100%);
   padding: 28px 32px 24px;
 }
 .qb-modal-header::after {

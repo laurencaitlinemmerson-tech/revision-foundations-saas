@@ -37,7 +37,7 @@ export default function WeakAreaBanner() {
         <div style={{
           border: border,
           padding: '24px 26px',
-          background: 'white',
+          background: 'var(--surface-raised)',
         }}>
           <p style={{ fontFamily: serif, fontSize: '13px', color: 'var(--charcoal-light)', fontWeight: 300, lineHeight: 1.7, margin: 0 }}>
             No weak areas flagged yet. Run a few quiz sets and any topics under 80% will surface here.

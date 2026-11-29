@@ -1917,3 +1917,14 @@ html[data-a11y-theme='night'] :is(.cl-dividerLine) { background: var(--hairline-
 html[data-a11y-theme='night'] :is(.cl-footerActionLink, .cl-formFieldAction) { color: var(--gold-deep) !important; }
 :is(.cl-card, .cl-cardBox) { border-radius: 18px !important; }
 :is(.cl-formFieldInput, .cl-socialButtonsBlockButton, .cl-formButtonPrimary) { border-radius: 10px !important; }
+
+/* Night mode, continued: anything still painted white inline, and the light
+   screenshots and diagrams. Images are inverted and hue-rotated back, so a
+   white page becomes near-black and dark ink becomes light while reds stay
+   red and blues stay blue. Light mode keeps the originals. */
+html[data-a11y-theme='night'] :is([style*="background:#FFFFFF"], [style*="background:#fff;"], [style*="background:#ffffff"], [style*="background:white"], [style*="background-color:#FFFFFF"], [style*="background-color:#fff;"]) {
+  background: var(--surface-raised) !important;
+}
+html[data-a11y-theme='night'] :is(img[src*="product-previews"], img[src*="hub-diagrams"], img[src*="colouring"], img[src*="diagram"], [data-dark-invert]) {
+  filter: invert(0.9) hue-rotate(180deg) saturate(1.1);
+}

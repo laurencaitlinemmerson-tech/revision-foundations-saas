@@ -78,3 +78,24 @@
 @keyframes ss-in { from { transform: translateX(-24px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ss-drawer { animation: none; } }
 @media print { .ss-aside, .ss-top { display: none !important; } .ss-main { margin-left: 0 !important; } }
+
+/* Motion, in the spirit of Apple's: long, springy ease-outs, small travel. */
+.ss-page { animation: ss-page 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes ss-page { from { opacity: 0; transform: translateY(10px); } }
+.ss-reveal { opacity: 0; transform: translateY(28px) scale(0.985); transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1), transform 900ms cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--ss-delay, 0ms); }
+.ss-reveal:not(.is-in) { will-change: opacity, transform; }
+.ss-reveal.is-in { opacity: 1; transform: none; }
+/* Once settled, leave no transform behind: it would trap position: fixed children. */
+.ss-main :is(a, button)[style*="border"] { transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease, background-color 160ms ease, border-color 160ms ease; }
+.ss-main a[style*="border"]:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.35); }
+.ss-main :is(a, button):active { transform: scale(0.97); }
+.ss-link:active { transform: scale(0.97); }
+.ss-link { transition: background 150ms ease, color 150ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-a11y-motion='reduced'] :is(.ss-page, .ss-reveal) { animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ss-page { animation: none; }
+  .ss-reveal { opacity: 1; transform: none; transition: none; }
+  .ss-main :is(a, button):active, .ss-main a[style*="border"]:hover { transform: none; }
+}
+@media print { .ss-reveal { opacity: 1 !important; transform: none !important; } }

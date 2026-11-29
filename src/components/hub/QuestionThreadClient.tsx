@@ -173,7 +173,7 @@ const CSS = `
 
 .qt-answers-header {
   border: 0.5px solid var(--hairline-firm);
-  background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(247,244,239,0.95) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 98%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 95%, transparent) 100%);
   box-shadow: none;
   padding: 24px 28px;
   margin-bottom: 24px;
@@ -277,7 +277,7 @@ const CSS = `
 }
 
 .qt-answer {
-  background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(250,250,248,1) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 98%, transparent) 0%, color-mix(in srgb, var(--surface-page) 100%, transparent) 100%);
   padding: 26px 30px 24px;
   position: relative;
   overflow: hidden;
@@ -296,11 +296,11 @@ const CSS = `
   pointer-events: none;
 }
 .qt-answer.lauren {
-  background: linear-gradient(180deg, rgba(240,249,247,0.98) 0%, rgba(250,250,248,1) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--state-correct-surface) 98%, transparent) 0%, color-mix(in srgb, var(--surface-page) 100%, transparent) 100%);
   border-color: rgba(15,110,86,0.12);
 }
 .qt-answer.accepted {
-  background: linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(240,249,247,0.78) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 100%, transparent) 0%, color-mix(in srgb, var(--state-correct-surface) 78%, transparent) 100%);
   border-color: rgba(15,110,86,0.18);
   box-shadow: none;
 }
@@ -415,7 +415,7 @@ const CSS = `
 /* Reply form */
 .qt-reply {
   border: 0.5px solid var(--hairline-firm);
-  background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(247,244,239,0.96) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 98%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 96%, transparent) 100%);
   box-shadow: none;
   padding: 28px 32px;
   position: relative;
@@ -699,7 +699,7 @@ const CSS = `
 
 .qt-sidebar-panel {
   border: 0.5px solid var(--hairline-firm);
-  background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(247,244,239,0.94) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 98%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 94%, transparent) 100%);
   box-shadow: none;
   overflow: hidden;
   border-radius: var(--radius-box);

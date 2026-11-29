@@ -551,7 +551,7 @@ export default function ExamSeasonPlanner({
   };
 
   return (
-    <div className="overflow-hidden border border-[rgba(26,24,21,0.08)] bg-[linear-gradient(135deg,rgba(255,255,255,0.98)_0%,rgba(247,243,239,0.96)_100%)]">
+    <div className="overflow-hidden border border-[rgba(26,24,21,0.08)] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--surface-raised)_98%,transparent)_0%,color-mix(in_srgb,var(--surface-sunken)_96%,transparent)_100%)]">
       <div className="border-b border-[rgba(26,24,21,0.08)] px-6 py-5 md:px-7">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
@@ -654,7 +654,7 @@ export default function ExamSeasonPlanner({
             </div>
           </div>
 
-          <aside className="border border-[rgba(26,24,21,0.08)] bg-[linear-gradient(180deg,rgba(249,244,236,0.78)_0%,rgba(255,255,255,0.98)_100%)] px-5 py-5 lg:sticky lg:top-24">
+          <aside className="border border-[rgba(26,24,21,0.08)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--surface-sunken)_78%,transparent)_0%,color-mix(in_srgb,var(--surface-raised)_98%,transparent)_100%)] px-5 py-5 lg:sticky lg:top-24">
             <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--charcoal)]/60">Selected idea</p>
             <h4 className="mt-2 font-display text-[1.9rem] leading-[1.02] text-[var(--espresso)]">
               {selectedBlock.title}

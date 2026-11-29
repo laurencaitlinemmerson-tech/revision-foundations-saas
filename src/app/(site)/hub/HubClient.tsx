@@ -658,7 +658,7 @@ export default function HubClient({
           {!isPro && (
             <div style={{
               padding: '24px 32px',
-              background: 'linear-gradient(135deg, rgba(250,238,218,0.4) 0%, rgba(245,243,240,0.6) 100%)',
+              background: 'linear-gradient(135deg, color-mix(in srgb, var(--state-warning-surface) 40%, transparent) 0%, color-mix(in srgb, var(--surface-sunken) 60%, transparent) 100%)',
               border: `0.5px solid rgba(0,0,0,0.08)`,
               marginBottom: '52px',
               display: 'flex',

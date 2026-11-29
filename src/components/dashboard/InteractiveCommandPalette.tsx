@@ -188,7 +188,7 @@ export default function InteractiveCommandPalette({ isOpen, onClose }: Interacti
               border: '0.5px solid rgba(0,0,0,0.2)',
               borderRadius: 'var(--radius-box)',
               color: muted,
-              background: 'white',
+              background: 'var(--surface-raised)',
             }}
           >
             ESC

@@ -87,7 +87,7 @@ export default function PlacementCountdown() {
   const past     = dates.filter(d => daysUntil(d.date) < 0);
 
   return (
-    <div className="dash-countdown-panel" style={{ border, borderRadius: 'var(--radius-sm)', background: 'white', padding: '22px 26px' }}>
+    <div className="dash-countdown-panel" style={{ border, borderRadius: 'var(--radius-sm)', background: 'var(--surface-raised)', padding: '22px 26px' }}>
       {/* Header */}
       <p style={{ fontFamily: serif, fontSize: '10px', letterSpacing: '0.18em', textTransform: 'uppercase', color: muted, marginBottom: '16px' }}>
         What&apos;s coming up

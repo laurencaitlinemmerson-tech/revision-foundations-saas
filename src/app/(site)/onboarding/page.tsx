@@ -188,7 +188,7 @@ export default async function OnboardingPage({
             .ob-page {
               min-height: 100vh;
               background:
-                radial-gradient(circle at top left, rgba(250, 238, 218, 0.82), transparent 34%),
+                radial-gradient(circle at top left, color-mix(in srgb, var(--state-warning-surface) 82%, transparent), transparent 34%),
                 linear-gradient(180deg, var(--surface-raised) 0%, var(--surface-sunken) 100%);
               color: #1c1813;
               font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

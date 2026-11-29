@@ -57,7 +57,7 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   },
 ];
 
-function useNightMode(): [boolean, (night: boolean) => void] {
+function useNightMode(): [boolean, (night: boolean, from?: { x: number; y: number }) => void] {
   const [night, setNight] = useState(false);
   useEffect(() => {
     const sync = () => {
@@ -67,7 +67,22 @@ function useNightMode(): [boolean, (night: boolean) => void] {
     window.addEventListener(A11Y_CHANGE_EVENT, sync);
     return () => window.removeEventListener(A11Y_CHANGE_EVENT, sync);
   }, []);
-  const set = (next: boolean) => {
+  const set = (next: boolean, from?: { x: number; y: number }) => {
+    const apply = () => setNightNow(next);
+    const reduced = document.documentElement.getAttribute('data-a11y-motion') === 'reduced'
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+    if (!doc.startViewTransition || reduced || !from) { apply(); return; }
+    const r = Math.hypot(Math.max(from.x, innerWidth - from.x), Math.max(from.y, innerHeight - from.y));
+    const t = doc.startViewTransition(apply);
+    t.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${from.x}px ${from.y}px)`, `circle(${r}px at ${from.x}px ${from.y}px)`] },
+        { duration: 560, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => {});
+  };
+  const setNightNow = (next: boolean) => {
     setNight(next);
     try {
       const s = { ...readA11ySettingsFromStorage(window.localStorage), theme: next ? 'night' as const : 'default' as const };
@@ -100,7 +115,10 @@ function NavList({ isActive, onNavigate }: { isActive: (href: string) => boolean
   );
 }
 
-function Footer({ night, setNight, onNavigate }: { night: boolean; setNight: (n: boolean) => void; onNavigate?: () => void }) {
+type SetNight = (n: boolean, from?: { x: number; y: number }) => void;
+const origin = (e: React.MouseEvent) => ({ x: e.clientX, y: e.clientY });
+
+function Footer({ night, setNight, onNavigate }: { night: boolean; setNight: SetNight; onNavigate?: () => void }) {
   return (
     <div className="ss-foot">
       <SignedIn>
@@ -109,8 +127,8 @@ function Footer({ night, setNight, onNavigate }: { night: boolean; setNight: (n:
         </button>
       </SignedIn>
       <div className="ss-theme" role="radiogroup" aria-label="Theme">
-        <button type="button" role="radio" aria-checked={!night} onClick={() => setNight(false)}><Sun size={14} aria-hidden="true" /> Light</button>
-        <button type="button" role="radio" aria-checked={night} onClick={() => setNight(true)}><Moon size={14} aria-hidden="true" /> Dark</button>
+        <button type="button" role="radio" aria-checked={!night} onClick={(e) => setNight(false, origin(e))}><Sun size={14} aria-hidden="true" /> Light</button>
+        <button type="button" role="radio" aria-checked={night} onClick={(e) => setNight(true, origin(e))}><Moon size={14} aria-hidden="true" /> Dark</button>
       </div>
       <SignedIn>
         <div className="ss-account">
@@ -145,6 +163,39 @@ export default function SiteShell({ children, footer }: { children: ReactNode; f
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [open]);
 
+  useEffect(() => {
+    const reduced = document.documentElement.getAttribute('data-a11y-motion') === 'reduced'
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !('IntersectionObserver' in window)) return;
+    let io: IntersectionObserver | null = null;
+    const timer = window.setTimeout(() => {
+      const main = document.querySelector('.ss-main');
+      if (!main) return;
+      const picked = [...main.querySelectorAll<HTMLElement>('section, article, h2, [class*="card"], [class*="Card"], [style*="border-radius"]')]
+        // Only what starts below the fold, so nothing already on screen blinks.
+        .filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92 && el.offsetHeight > 24);
+      const set = new Set(picked);
+      const targets = picked.filter((el) => {
+        for (let p = el.parentElement; p && p !== main; p = p.parentElement) if (set.has(p)) return false;
+        return true;
+      });
+      io = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          en.target.classList.add('is-in');
+          io?.unobserve(en.target);
+        }
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      targets.forEach((el) => {
+        const sib = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
+        el.style.setProperty('--ss-delay', `${Math.min(sib, 4) * 70}ms`);
+        el.classList.add('ss-reveal');
+        io!.observe(el);
+      });
+    }, 250);
+    return () => { window.clearTimeout(timer); io?.disconnect(); };
+  }, [pathname]);
+
   const brand = (
     <Link href="/" className="ss-brand" aria-label="The Nurse Lab — Home">
       <span className="ss-brand-name">The Nurse <em>Lab</em></span>
@@ -176,7 +227,7 @@ export default function SiteShell({ children, footer }: { children: ReactNode; f
       )}
 
       <div className="ss-main">
-        {children}
+        <div className="ss-page" key={pathname}>{children}</div>
         {footer}
       </div>
     </div>

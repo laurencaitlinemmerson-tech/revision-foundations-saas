@@ -858,7 +858,7 @@ export const MOCK_PAGE_CSS = `
 /* Completion state */
 .mk-complete {
   padding: 40px 32px;
-  background: linear-gradient(135deg, rgba(228,242,236,0.5) 0%, rgba(250,250,248,0.6) 100%);
+  background: linear-gradient(135deg, rgba(228,242,236,0.5) 0%, color-mix(in srgb, var(--surface-page) 60%, transparent) 100%);
   border: 0.5px solid rgba(28,122,103,0.15);
   text-align: center;
   margin-top: 48px;
@@ -1223,7 +1223,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-deter-response-textarea:focus { border-color: rgba(163,45,45,0.3); }
 
 /* Part B transition */
-.mk-transition { padding: 32px; background: linear-gradient(135deg, rgba(234,241,250,0.4) 0%, rgba(250,250,248,0.6) 100%); border: 0.5px solid rgba(24,95,165,0.12); margin-bottom: 24px; text-align: center; border-radius: var(--radius-box); }
+.mk-transition { padding: 32px; background: linear-gradient(135deg, color-mix(in srgb, var(--state-info-surface) 40%, transparent) 0%, color-mix(in srgb, var(--surface-page) 60%, transparent) 100%); border: 0.5px solid rgba(24,95,165,0.12); margin-bottom: 24px; text-align: center; border-radius: var(--radius-box); }
 .mk-transition-label { font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue-600); margin-bottom: 12px; }
 .mk-transition-text { font-size: 14px; font-weight: 300; color: var(--ink-mid); line-height: 1.7; max-width: 560px; margin: 0 auto; font-style: italic; }
 
@@ -1239,7 +1239,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-word-count[data-near="true"] { color: var(--state-correct-text); transition: color 0.3s; }
 
 /* Summary card */
-.mk-summary { padding: 32px; background: linear-gradient(135deg, rgba(228,242,236,0.3) 0%, rgba(250,250,248,0.5) 100%); border: 0.5px solid rgba(28,122,103,0.12); margin-bottom: 36px; border-radius: var(--radius-box); }
+.mk-summary { padding: 32px; background: linear-gradient(135deg, rgba(228,242,236,0.3) 0%, color-mix(in srgb, var(--surface-page) 50%, transparent) 100%); border: 0.5px solid rgba(28,122,103,0.12); margin-bottom: 36px; border-radius: var(--radius-box); }
 .mk-summary-title { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 400; color: var(--ink-strong); margin-bottom: 18px; }
 .mk-summary-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0; border: 0.5px solid var(--hairline-soft); border-radius: var(--radius-box); }
 .mk-summary-stat { padding: 14px 18px; border-right: 0.5px solid var(--hairline-soft); }
@@ -1332,7 +1332,7 @@ export const MOCK_INTERACTIVE_CSS = `
 
 /* "What strong answers do" */
 .mk-strong-answers {
-  padding: 28px 32px; background: linear-gradient(135deg, rgba(228,242,236,0.2) 0%, rgba(250,250,248,0.95) 100%);
+  padding: 28px 32px; background: linear-gradient(135deg, rgba(228,242,236,0.2) 0%, color-mix(in srgb, var(--surface-page) 95%, transparent) 100%);
   border: 0.5px solid rgba(28,122,103,0.12); margin-bottom: 32px;
   border-radius: var(--radius-box);
 }
