@@ -47,7 +47,7 @@ const CSS = `
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #706A63;
+  color: var(--ink-faint);
   text-decoration: none;
   margin-bottom: 44px;
 }
@@ -58,7 +58,7 @@ const CSS = `
   font-size: 10px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #706A63;
+  color: var(--ink-faint);
   margin-bottom: 14px;
 }
 
@@ -83,7 +83,7 @@ const CSS = `
 
 .inj-byline {
   font-size: 10px;
-  color: #706A63;
+  color: var(--ink-faint);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding-bottom: 24px;
@@ -113,7 +113,7 @@ const CSS = `
 /* Body text */
 .inj-p {
   font-size: 15px;
-  color: #3D3A36;
+  color: var(--ink-mid);
   line-height: 1.72;
   margin: 0 0 16px;
   font-weight: 300;
@@ -139,7 +139,7 @@ const CSS = `
   font-size: 9px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #706A63;
+  color: var(--ink-faint);
   margin-bottom: 14px;
   font-weight: 400;
 }
@@ -153,7 +153,7 @@ const CSS = `
 
 .inj-ul li {
   font-size: 14px;
-  color: #3D3A36;
+  color: var(--ink-mid);
   line-height: 1.65;
   padding: 4px 0 4px 16px;
   position: relative;
@@ -184,7 +184,7 @@ const CSS = `
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 400;
-  color: #706A63;
+  color: var(--ink-faint);
   text-align: left;
   padding: 12px 16px;
   border-bottom: 0.5px solid var(--hairline-firm);
@@ -193,7 +193,7 @@ const CSS = `
 .inj-table td {
   padding: 11px 16px;
   border-bottom: 0.5px solid var(--hairline-soft);
-  color: #3D3A36;
+  color: var(--ink-mid);
   font-weight: 300;
   line-height: 1.5;
 }
@@ -237,13 +237,13 @@ const CSS = `
   font-family: 'Playfair Display', serif;
   font-size: 14px;
   font-weight: 500;
-  color: #8B3A2A;
+  color: var(--state-incorrect-text);
   margin-bottom: 8px;
 }
 
 .inj-warn p {
   font-size: 13px;
-  color: #7A4A3D;
+  color: var(--warm-ink-deep);
   line-height: 1.65;
   margin: 0;
   font-weight: 300;
@@ -280,7 +280,7 @@ const CSS = `
   padding: 14px 0;
   border-bottom: 0.5px solid var(--hairline-soft);
   font-size: 14px;
-  color: #3D3A36;
+  color: var(--ink-mid);
   line-height: 1.6;
   font-weight: 300;
 }

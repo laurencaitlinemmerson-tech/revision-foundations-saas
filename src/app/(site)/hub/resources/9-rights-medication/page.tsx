@@ -407,8 +407,8 @@ const CSS = `
 .nr-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .nr-numeral-5 { color: var(--gray-600); }
 .nr-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.nr-numeral-6 { color: #8B5E3C; }
-.nr-badge-6 { background: var(--surface-sunken); color: #6B4529; }
+.nr-numeral-6 { color: var(--warm-ink); }
+.nr-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 /* Responsive */
 @media (max-width: 800px) {

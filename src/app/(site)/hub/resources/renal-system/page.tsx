@@ -415,8 +415,8 @@ const CSS = `
 .rn-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .rn-letter-5 { color: var(--gray-600); }
 .rn-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.rn-letter-6 { color: #8B5E3C; }
-.rn-badge-6 { background: var(--surface-sunken); color: #6B4529; }
+.rn-letter-6 { color: var(--warm-ink); }
+.rn-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 /* Responsive */
 @media (max-width: 860px) {

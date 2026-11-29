@@ -190,7 +190,7 @@ export default async function OnboardingPage({
               background:
                 radial-gradient(circle at top left, color-mix(in srgb, var(--state-warning-surface) 82%, transparent), transparent 34%),
                 linear-gradient(180deg, var(--surface-raised) 0%, var(--surface-sunken) 100%);
-              color: #1c1813;
+              color: var(--ink-strong);
               font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             }
             .ob-wrap {
@@ -203,13 +203,13 @@ export default async function OnboardingPage({
               align-items: center;
               gap: 8px;
               margin-bottom: 40px;
-              color: #7a7267;
+              color: var(--ink-faint);
               text-decoration: none;
               text-transform: uppercase;
               letter-spacing: 0.16em;
               font-size: 10px;
             }
-            .ob-back:hover { color: #1c1813; }
+            .ob-back:hover { color: var(--ink-strong); }
             .ob-hero {
               display: grid;
               grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
@@ -221,7 +221,7 @@ export default async function OnboardingPage({
               text-transform: uppercase;
               letter-spacing: 0.18em;
               font-size: 10px;
-              color: #8d7f70;
+              color: var(--ink-faint);
             }
             .ob-title {
               margin: 0 0 18px;
@@ -250,7 +250,7 @@ export default async function OnboardingPage({
               text-transform: uppercase;
               letter-spacing: 0.16em;
               font-size: 10px;
-              color: #8d7f70;
+              color: var(--ink-faint);
             }
             .ob-recommendation-title {
               margin: 0 0 10px;
@@ -322,7 +322,7 @@ export default async function OnboardingPage({
               content: "–";
               position: absolute;
               left: 0;
-              color: #b39779;
+              color: var(--warm-ink);
             }
             .ob-actions {
               display: grid;
@@ -345,13 +345,13 @@ export default async function OnboardingPage({
               display: block;
               margin-bottom: 4px;
               font-size: 14px;
-              color: #1c1813;
+              color: var(--ink-strong);
             }
             .ob-action-note {
               display: block;
               font-size: 12px;
               line-height: 1.7;
-              color: #7a7267;
+              color: var(--ink-faint);
             }
             .ob-route-grid {
               display: grid;
@@ -375,7 +375,7 @@ export default async function OnboardingPage({
               margin-bottom: 12px;
               padding: 4px 8px;
               background: var(--amber-50);
-              color: #7a4b2e;
+              color: var(--warm-ink-deep);
               text-transform: uppercase;
               letter-spacing: 0.12em;
               font-size: 9px;
@@ -383,13 +383,13 @@ export default async function OnboardingPage({
             .ob-route-title {
               margin: 0 0 8px;
               font-size: 14px;
-              color: #1c1813;
+              color: var(--ink-strong);
             }
             .ob-route-note {
               margin: 0;
               font-size: 12px;
               line-height: 1.7;
-              color: #6a6359;
+              color: var(--ink-faint);
             }
             @media (max-width: 920px) {
               .ob-hero,

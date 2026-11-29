@@ -359,8 +359,8 @@ const CSS = `
 .cb-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .cb-letter-5 { color: var(--gray-600); }
 .cb-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.cb-letter-6 { color: #8B5E3C; }
-.cb-badge-6 { background: var(--surface-sunken); color: #6B4729; }
+.cb-letter-6 { color: var(--warm-ink); }
+.cb-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 /* Responsive */
 @media (max-width: 860px) {

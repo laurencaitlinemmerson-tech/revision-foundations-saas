@@ -342,8 +342,8 @@ const CSS = `
 .da-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .da-letter-5 { color: var(--gray-600); }
 .da-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.da-letter-6 { color: #8B5E3C; }
-.da-badge-6 { background: var(--surface-sunken); color: #6B4729; }
+.da-letter-6 { color: var(--warm-ink); }
+.da-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 @media (max-width: 860px) {
   .da-wrap { padding: 24px 20px 48px; }

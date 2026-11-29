@@ -493,8 +493,8 @@ const CSS = `
 .ng-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .ng-numeral-5 { color: var(--gray-600); }
 .ng-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.ng-numeral-6 { color: #8B5E3C; }
-.ng-badge-6 { background: var(--surface-sunken); color: #6B4529; }
+.ng-numeral-6 { color: var(--warm-ink); }
+.ng-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 @media (max-width: 800px) {
   .ng-wrap { padding: 24px 18px 60px; }

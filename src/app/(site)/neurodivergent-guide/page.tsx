@@ -523,11 +523,11 @@ const CSS = `
 .nd-badge-dyslexia { background: var(--coral-50); color: var(--coral-800); }
 .nd-tag-anxiety { color: #3A5F8A; }
 .nd-badge-anxiety { background: var(--topic-assessment-surface); color: var(--topic-assessment-text); }
-.nd-tag-audhd { color: #7A4B2E; }
-.nd-badge-audhd { background: var(--topic-anatomy-surface); color: #6A3E22; }
+.nd-tag-audhd { color: var(--warm-ink-deep); }
+.nd-badge-audhd { background: var(--topic-anatomy-surface); color: var(--warm-ink-deep); }
 .nd-tag-dyspraxia { color: #1F6B73; }
 .nd-badge-dyspraxia { background: var(--topic-skills-surface); color: #134348; }
-.nd-tag-dyscalculia { color: #6B3E5F; }
+.nd-tag-dyscalculia { color: var(--topic-meds-text); }
 .nd-badge-dyscalculia { background: var(--state-incorrect-surface); color: #4A2B42; }
 
 @media (max-width: 980px) {

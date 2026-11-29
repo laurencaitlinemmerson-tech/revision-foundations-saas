@@ -1040,7 +1040,7 @@ export const MOCK_PAGE_CSS = `
   font-size: 9px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #A14A57;
+  color: var(--state-incorrect-text);
   margin-bottom: 6px;
   display: flex;
   align-items: center;
@@ -1197,7 +1197,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-selfmark-item input[type="checkbox"] { margin-top: 2px; accent-color: var(--state-correct-text); width: 15px; height: 15px; flex-shrink: 0; }
 .mk-selfmark-item label { font-size: 13px; font-weight: 300; color: var(--ink-mid); line-height: 1.5; cursor: pointer; }
 .mk-selfmark-score { display: inline-block; padding: 6px 14px; font-size: 11px; letter-spacing: 0.08em; font-weight: 400; border: 0.5px solid; animation: mk-fadeIn 0.2s ease-out; border-radius: var(--radius-box); }
-.mk-selfmark-score[data-grade="pass"] { color: #A14A57; border-color: rgba(161,74,87,0.2); background: rgba(161,74,87,0.05); }
+.mk-selfmark-score[data-grade="pass"] { color: var(--state-incorrect-text); border-color: rgba(161,74,87,0.2); background: rgba(161,74,87,0.05); }
 .mk-selfmark-score[data-grade="2:1"] { color: var(--amber-800); border-color: rgba(99,56,6,0.2); background: rgba(99,56,6,0.05); }
 .mk-selfmark-score[data-grade="first"] { color: var(--state-correct-text); border-color: rgba(28,122,103,0.2); background: rgba(28,122,103,0.05); }
 
@@ -1444,7 +1444,7 @@ export const MOCK_INTERACTIVE_CSS = `
   border-radius: var(--radius-box);
 }
 .mk-flag-btn:hover { border-color: var(--hairline-firm); color: var(--ink-soft); }
-.mk-flag-btn[data-flagged="true"] { border-color: rgba(212,165,116,0.4); color: #D4A574; background: rgba(212,165,116,0.06); }
+.mk-flag-btn[data-flagged="true"] { border-color: rgba(212,165,116,0.4); color: var(--warm-ink); background: rgba(212,165,116,0.06); }
 
 /* ═══════════════════════════════════════════════════════════════════════
    PHASE 3 — PREMIUM REVIEW

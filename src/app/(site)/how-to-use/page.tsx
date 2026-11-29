@@ -385,7 +385,7 @@ const CSS = `
 }
 
 /* Colour system */
-.how-letter-s { color: #5A4A9B; }
+.how-letter-s { color: var(--topic-assessment-text); }
 .how-badge-s { background: var(--topic-assessment-surface); color: var(--topic-assessment-text); }
 .how-letter-o { color: var(--teal-600); }
 .how-badge-o { background: var(--teal-50); color: var(--teal-800); }

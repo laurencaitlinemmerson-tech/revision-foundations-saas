@@ -105,6 +105,10 @@ html.lenis, html.lenis body {
   /* Radius scale. --radius-box is the site-wide corner for cards, panels,
      tags and controls; change it here to soften or sharpen everything. */
   --radius-box: 12px;
+
+  /* Warm brown ink used for kickers and labels on resource pages; peach at night. */
+  --warm-ink: #8B5E3C;
+  --warm-ink-deep: #6B4729;
   --radius-sm: 0.5rem;
   --radius-md: 1rem;
   --radius-lg: 1.5rem;
@@ -2035,3 +2039,4 @@ html[data-a11y-theme='night'] {
   --mint:       color-mix(in srgb, var(--n-mint) 14%, var(--n-card));
   --stone:      color-mix(in srgb, var(--n-mute) 16%, var(--n-card));
 }
+html[data-a11y-theme='night'] { --warm-ink: var(--n-peach); --warm-ink-deep: color-mix(in srgb, var(--n-peach) 80%, white); }

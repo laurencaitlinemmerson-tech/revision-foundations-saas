@@ -400,8 +400,8 @@ const CSS = `
 .os-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .os-letter-5 { color: var(--gray-600); }
 .os-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.os-letter-6 { color: #8B5E3C; }
-.os-badge-6 { background: var(--surface-sunken); color: #6B4527; }
+.os-letter-6 { color: var(--warm-ink); }
+.os-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 /* Responsive */
 @media (max-width: 800px) {

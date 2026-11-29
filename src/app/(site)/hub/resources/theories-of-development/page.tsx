@@ -354,8 +354,8 @@ const CSS = `
 .td-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .td-num-5 { color: var(--gray-600); }
 .td-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.td-num-6 { color: #8B5E3C; }
-.td-badge-6 { background: var(--surface-sunken); color: #5C3D25; }
+.td-num-6 { color: var(--warm-ink); }
+.td-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 /* Responsive */
 @media (max-width: 860px) {

@@ -63,7 +63,7 @@ const TOOLBAR_CSS = `
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.04em;
-  color: #706A63;
+  color: var(--ink-faint);
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
   user-select: none;
@@ -129,7 +129,7 @@ const TOOLBAR_CSS = `
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #706A63;
+  color: var(--ink-faint);
   cursor: pointer;
 }
 

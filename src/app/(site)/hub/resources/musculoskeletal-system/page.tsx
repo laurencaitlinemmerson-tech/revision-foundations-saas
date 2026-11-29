@@ -386,8 +386,8 @@ const CSS = `
 .ms-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .ms-letter-5 { color: var(--gray-600); }
 .ms-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.ms-letter-6 { color: #8B5E3C; }
-.ms-badge-6 { background: var(--surface-sunken); color: #6B4729; }
+.ms-letter-6 { color: var(--warm-ink); }
+.ms-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 @media (max-width: 860px) {
   .ms-wrap { padding: 24px 20px 48px; }

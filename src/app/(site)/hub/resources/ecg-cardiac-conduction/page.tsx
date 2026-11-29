@@ -477,8 +477,8 @@ const CSS = `
 .ecg-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .ecg-letter-5 { color: var(--gray-600); }
 .ecg-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.ecg-letter-6 { color: #8B5E3C; }
-.ecg-badge-6 { background: var(--surface-sunken); color: #6B4729; }
+.ecg-letter-6 { color: var(--warm-ink); }
+.ecg-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 @media (max-width: 860px) {
   .ecg-wrap { padding: 24px 20px 48px; }

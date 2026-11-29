@@ -380,8 +380,8 @@ const CSS = `
 .pc-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .pc-num-5 { color: var(--gray-600); }
 .pc-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.pc-num-6 { color: #8B5E3C; }
-.pc-badge-6 { background: var(--surface-sunken); color: #5C3D26; }
+.pc-num-6 { color: var(--warm-ink); }
+.pc-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 @media (max-width: 768px) {
   .pc-wrap { padding: 24px 20px 60px; }

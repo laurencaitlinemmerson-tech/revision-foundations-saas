@@ -360,8 +360,8 @@ const CSS = `
 .oc-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .oc-letter-5 { color: var(--gray-600); }
 .oc-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.oc-letter-6 { color: #8B5E3C; }
-.oc-badge-6 { background: var(--surface-sunken); color: #6B4729; }
+.oc-letter-6 { color: var(--warm-ink); }
+.oc-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 /* Flow path mono */
 .oc-mono {

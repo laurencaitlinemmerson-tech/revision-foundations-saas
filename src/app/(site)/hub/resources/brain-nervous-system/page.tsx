@@ -382,8 +382,8 @@ const CSS = `
 .ns-badge-4 { background: var(--purple-50); color: var(--purple-800); }
 .ns-letter-5 { color: var(--gray-600); }
 .ns-badge-5 { background: var(--surface-sunken); color: var(--gray-800); }
-.ns-letter-6 { color: #8B5E3C; }
-.ns-badge-6 { background: var(--surface-sunken); color: #6B4529; }
+.ns-letter-6 { color: var(--warm-ink); }
+.ns-badge-6 { background: var(--surface-sunken); color: var(--warm-ink-deep); }
 
 /* Responsive */
 @media (max-width: 860px) {
