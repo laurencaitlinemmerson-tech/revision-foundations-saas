@@ -50,7 +50,7 @@ function statusOf(p: Placement, today: Date | null): Status {
  */
 function Fold({ label, context, id, children }: { label: string; context?: string; id: string; children: ReactNode }) {
   return (
-    <details className="ns-step ns-fold" id={id}>
+    <details className="ns-fold" id={id}>
       <summary>
         <span className="ns-fold-mark" aria-hidden="true">›</span>
         <span className="ns-fold-title">{label}</span>
@@ -341,6 +341,33 @@ export default function NursingClient() {
           </div>
         </section>
 
+
+        {/* ── Hours ── */}
+        <section className="ns-step">
+          <Heading label="Practice hours" id="hours" context={`${num(NMC_HOURS)} needed for the NMC`} />
+          <div className="ns-hours">
+            <div className="ns-hours-bar" role="img" aria-label={`${signedOff} hours signed off, ${planned} planned for Year 2, out of ${NMC_HOURS}`}>
+              <span className="ns-h-clinical" style={{ width: `${(hours.signedOff.clinical / NMC_HOURS) * 100}%` }} />
+              <span className="ns-h-sim" style={{ width: `${(hours.signedOff.simulated / NMC_HOURS) * 100}%` }} />
+              <span className="ns-h-rpl" style={{ width: `${(hours.signedOff.rpl / NMC_HOURS) * 100}%` }} />
+              <span className="ns-h-plan" style={{ width: `${(planned / NMC_HOURS) * 100}%` }} />
+            </div>
+            <div className="ns-hours-key">
+              <span><i className="ns-h-clinical" />Clinical shifts {hours.signedOff.clinical}h</span>
+              <span><i className="ns-h-sim" />Simulated {hours.signedOff.simulated}h</span>
+              <span><i className="ns-h-rpl" />Prior learning {hours.signedOff.rpl}h</span>
+              <span><i className="ns-h-plan" />Year 2 planned {planned}h</span>
+            </div>
+            <div className="ns-hours-grid">
+              <div><p className="ns-eyebrow">Signed off</p><p className="ns-h-num">{num(signedOff)}h</p><p className="ns-h-sub">Year 1: {hours.y1Shifts.longDays} long days and {hours.y1Shifts.nights} nights, plus simulated and prior learning</p></div>
+              <div><p className="ns-eyebrow">Planned for Year 2</p><p className="ns-h-num">{num(planned)}h</p><p className="ns-h-sub">{hours.y2Planned.placements}h of placements and {hours.y2Planned.simulated}h of KCL simulation</p></div>
+              <div><p className="ns-eyebrow">After Year 2</p><p className="ns-h-num">{num(signedOff + planned)}h</p><p className="ns-h-sub">{Math.round(((signedOff + planned) / NMC_HOURS) * 100)}% of {num(NMC_HOURS)}, with Year 3 still to come</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="ns-more" aria-label="The record">
+          <p className="ns-more-label">The record</p>
         {/* ── Case study workbench ── */}
         <Fold label="Case study" id="case-study" context="5KNIC011 · 50% of the module">
           <div className="ns-case">
@@ -382,31 +409,6 @@ export default function NursingClient() {
             </div>
           </div>
         </Fold>
-
-        {/* ── Hours ── */}
-        <section className="ns-step">
-          <Heading label="Practice hours" id="hours" context={`${num(NMC_HOURS)} needed for the NMC`} />
-          <div className="ns-hours">
-            <div className="ns-hours-bar" role="img" aria-label={`${signedOff} hours signed off, ${planned} planned for Year 2, out of ${NMC_HOURS}`}>
-              <span className="ns-h-clinical" style={{ width: `${(hours.signedOff.clinical / NMC_HOURS) * 100}%` }} />
-              <span className="ns-h-sim" style={{ width: `${(hours.signedOff.simulated / NMC_HOURS) * 100}%` }} />
-              <span className="ns-h-rpl" style={{ width: `${(hours.signedOff.rpl / NMC_HOURS) * 100}%` }} />
-              <span className="ns-h-plan" style={{ width: `${(planned / NMC_HOURS) * 100}%` }} />
-            </div>
-            <div className="ns-hours-key">
-              <span><i className="ns-h-clinical" />Clinical shifts {hours.signedOff.clinical}h</span>
-              <span><i className="ns-h-sim" />Simulated {hours.signedOff.simulated}h</span>
-              <span><i className="ns-h-rpl" />Prior learning {hours.signedOff.rpl}h</span>
-              <span><i className="ns-h-plan" />Year 2 planned {planned}h</span>
-            </div>
-            <div className="ns-hours-grid">
-              <div><p className="ns-eyebrow">Signed off</p><p className="ns-h-num">{num(signedOff)}h</p><p className="ns-h-sub">Year 1: {hours.y1Shifts.longDays} long days and {hours.y1Shifts.nights} nights, plus simulated and prior learning</p></div>
-              <div><p className="ns-eyebrow">Planned for Year 2</p><p className="ns-h-num">{num(planned)}h</p><p className="ns-h-sub">{hours.y2Planned.placements}h of placements and {hours.y2Planned.simulated}h of KCL simulation</p></div>
-              <div><p className="ns-eyebrow">After Year 2</p><p className="ns-h-num">{num(signedOff + planned)}h</p><p className="ns-h-sub">{Math.round(((signedOff + planned) / NMC_HOURS) * 100)}% of {num(NMC_HOURS)}, with Year 3 still to come</p></div>
-            </div>
-          </div>
-        </section>
-
         {/* ── Placements ── */}
         <Fold label="Your placements" id="placements" context={`${PLACEMENTS.length} across the degree`}>
           <div className="ns-rows">
@@ -519,6 +521,7 @@ export default function NursingClient() {
             ))}
           </div>
         </Fold>
+        </section>
 
         <footer className="ns-end">
           <p>

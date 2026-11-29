@@ -500,3 +500,6 @@
 .training-shell .ns-page .ns-fold-ctx { margin-left: auto; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tr-muted); text-align: right; }
 .training-shell .ns-page .ns-fold > summary:hover .ns-fold-title { color: var(--gold-deep); }
 .training-shell .ns-page .ns-fold-body { padding: 4px 0 40px; }
+.training-shell .ns-page .ns-more { margin-top: 64px; padding-left: 84px; }
+.training-shell .ns-page .ns-more-label { margin: 0 0 6px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-deep); font-weight: 500; }
+@media (max-width: 760px) { .training-shell .ns-page .ns-more { padding-left: 0; } }
