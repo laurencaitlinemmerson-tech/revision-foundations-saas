@@ -13,6 +13,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   A11Y_CHANGE_EVENT, A11Y_STORAGE_KEY, applyA11ySettingsToRoot, readA11ySettingsFromStorage, resolveTheme,
 } from '@/lib/accessibility';
+import { useEntitlements } from '@/lib/hooks/useEntitlements';
 import './site-shell.css';
 
 /**
@@ -24,7 +25,7 @@ import './site-shell.css';
  * never disagree.
  */
 
-type Item = { href: string; label: string; icon: LucideIcon; signedIn?: boolean };
+type Item = { href: string; label: string; icon: LucideIcon; signedIn?: boolean; hideWhenPaid?: boolean };
 
 const GROUPS: Array<{ title: string; items: Item[] }> = [
   {
@@ -50,7 +51,8 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   {
     title: 'The Nurse Lab',
     items: [
-      { href: '/', label: 'Home', icon: Home },
+      // The marketing home page is for people deciding; someone who has paid goes straight to studying.
+      { href: '/', label: 'Home', icon: Home, hideWhenPaid: true },
       { href: '/pricing', label: 'Pricing', icon: CreditCard },
       { href: '/about', label: 'About', icon: Info },
       { href: '/contact', label: 'Contact', icon: Mail },
@@ -117,13 +119,13 @@ function useSidebarHidden(): [boolean, (h: boolean) => void] {
   return [hidden, set];
 }
 
-function NavList({ isActive, onNavigate }: { isActive: (href: string) => boolean; onNavigate?: () => void }) {
+function NavList({ isActive, onNavigate, paid }: { isActive: (href: string) => boolean; onNavigate?: () => void; paid: boolean }) {
   return (
     <nav aria-label="Main navigation" className="ss-nav">
       {GROUPS.map((g) => (
         <div key={g.title} className="ss-group">
           <div className="ss-group-title">{g.title}</div>
-          {g.items.map((it) => {
+          {g.items.filter((it) => !(paid && it.hideWhenPaid)).map((it) => {
             const link = (
               <Link key={it.href} href={it.href} onClick={onNavigate} aria-current={isActive(it.href) ? 'page' : undefined} className="ss-link">
                 <it.icon aria-hidden="true" size={17} strokeWidth={1.75} />
@@ -173,6 +175,7 @@ export default function SiteShell({ children, footer }: { children: ReactNode; f
   const pathname = usePathname() ?? '/';
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useTheme();
+  const { isPro } = useEntitlements();
   const [hidden, setHidden] = useSidebarHidden();
   // Apple-style motion is for the sales pages; the study pages stay calm and still.
   const sales = pathname === '/' || pathname === '/pricing' || pathname.startsWith('/pricing/');
@@ -223,7 +226,7 @@ export default function SiteShell({ children, footer }: { children: ReactNode; f
   }, [pathname, sales]);
 
   const brand = (
-    <Link href="/" className="ss-brand" aria-label="The Nurse Lab — Home">
+    <Link href={isPro ? '/dashboard' : '/'} className="ss-brand" aria-label={isPro ? 'The Nurse Lab — your dashboard' : 'The Nurse Lab — Home'}>
       <span className="ss-brand-name">The Nurse <em>Lab</em></span>
     </Link>
   );
@@ -242,7 +245,7 @@ export default function SiteShell({ children, footer }: { children: ReactNode; f
             <PanelLeftClose size={16} aria-hidden="true" />
           </button>
         </div>
-        <NavList isActive={isActive} />
+        <NavList isActive={isActive} paid={isPro} />
         <Footer theme={theme} setTheme={sales ? setTheme : (t) => setTheme(t)} />
       </aside>
 
@@ -256,7 +259,7 @@ export default function SiteShell({ children, footer }: { children: ReactNode; f
         <>
           <div className="ss-scrim" onClick={() => setOpen(false)} aria-hidden="true" />
           <div className="ss-drawer" role="dialog" aria-modal="true" aria-label="Menu">
-            <NavList isActive={isActive} onNavigate={() => setOpen(false)} />
+            <NavList isActive={isActive} paid={isPro} onNavigate={() => setOpen(false)} />
             <Footer theme={theme} setTheme={sales ? setTheme : (t) => setTheme(t)} onNavigate={() => setOpen(false)} />
           </div>
         </>

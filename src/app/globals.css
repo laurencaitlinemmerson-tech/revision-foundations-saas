@@ -1933,3 +1933,105 @@ html[data-a11y-theme='night'] :is([class*="bg-white/"], .bg-\[\#F9F8FF\]) { back
 html[data-a11y-theme='night'] :is([style*="background: rgb(255, 255, 255)"], [style*="background-color: rgb(255, 255, 255)"], [style*="background: rgb(250, 250, 248)"], [style*="background: rgb(253, 253, 251)"]) { background: var(--surface-raised) !important; }
 html[data-a11y-theme='night'] :is(.text-black, [class*="text-black/"]) { color: var(--ink-soft) !important; }
 html[data-a11y-theme='night'] [class*="border-black"] { border-color: var(--hairline-firm) !important; }
+
+/* =============================================
+   NIGHT PALETTE, HARMONISED
+   One plum base (#0A090C page, #141217 card) and one family of soft accents
+   at matching lightness. Every tinted surface, border and text tone is mixed
+   from its accent and the card colour, so a blue badge, an amber note and a
+   green callout all sit on the same ground instead of each bringing its own
+   brown or navy. Later in the file than the night block, so it wins.
+   ============================================= */
+html[data-a11y-theme='night'] {
+  --n-card: #141217;
+  --n-blue: #9DB8F0;
+  --n-coral: #EFA39C;
+  --n-lilac: #B9A8F0;
+  --n-mint: #8CD2BE;
+  --n-peach: #EDB592;
+  --n-sage: #B3CBA9;
+  --n-amber: #E7C78F;
+  --n-mute: #A39CAA;
+
+  /* Accents for headings and rules: a softer champagne rather than brassy gold. */
+  --gold: #D6C19B;
+  --gold-deep: #E4D2AE;
+
+  --topic-assessment-surface: color-mix(in srgb, var(--n-blue) 12%, var(--n-card));
+  --topic-assessment-border:  color-mix(in srgb, var(--n-blue) 30%, var(--n-card));
+  --topic-assessment-text:    var(--n-blue);
+  --topic-assessment-solid:   color-mix(in srgb, var(--n-blue) 85%, black);
+  --topic-emergency-surface:  color-mix(in srgb, var(--n-coral) 12%, var(--n-card));
+  --topic-emergency-border:   color-mix(in srgb, var(--n-coral) 30%, var(--n-card));
+  --topic-emergency-text:     var(--n-coral);
+  --topic-emergency-solid:    color-mix(in srgb, var(--n-coral) 85%, black);
+  --topic-meds-surface:       color-mix(in srgb, var(--n-lilac) 12%, var(--n-card));
+  --topic-meds-border:        color-mix(in srgb, var(--n-lilac) 30%, var(--n-card));
+  --topic-meds-text:          var(--n-lilac);
+  --topic-meds-solid:         color-mix(in srgb, var(--n-lilac) 85%, black);
+  --topic-skills-surface:     color-mix(in srgb, var(--n-mint) 11%, var(--n-card));
+  --topic-skills-border:      color-mix(in srgb, var(--n-mint) 28%, var(--n-card));
+  --topic-skills-text:        var(--n-mint);
+  --topic-skills-solid:       color-mix(in srgb, var(--n-mint) 85%, black);
+  --topic-anatomy-surface:    color-mix(in srgb, var(--n-peach) 12%, var(--n-card));
+  --topic-anatomy-border:     color-mix(in srgb, var(--n-peach) 30%, var(--n-card));
+  --topic-anatomy-text:       var(--n-peach);
+  --topic-anatomy-solid:      color-mix(in srgb, var(--n-peach) 85%, black);
+  --topic-professional-surface: color-mix(in srgb, var(--n-sage) 11%, var(--n-card));
+  --topic-professional-border:  color-mix(in srgb, var(--n-sage) 28%, var(--n-card));
+  --topic-professional-text:    var(--n-sage);
+  --topic-professional-solid:   color-mix(in srgb, var(--n-sage) 85%, black);
+  --topic-foundations-surface: color-mix(in srgb, var(--n-amber) 11%, var(--n-card));
+  --topic-foundations-border:  color-mix(in srgb, var(--n-amber) 28%, var(--n-card));
+  --topic-foundations-text:    var(--n-amber);
+  --topic-foundations-solid:   color-mix(in srgb, var(--n-amber) 85%, black);
+
+  --state-correct-surface:   var(--topic-skills-surface);
+  --state-correct-border:    var(--topic-skills-border);
+  --state-correct-text:      var(--n-mint);
+  --state-correct-solid:     var(--topic-skills-solid);
+  --state-incorrect-surface: var(--topic-emergency-surface);
+  --state-incorrect-border:  var(--topic-emergency-border);
+  --state-incorrect-text:    var(--n-coral);
+  --state-incorrect-solid:   var(--topic-emergency-solid);
+  --state-warning-surface:   var(--topic-foundations-surface);
+  --state-warning-border:    var(--topic-foundations-border);
+  --state-warning-text:      var(--n-amber);
+  --state-warning-solid:     var(--topic-foundations-solid);
+  --state-info-surface:      var(--topic-assessment-surface);
+  --state-info-border:       var(--topic-assessment-border);
+  --state-info-text:         var(--n-blue);
+  --state-info-solid:        var(--topic-assessment-solid);
+  --state-locked-surface:    color-mix(in srgb, var(--n-mute) 8%, var(--n-card));
+  --state-locked-border:     color-mix(in srgb, var(--n-mute) 24%, var(--n-card));
+  --state-locked-text:       var(--n-mute);
+  --state-locked-solid:      color-mix(in srgb, var(--n-mute) 80%, black);
+
+  --mastery-0: color-mix(in srgb, var(--n-mute) 14%, var(--n-card));
+  --mastery-1: color-mix(in srgb, var(--n-mint) 22%, var(--n-card));
+  --mastery-2: color-mix(in srgb, var(--n-mint) 42%, var(--n-card));
+  --mastery-3: color-mix(in srgb, var(--n-mint) 66%, var(--n-card));
+  --mastery-4: var(--n-mint);
+
+  /* The numbered colour scales, on the same family. */
+  --blue-50: var(--topic-assessment-surface);   --blue-200: color-mix(in srgb, var(--n-blue) 45%, var(--n-card)); --blue-600: var(--n-blue);  --blue-800: color-mix(in srgb, var(--n-blue) 70%, white);
+  --teal-50: var(--topic-skills-surface);       --teal-600: var(--n-mint);   --teal-800: color-mix(in srgb, var(--n-mint) 70%, white);
+  --coral-50: var(--topic-emergency-surface);   --coral-600: var(--n-coral); --coral-800: color-mix(in srgb, var(--n-coral) 70%, white);
+  --purple-50: var(--topic-meds-surface);       --purple-600: var(--n-lilac); --purple-800: color-mix(in srgb, var(--n-lilac) 70%, white);
+  --amber-50: var(--topic-foundations-surface); --amber-600: var(--n-amber); --amber-800: color-mix(in srgb, var(--n-amber) 70%, white);
+  --sage-50: var(--topic-professional-surface); --sage-200: color-mix(in srgb, var(--n-sage) 40%, var(--n-card)); --sage-600: var(--n-sage); --sage-800: color-mix(in srgb, var(--n-sage) 70%, white);
+  --red-50: var(--topic-emergency-surface);     --red-600: var(--n-coral);
+  --gray-50: var(--state-locked-surface);       --gray-600: var(--n-mute);   --gray-800: color-mix(in srgb, var(--n-mute) 60%, white);
+  --amber-bg: var(--topic-foundations-surface);
+
+  /* The old pale editorial tints, now gentle washes on the plum card. */
+  --peach-warm: color-mix(in srgb, var(--n-peach) 16%, var(--n-card));
+  --lavender:   color-mix(in srgb, var(--n-peach) 16%, var(--n-card));
+  --salmon:     color-mix(in srgb, var(--n-coral) 16%, var(--n-card));
+  --pink-soft:  color-mix(in srgb, var(--n-coral) 16%, var(--n-card));
+  --straw:      color-mix(in srgb, var(--n-amber) 14%, var(--n-card));
+  --apricot:    color-mix(in srgb, var(--n-amber) 14%, var(--n-card));
+  --peach:      color-mix(in srgb, var(--n-amber) 14%, var(--n-card));
+  --mint:       color-mix(in srgb, var(--n-mint) 14%, var(--n-card));
+  --stone:      color-mix(in srgb, var(--n-mute) 16%, var(--n-card));
+}

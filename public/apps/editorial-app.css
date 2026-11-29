@@ -1746,16 +1746,16 @@ html[data-a11y-theme='night'] {
   --app-ink-mid: #dcd6e0;
   --app-ink-soft: #aba4b0;
   --app-ink-light: #8c8592;
-  --app-amber: #332a17;
-  --app-amber-strong: #e5a24c;
-  --app-amber-ink: #e5c283;
-  --app-green: #6fc2ab;
-  --app-green-soft: #132a25;
-  --app-red: #f3a491;
-  --app-red-soft: #37201b;
-  --app-blue: #9cc7f0;
-  --gold: #cbae78;
-  --gold-deep: #dcc190;
+  --app-amber: #2B2624;
+  --app-amber-strong: #E7C78F;
+  --app-amber-ink: #E7C78F;
+  --app-green: #8CD2BE;
+  --app-green-soft: #212729;
+  --app-red: #EFA39C;
+  --app-red-soft: #2E2327;
+  --app-blue: #9DB8F0;
+  --gold: #D6C19B;
+  --gold-deep: #E4D2AE;
   --app-shadow: none;
   --app-shadow-soft: none;
 }
