@@ -690,7 +690,7 @@ h1 em, h2 em, h3 em, .brand-title em, .display-accent {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--surface-raised) 10%, transparent);
   color: white;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 0.9375rem;
@@ -704,7 +704,7 @@ h1 em, h2 em, h3 em, .brand-title em, .display-accent {
 }
 
 .btn-outline-white:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--surface-raised) 18%, transparent);
   border-color: rgba(255, 255, 255, 0.5);
 }
 
@@ -830,7 +830,7 @@ h1 em, h2 em, h3 em, .brand-title em, .display-accent {
 .stat-card {
   padding: var(--space-lg);
   border-radius: 18px;
-  background: white;
+  background: var(--surface-raised);
   border: 1px solid rgba(0,0,0,0.08);
   transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
 }
@@ -845,7 +845,7 @@ h1 em, h2 em, h3 em, .brand-title em, .display-accent {
    TESTIMONIALS
    ============================================= */
 .testimonial-card {
-  background: white;
+  background: var(--surface-raised);
   border-radius: 18px;
   padding: var(--space-xl);
   border: 1px solid rgba(0,0,0,0.08);
@@ -1656,7 +1656,7 @@ img[loading="lazy"]:not([src=""]) {
   }
   
   body {
-    background: white;
+    background: var(--surface-raised);
     color: black;
   }
   
@@ -1874,15 +1874,39 @@ img[loading="lazy"]:not([src=""]) {
    ROUNDED BY DEFAULT
    Boxes drawn with an inline border, or Tailwind's border utility, but no
    corner of their own get the site corner. Anything that sets its own
-   radius (a circle, a pill) keeps it, since inline styles win.
+   radius (a circle, a pill) keeps it, since inline styles win. Server-rendered
+   inline styles drop the space after the colon, so both spellings are listed.
    ============================================= */
 [style*="border: 0.5px solid"], [style*="border: 1px solid"], [style*="border: 1.5px solid"],
+[style*="border:0.5px solid"], [style*="border:1px solid"], [style*="border:1.5px solid"],
 .border:not([class*="rounded"]), .border-2:not([class*="rounded"]) {
   border-radius: var(--radius-box);
 }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
   border-radius: calc(var(--radius-box) - 2px);
 }
-button[style*="border: 0.5px solid"], a[style*="border: 0.5px solid"], a[style*="padding"][style*="background: var(--action-bg)"] {
+button[style*="border: 0.5px solid"], a[style*="border: 0.5px solid"],
+button[style*="border:0.5px solid"], a[style*="border:0.5px solid"],
+a[style*="background: var(--action-bg)"], a[style*="background:var(--action-bg)"],
+button[style*="background: var(--action-bg)"], button[style*="background:var(--action-bg)"] {
   border-radius: calc(var(--radius-box) - 2px);
 }
+
+/* The accessibility button sits bottom-right, clear of the sidebar's theme switch and account. */
+.a11y-fab:not([data-compact]) { left: auto !important; right: 16px !important; }
+.a11y-panel:not([data-compact]) { left: auto !important; right: 16px !important; }
+
+/* Clerk's sign-in and account widgets follow night mode. */
+html[data-a11y-theme='night'] :is(.cl-card, .cl-cardBox, .cl-footer, .cl-userProfile-root, .cl-navbar, .cl-pageScrollBox) {
+  background: var(--surface-raised) !important; color: var(--ink-mid) !important; border-color: var(--hairline-firm) !important;
+}
+html[data-a11y-theme='night'] :is(.cl-headerTitle, .cl-formFieldLabel, .cl-identityPreviewText, .cl-profileSectionTitleText, .cl-userPreviewMainIdentifier) { color: var(--ink-strong) !important; }
+html[data-a11y-theme='night'] :is(.cl-headerSubtitle, .cl-footerActionText, .cl-dividerText, .cl-formFieldHintText) { color: var(--ink-soft) !important; }
+html[data-a11y-theme='night'] :is(.cl-socialButtonsBlockButton, .cl-formFieldInput, .cl-otpCodeFieldInput) {
+  background: var(--surface-sunken) !important; color: var(--ink-strong) !important; border-color: var(--hairline-firm) !important;
+}
+html[data-a11y-theme='night'] .cl-formButtonPrimary { background: var(--action-bg) !important; color: var(--action-text) !important; }
+html[data-a11y-theme='night'] :is(.cl-dividerLine) { background: var(--hairline-firm) !important; }
+html[data-a11y-theme='night'] :is(.cl-footerActionLink, .cl-formFieldAction) { color: var(--gold-deep) !important; }
+:is(.cl-card, .cl-cardBox) { border-radius: 18px !important; }
+:is(.cl-formFieldInput, .cl-socialButtonsBlockButton, .cl-formButtonPrimary) { border-radius: 10px !important; }

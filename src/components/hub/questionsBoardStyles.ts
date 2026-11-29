@@ -123,14 +123,14 @@ export const CSS = `
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  background: rgba(255,255,255,0.82);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   border: 0.5px solid var(--hairline-firm);
   padding: 7px 11px;
 }
 
 .qb-hero-note {
   border: 0.5px solid var(--hairline-firm);
-  background: rgba(255,255,255,0.78);
+  background: color-mix(in srgb, var(--surface-raised) 78%, transparent);
   padding: 18px 20px;
 }
 
@@ -353,7 +353,7 @@ export const CSS = `
 .qb-search {
   width: 100%;
   border: 0.5px solid var(--hairline-firm);
-  background: white;
+  background: var(--surface-raised);
   padding: 8px 12px 8px 30px;
   font-size: 12px;
   font-weight: 300;
@@ -368,7 +368,7 @@ export const CSS = `
 
 .qb-select {
   border: 0.5px solid var(--hairline-firm);
-  background: white;
+  background: var(--surface-raised);
   padding: 8px 12px;
   font-size: 11px;
   font-weight: 300;
@@ -429,7 +429,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 8px 12px;
   cursor: pointer;
-  background: rgba(255,255,255,0.78);
+  background: color-mix(in srgb, var(--surface-raised) 78%, transparent);
   color: var(--ink-soft);
   font-family: inherit;
   white-space: nowrap;
@@ -438,7 +438,7 @@ export const CSS = `
 .qb-filter-pill:hover {
   transform: translateY(-1px);
   border-color: var(--border-strong);
-  background: white;
+  background: var(--surface-raised);
 }
 .qb-filter-pill.active {
   background: #1A1815;
@@ -461,7 +461,7 @@ export const CSS = `
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  background: rgba(255,255,255,0.82);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   border: 0.5px solid var(--hairline-firm);
   padding: 5px 9px;
   white-space: nowrap;
@@ -474,7 +474,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 8px 14px;
   cursor: pointer;
-  background: rgba(255,255,255,0.82);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   font-family: inherit;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -482,7 +482,7 @@ export const CSS = `
   align-items: center;
   gap: 6px;
 }
-.qb-clear-btn:hover { background: white; border-color: var(--border-strong); }
+.qb-clear-btn:hover { background: var(--surface-raised); border-color: var(--border-strong); }
 
 /* Question list */
 .qb-q-list {
@@ -578,7 +578,7 @@ export const CSS = `
   white-space: nowrap;
   flex-shrink: 0;
   border: 0.5px solid var(--hairline-firm);
-  background: rgba(255,255,255,0.8);
+  background: color-mix(in srgb, var(--surface-raised) 80%, transparent);
   padding: 8px 11px;
   display: inline-flex;
   align-items: center;
@@ -674,7 +674,7 @@ export const CSS = `
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border: 0.5px solid var(--hairline-firm);
-  background: rgba(255,255,255,0.82);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   padding: 6px 10px;
   color: var(--ink-soft);
 }
@@ -684,7 +684,7 @@ export const CSS = `
 .qb-q-image {
   margin: 0;
   border: 0.5px solid var(--hairline-soft);
-  background: white;
+  background: var(--surface-raised);
   display: inline-block;
   overflow: hidden;
   padding: 6px;
@@ -827,7 +827,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 7px;
   cursor: pointer;
-  background: white;
+  background: var(--surface-raised);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -838,7 +838,7 @@ export const CSS = `
 
 .qb-modal-body {
   padding: 28px 32px;
-  background: rgba(255,255,255,0.58);
+  background: color-mix(in srgb, var(--surface-raised) 58%, transparent);
 }
 
 .qb-form-group { margin-bottom: 22px; }
@@ -853,7 +853,7 @@ export const CSS = `
 .qb-form-input {
   width: 100%;
   border: 0.5px solid var(--hairline-firm);
-  background: white;
+  background: var(--surface-raised);
   padding: 10px 14px;
   font-size: 13px;
   font-weight: 300;
@@ -869,7 +869,7 @@ export const CSS = `
 .qb-form-textarea {
   width: 100%;
   border: 0.5px solid var(--hairline-firm);
-  background: white;
+  background: var(--surface-raised);
   padding: 10px 14px;
   font-size: 13px;
   font-weight: 300;
@@ -948,7 +948,7 @@ export const CSS = `
   position: absolute;
   top: 8px;
   right: 8px;
-  background: white;
+  background: var(--surface-raised);
   border: 0.5px solid var(--hairline-firm);
   padding: 4px;
   cursor: pointer;

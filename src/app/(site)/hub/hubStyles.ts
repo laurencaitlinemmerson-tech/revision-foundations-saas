@@ -367,7 +367,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 6px 14px;
   cursor: pointer;
-  background: white;
+  background: var(--surface-raised);
   font-family: inherit;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -392,7 +392,7 @@ export const CSS = `
 .hbc-search {
   width: 100%;
   border: 0.5px solid var(--hairline-firm);
-  background: white;
+  background: var(--surface-raised);
   padding: 10px 14px 10px 36px;
   font-size: 13px;
   font-weight: 300;
@@ -712,7 +712,7 @@ export const CSS = `
 .hbc-locked-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(250,250,248,0.88);
+  background: color-mix(in srgb, var(--surface-page) 88%, transparent);
   backdrop-filter: blur(2px);
   display: flex;
   flex-direction: column;
@@ -734,7 +734,7 @@ export const CSS = `
   border: 0.5px solid var(--hairline-firm);
   padding: 6px 16px;
   color: var(--ink-strong);
-  background: white;
+  background: var(--surface-raised);
 }
 
 

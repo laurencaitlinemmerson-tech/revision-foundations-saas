@@ -39,7 +39,7 @@ export default function BranchCard({
   };
 
   const liveStyle: React.CSSProperties = {
-    background: white,
+    background: 'var(--surface-raised)',
     border: `0.5px solid ${linenDeep}`,
     cursor: 'pointer',
   };

@@ -27,7 +27,7 @@ const TOOLBAR_CSS = `
   align-items: center;
   gap: 2px;
   padding: 6px 8px;
-  background: rgba(250, 250, 248, 0.82);
+  background: color-mix(in srgb, var(--surface-page) 82%, transparent);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border: 0.5px solid var(--hairline-firm);

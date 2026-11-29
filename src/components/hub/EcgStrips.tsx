@@ -152,7 +152,7 @@ export function EcgStrip({ kind }: { kind: StripKind }) {
 export function EcgStripStyles() {
   return (
     <style>{`
-      .ecgstrip { border: 0.5px solid var(--hairline-firm); border-radius: var(--radius-box); overflow: hidden; margin: 14px 0 16px; background: #fff; }
+      .ecgstrip { border: 0.5px solid var(--hairline-firm); border-radius: var(--radius-box); overflow: hidden; margin: 14px 0 16px; background: var(--surface-raised); }
       .ecgstrip svg { display: block; width: 100%; height: auto; }
     `}</style>
   );

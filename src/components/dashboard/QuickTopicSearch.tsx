@@ -67,7 +67,7 @@ export default function QuickTopicSearch() {
           gap: 10px;
           border: 0.5px solid ${border};
           border-radius: var(--radius-sm);
-          background: rgba(255,255,255,0.94);
+          background: color-mix(in srgb, var(--surface-raised) 94%, transparent);
           padding: 12px 14px;
           cursor: pointer;
           transition: border-color 0.2s ease;

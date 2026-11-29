@@ -379,7 +379,7 @@ export default function GlossaryPage() {
         )}
 
         {!isPro && (
-          <div className="mt-12 border border-[rgba(26,24,21,0.08)] bg-[rgba(245,243,240,0.72)] p-6 sm:p-8 text-center">
+          <div className="mt-12 border border-[rgba(26,24,21,0.08)] bg-[var(--surface-sunken)] p-6 sm:p-8 text-center">
             <h3 className="font-display text-[1.6rem] text-[var(--espresso)] mb-2">
               Unlock all {premiumCount} premium terms
             </h3>

@@ -214,7 +214,7 @@ export const MOCK_PAGE_CSS = `
   position: sticky;
   top: 68px;
   z-index: 50;
-  background: rgba(250,250,248,0.97);
+  background: color-mix(in srgb, var(--surface-page) 97%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 0.5px solid var(--hairline-soft);
   padding: 10px 0;
@@ -888,7 +888,7 @@ export const MOCK_PAGE_CSS = `
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  background: white;
+  background: var(--surface-raised);
   border: 0.5px solid var(--hairline-firm);
   padding: 10px 20px;
   text-decoration: none;
@@ -1128,7 +1128,7 @@ export const MOCK_PAGE_CSS = `
 
 export const MOCK_INTERACTIVE_CSS = `
 /* Step tracker */
-.mk-steps { position: sticky; top: 68px; z-index: 50; background: rgba(250,250,248,0.97); backdrop-filter: blur(12px); border-bottom: 0.5px solid var(--hairline-soft); padding: 14px 0; }
+.mk-steps { position: sticky; top: 68px; z-index: 50; background: color-mix(in srgb, var(--surface-page) 97%, transparent); backdrop-filter: blur(12px); border-bottom: 0.5px solid var(--hairline-soft); padding: 14px 0; }
 .mk-steps-inner { max-width: 1180px; margin: 0 auto; padding: 0 48px; display: flex; align-items: center; gap: 0; }
 .mk-step { display: flex; align-items: center; gap: 0; flex: 1; }
 .mk-step:last-child { flex: 0; }
@@ -1150,7 +1150,7 @@ export const MOCK_INTERACTIVE_CSS = `
 /* Attempt-first gating */
 .mk-gate { margin-top: 20px; padding: 16px 20px; background: var(--surface-sunken); border: 0.5px solid var(--hairline-soft); text-align: center; }
 .mk-gate-hint { font-size: 12px; color: var(--ink-faint); font-weight: 300; margin-bottom: 12px; }
-.mk-unlock-btn { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 10px 20px; border: 0.5px solid var(--hairline-firm); background: white; color: var(--ink-soft); cursor: pointer; font-family: 'Inter', -apple-system, sans-serif; transition: all 0.3s ease; }
+.mk-unlock-btn { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 10px 20px; border: 0.5px solid var(--hairline-firm); background: var(--surface-raised); color: var(--ink-soft); cursor: pointer; font-family: 'Inter', -apple-system, sans-serif; transition: all 0.3s ease; }
 .mk-unlock-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .mk-unlock-btn:not(:disabled):hover { background: #1A1815; color: var(--surface-page); border-color: #1A1815; }
 .mk-unlock-btn[data-ready="true"] { animation: mk-glow 2s ease-in-out 1; }
@@ -1164,7 +1164,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-flow { padding: 20px; background: var(--topic-skills-surface); border: 0.5px solid rgba(28,122,103,0.12); margin-bottom: 16px; }
 .mk-flow-label { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--state-correct-text); margin-bottom: 16px; }
 .mk-flow-chain { display: flex; flex-direction: column; align-items: center; gap: 0; }
-.mk-flow-step { width: 100%; max-width: 480px; padding: 10px 16px; background: white; border: 0.5px solid rgba(28,122,103,0.15); border-left: 3px solid var(--state-correct-text); font-size: 13px; font-weight: 300; color: var(--ink-mid); line-height: 1.5; }
+.mk-flow-step { width: 100%; max-width: 480px; padding: 10px 16px; background: var(--surface-raised); border: 0.5px solid rgba(28,122,103,0.15); border-left: 3px solid var(--state-correct-text); font-size: 13px; font-weight: 300; color: var(--ink-mid); line-height: 1.5; }
 .mk-flow-arrow { color: var(--state-correct-text); font-size: 16px; line-height: 1; padding: 4px 0; user-select: none; }
 
 /* Self-mark checklist */
@@ -1253,7 +1253,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-chip {
   font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
   padding: 5px 12px; border: 0.5px solid var(--hairline-firm);
-  background: rgba(255,255,255,0.8); color: var(--ink-soft);
+  background: color-mix(in srgb, var(--surface-raised) 80%, transparent); color: var(--ink-soft);
 }
 .mk-chip[data-accent="blue"] { border-color: rgba(24,95,165,0.2); color: var(--blue-600); background: rgba(234,241,250,0.5); }
 .mk-chip[data-accent="sage"] { border-color: rgba(28,122,103,0.2); color: var(--state-correct-text); background: rgba(228,242,236,0.5); }

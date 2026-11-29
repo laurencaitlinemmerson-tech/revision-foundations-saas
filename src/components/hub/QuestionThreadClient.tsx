@@ -234,7 +234,7 @@ const CSS = `
   border-radius: 999px;
 }
 .qt-badge.accepted { background: var(--topic-skills-surface); color: var(--teal-600); }
-.qt-badge.lauren { border: 0.5px solid var(--hairline-firm); background: white; color: var(--ink-strong); }
+.qt-badge.lauren { border: 0.5px solid var(--hairline-firm); background: var(--surface-raised); color: var(--ink-strong); }
 
 /* No-answers state */
 .qt-no-answers {
@@ -331,7 +331,7 @@ const CSS = `
   color: white;
 }
 .qt-answer-highlight-badge.lauren {
-  background: white;
+  background: var(--surface-raised);
   color: var(--ink-strong);
   border: 0.5px solid var(--hairline-firm);
 }
@@ -364,7 +364,7 @@ const CSS = `
   flex-shrink: 0;
 }
 .qt-answer-avatar.lauren-av { background: var(--teal-600); color: white; border-color: var(--teal-600); }
-.qt-answer-avatar.student-av { background: white; color: var(--ink-soft); }
+.qt-answer-avatar.student-av { background: var(--surface-raised); color: var(--ink-soft); }
 
 .qt-answer-name {
   font-family: 'Playfair Display', serif;
@@ -396,7 +396,7 @@ const CSS = `
 
 .qt-answer-image {
   border: 0.5px solid var(--hairline-soft);
-  background: white;
+  background: var(--surface-raised);
   padding: 6px;
   display: inline-block;
   overflow: hidden;
@@ -487,7 +487,7 @@ const CSS = `
 
 .qt-compose-surface {
   border: 0.5px solid var(--hairline-firm);
-  background: rgba(255,255,255,0.9);
+  background: color-mix(in srgb, var(--surface-raised) 90%, transparent);
   padding: 18px;
   box-shadow: none;
 }
@@ -562,7 +562,7 @@ const CSS = `
   position: absolute;
   top: 7px;
   right: 7px;
-  background: white;
+  background: var(--surface-raised);
   border: 0.5px solid var(--hairline-firm);
   padding: 4px;
   cursor: pointer;
@@ -591,7 +591,7 @@ const CSS = `
 
 .qt-reply-tip {
   border: 0.5px solid var(--hairline-firm);
-  background: rgba(255,255,255,0.78);
+  background: color-mix(in srgb, var(--surface-raised) 78%, transparent);
   padding: 20px 22px;
 }
 .qt-reply-tip-kicker {
@@ -691,7 +691,7 @@ const CSS = `
 .qt-sidebar-header {
   border-bottom: 0.5px solid var(--hairline-soft);
   padding: 14px 18px;
-  background: rgba(255,255,255,0.62);
+  background: color-mix(in srgb, var(--surface-raised) 62%, transparent);
 }
 .qt-sidebar-kicker {
   font-size: 9px;
@@ -716,7 +716,7 @@ const CSS = `
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-strong);
-  background: white;
+  background: var(--surface-raised);
   border: 0.5px solid var(--hairline-firm);
   padding: 5px 9px;
   border-radius: 999px;
@@ -747,7 +747,7 @@ const CSS = `
 }
 
 .qt-sidebar-metric {
-  background: rgba(255,255,255,0.82);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   padding: 14px 12px;
 }
 
@@ -818,7 +818,7 @@ const CSS = `
   letter-spacing: 0.1em;
   text-transform: uppercase;
   border: 0.5px solid var(--hairline-firm);
-  background: rgba(255,255,255,0.82);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
   padding: 5px 9px;
   color: var(--ink-soft);
 }

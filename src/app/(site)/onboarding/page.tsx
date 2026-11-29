@@ -239,7 +239,7 @@ export default async function OnboardingPage({
               margin: 0;
             }
             .ob-recommendation {
-              background: rgba(255, 255, 255, 0.72);
+              background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
               border: 1px solid rgba(28, 24, 19, 0.1);
               padding: 22px 22px 24px;
               box-shadow: none;
@@ -279,7 +279,7 @@ export default async function OnboardingPage({
               gap: 22px;
             }
             .ob-card {
-              background: rgba(255, 255, 255, 0.84);
+              background: color-mix(in srgb, var(--surface-raised) 84%, transparent);
               border: 1px solid rgba(28, 24, 19, 0.1);
               padding: 24px;
             }
@@ -357,7 +357,7 @@ export default async function OnboardingPage({
             }
             .ob-route-card {
               border: 1px solid rgba(28, 24, 19, 0.1);
-              background: rgba(255, 255, 255, 0.76);
+              background: color-mix(in srgb, var(--surface-raised) 76%, transparent);
               padding: 18px;
               text-decoration: none;
               color: inherit;

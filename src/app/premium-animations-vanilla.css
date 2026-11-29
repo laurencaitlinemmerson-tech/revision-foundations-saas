@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.8);
+  background: color-mix(in srgb, var(--surface-raised) 80%, transparent);
   backdrop-filter: blur(10px);
   padding: 0.5rem 1rem;
   border-radius: 9999px;
@@ -371,7 +371,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: white;
+  background: var(--surface-raised);
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
   font-size: 0.875rem;
