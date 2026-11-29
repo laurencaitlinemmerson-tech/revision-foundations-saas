@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   A11Y_CHANGE_EVENT,
   A11Y_STORAGE_KEY,
@@ -15,6 +16,9 @@ export default function AccessibilitySettings() {
   const [mounted, setMounted] = useState(false);
   const [settings, setSettings] = useState<A11ySettings>(DEFAULT_A11Y_SETTINGS);
   const panelRef = useRef<HTMLDivElement>(null);
+  // The operator dashboards are dense app screens, so the launcher shrinks to
+  // a small icon in the bottom-right corner there instead of a labelled pill.
+  const compact = usePathname()?.startsWith('/operator') ?? false;
 
   function syncOpenIframes(nextSettings: A11ySettings) {
     document.querySelectorAll('iframe').forEach((frame) => {
@@ -256,18 +260,41 @@ export default function AccessibilitySettings() {
           cursor: pointer;
           color: var(--ink-mid, #2C2A27);
         }
+        .a11y-fab[data-compact] {
+          left: auto;
+          right: 14px;
+          bottom: 14px;
+          width: 40px;
+          height: 40px;
+          padding: 0;
+          justify-content: center;
+          opacity: 0.85;
+        }
+        .a11y-fab[data-compact]:hover { opacity: 1; }
+        .a11y-panel[data-compact] { left: auto; right: 14px; bottom: 64px; }
       `}</style>
 
       <button
         type="button"
         className="a11y-fab"
+        data-compact={compact || undefined}
+        title={compact ? 'Accessibility settings' : undefined}
         aria-expanded={open}
         aria-controls="a11y-panel"
         aria-label="Accessibility settings"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="a11y-fab-dot" aria-hidden="true" />
-        Accessibility
+        {compact ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="4.5" r="2" fill="currentColor" />
+            <path d="M5 8.5l7 1.5 7-1.5M12 10v5m0 0l-3.5 6.5M12 15l3.5 6.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : (
+          <>
+            <span className="a11y-fab-dot" aria-hidden="true" />
+            Accessibility
+          </>
+        )}
       </button>
 
       {open && (
@@ -276,6 +303,7 @@ export default function AccessibilitySettings() {
           role="dialog"
           aria-label="Accessibility settings"
           ref={panelRef}
+          data-compact={compact || undefined}
           className="a11y-panel"
         >
           <h2>Reading &amp; motion</h2>
