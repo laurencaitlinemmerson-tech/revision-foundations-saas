@@ -302,7 +302,7 @@ const CSS = `
   font-size: 9px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #1a6b2a;
+  color: var(--state-correct-text);
   margin-bottom: 8px;
   font-weight: 400;
 }
@@ -310,12 +310,12 @@ const CSS = `
   font-family: 'Playfair Display', serif;
   font-size: 28px;
   font-style: italic;
-  color: #1a6b2a;
+  color: var(--state-correct-text);
   margin-bottom: 6px;
 }
 .ng-ph-safe-text {
   font-size: 12px;
-  color: #1a6b2a;
+  color: var(--state-correct-text);
   line-height: 1.6;
   font-weight: 300;
   margin: 0;

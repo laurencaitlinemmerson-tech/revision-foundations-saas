@@ -62,7 +62,7 @@
 .dash-pill:hover .dash-pill-arrow { transform: translateX(3px); opacity: 1; color: var(--gold-deep, #8f7a54); }
 .dash-pill.is-locked { background: transparent; color: var(--charcoal); opacity: 0.75; }
 .dash-pill-tag { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
-.dash-pill-dark { background: var(--espresso); color: #fff; border-color: var(--espresso); }
+.dash-pill-dark { background: var(--action-bg); color: var(--action-text); border-color: var(--espresso); }
 .dash-pill-dark:hover { border-color: var(--gold); background: #2a261f; }
 .dash-kbd { font-size: 10px; padding: 1px 7px; border-radius: 6px; border: 0.5px solid rgba(255, 255, 255, 0.35); opacity: 0.7; }
 

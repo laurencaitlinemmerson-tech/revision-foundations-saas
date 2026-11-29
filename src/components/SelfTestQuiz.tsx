@@ -159,13 +159,13 @@ export default function SelfTestQuiz({
                   {questions[current].options.map((opt, i) => {
                     const isCorrect = i === questions[current].answer;
                     const isSelected = selected === i;
-                    let bg = '#fff';
-                    let borderColor = 'rgba(0,0,0,0.1)';
-                    let color = '#2C2A27';
+                    let bg = 'var(--surface-raised)';
+                    let borderColor = 'var(--hairline-firm)';
+                    let color = 'var(--ink-mid)';
                     let opacity = 1;
                     if (revealed) {
                       if (isCorrect) { bg = 'var(--teal-50)'; borderColor = 'var(--teal-600)'; color = 'var(--teal-800)'; }
-                      else if (isSelected) { bg = '#FDF4F4'; borderColor = 'var(--red-600)'; color = '#5A3030'; }
+                      else if (isSelected) { bg = 'var(--state-incorrect-surface)'; borderColor = 'var(--red-600)'; color = 'var(--state-incorrect-text)'; }
                       else { color = 'var(--ink-faint)'; opacity = 0.5; }
                     }
                     return (

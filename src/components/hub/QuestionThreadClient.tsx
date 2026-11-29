@@ -589,8 +589,8 @@ const CSS = `
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  background: #1A1815;
-  color: var(--surface-page);
+  background: var(--action-bg);
+  color: var(--action-text);
   border: none;
   padding: 10px 18px;
   cursor: pointer;
@@ -661,8 +661,8 @@ const CSS = `
   font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  background: #1A1815;
-  color: var(--surface-page);
+  background: var(--action-bg);
+  color: var(--action-text);
   border: 0.5px solid #1A1815;
   padding: 9px 18px;
   cursor: pointer;

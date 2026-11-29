@@ -177,6 +177,48 @@ export function getA11yDocumentStyle() {
       line-height: 1.2 !important;
     }
 
+    /* ---- Night mode for the OSCE and Quiz tools ----
+       They are built light, with their own tokens and a block that forces
+       Tailwind's dark utilities back to editorial light colours. This remaps
+       the tokens, out-ranks those overrides, and catches the light colours
+       written inline into their templates. */
+    html[data-a11y-theme='night'] {
+      color-scheme: dark;
+      --wash: #141217; --linen-light: #1A171E; --hairline: rgba(255,255,255,0.10);
+      --gold: #CBAE78; --gold-deep: #DCC190; --espresso: #F6F3F8; --charcoal: #DCD6E0; --text-muted: #9C95A2;
+    }
+    html[data-a11y-theme='night'] body, html[data-a11y-theme='night'] .gradient-bg { background: #0A090C !important; color: #DCD6E0; }
+    html[data-a11y-theme='night'] .btn-gradient { background: #F0EBE2 !important; color: #0A090C !important; }
+    html[data-a11y-theme='night'] .btn-gradient:hover:not(:disabled) { background: #FFFFFF !important; }
+    html[data-a11y-theme='night'] .text-slate-100, html[data-a11y-theme='night'] .text-slate-200 { color: #DCD6E0 !important; }
+    html[data-a11y-theme='night'] .bg-white { background-color: #1A171E !important; }
+    html[data-a11y-theme='night'] .border-white { border-color: rgba(255,255,255,0.10) !important; }
+    html[data-a11y-theme='night'] .text-cyan-400 { color: #8FD3C0 !important; }
+    html[data-a11y-theme='night'] .text-pink-400 { color: #F3A491 !important; }
+    html[data-a11y-theme='night'] :is(.text-yellow-300, .text-yellow-400, .text-amber-400, .text-amber-500) { color: #E5C283 !important; }
+    html[data-a11y-theme='night'] :is(.text-green-400, .text-green-300) { color: #8FD3C0 !important; }
+    html[data-a11y-theme='night'] :is(.text-red-400, .text-red-300, .text-red-200) { color: #F3A491 !important; }
+    html[data-a11y-theme='night'] .text-red-100 { color: #F8C6BA !important; }
+    html[data-a11y-theme='night'] .bg-green-500.bg-opacity-20 { background-color: #132A25 !important; }
+    html[data-a11y-theme='night'] .bg-red-500.bg-opacity-20 { background-color: #37201B !important; }
+    html[data-a11y-theme='night'] .bg-red-500.bg-opacity-10 { background-color: #2A1915 !important; }
+    html[data-a11y-theme='night'] .border-green-500 { border-color: #2F4D45 !important; }
+    html[data-a11y-theme='night'] .border-red-500 { border-color: #5E3B32 !important; }
+    html[data-a11y-theme='night'] :is(.bg-gradient-to-r, .from-amber-500\/20, .to-amber-300\/20) { background-color: #332A17 !important; }
+    html[data-a11y-theme='night'] .bg-black.bg-opacity-20 { background-color: #1A171E !important; color: #DCD6E0 !important; }
+    html[data-a11y-theme='night'] .navigator-overlay { background: rgba(0,0,0,0.6); }
+    html[data-a11y-theme='night'] .checklist-item.checked { background: rgba(111,194,171,0.12); }
+    html[data-a11y-theme='night'] .checklist-item.critical { background: rgba(227,138,115,0.10); }
+    /* Light fills and dark ink written straight into the templates. */
+    html[data-a11y-theme='night'] :is([style*="background:#FAEEDA"], [style*="background: #FAEEDA"]) { background: #332A17 !important; border-color: #574A2E !important; }
+    html[data-a11y-theme='night'] :is([style*="background: #fff8f8"], [style*="background:#fff8f8"]) { background: #2A1915 !important; }
+    html[data-a11y-theme='night'] :is([style*="background:#FBF8F3"], [style*="background: #FBF8F3"], [style*="background: #FAFAF8"], [style*="background:#FAFAF8"], [style*="background:#F5F3F0"], [style*="background: #F5F3F0"], [style*="background:#fff"], [style*="background: #fff"], [style*="background:#FFF"], [style*="background: white"], [style*="background:white"], [style*="background:#E8F5E9"], [style*="background:#FCEBEB"], [style*="background:#F0EBE3"]) { background: #1A171E !important; }
+    html[data-a11y-theme='night'] :is([style*="color:#1A1815"], [style*="color: #1A1815"], [style*="color:#1C1510"], [style*="color:#3A2F25"], [style*="color: #3A2F25"], [style*="color:#3D2200"], [style*="color: #3D2200"], [style*="color:#5C4A38"], [style*="color:#5A5750"]) { color: #DCD6E0 !important; }
+    html[data-a11y-theme='night'] :is([style*="color:#633806"], [style*="color: #633806"], [style*="color:#8B6914"], [style*="color: #8B6914"], [style*="color:#7A6437"]) { color: #E5C283 !important; }
+    html[data-a11y-theme='night'] :is([style*="color:#A32D2D"], [style*="color: #A32D2D"]) { color: #F3A491 !important; }
+    html[data-a11y-theme='night'] :is([style*="color:#2E7D32"], [style*="color: #2E7D32"]) { color: #8FD3C0 !important; }
+    html[data-a11y-theme='night'] :is([style*="border:0.5px solid rgba(0,0,0"], [style*="border: 0.5px solid rgba(0,0,0"], [style*="border:1px solid rgba(0,0,0"]) { border-color: rgba(255,255,255,0.12) !important; }
+
     html[data-a11y-motion='reduced'] *,
     html[data-a11y-motion='reduced'] *::before,
     html[data-a11y-motion='reduced'] *::after {

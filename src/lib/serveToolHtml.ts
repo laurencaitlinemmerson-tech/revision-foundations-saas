@@ -46,15 +46,20 @@ function getPreviewExpiryScript(product: Product) {
   const nextBlock = ${JSON.stringify(nextBlock)};
 
   function expirePreview() {
+    // The tool's own styles go with the page, so pick the colours here to match the theme.
+    var night = document.documentElement.getAttribute('data-a11y-theme') === 'night';
+    var c = night
+      ? { page: '#0A090C', ink: '#F6F3F8', card: '#141217', line: 'rgba(255,255,255,.12)', kicker: '#8C8592', body: '#DCD6E0', wash: '#1A171E', btn: '#F0EBE2', btnInk: '#0A090C' }
+      : { page: '#FAFAF8', ink: '#1C1510', card: '#fff', line: 'rgba(28,21,16,.12)', kicker: '#9C8878', body: '#5C4A38', wash: '#F5F3F0', btn: '#1C1510', btnInk: '#FAFAF8' };
     document.documentElement.innerHTML = '<head><title>Preview ended | The Nurse Lab</title><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>' +
-      '<body style="margin:0;background:#FAFAF8;color:#1C1510;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;">' +
+      '<body style="margin:0;background:' + c.page + ';color:' + c.ink + ';font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;">' +
       '<main style="min-height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:24px;">' +
-      '<section style="max-width:520px;background:#fff;border:1px solid rgba(28,21,16,.12);padding:34px 28px;text-align:center;">' +
-      '<p style="margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9C8878;">Preview ended</p>' +
+      '<section style="max-width:520px;background:' + c.card + ';border:1px solid ' + c.line + ';border-radius:18px;padding:34px 28px;text-align:center;">' +
+      '<p style="margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:' + c.kicker + ';">Preview ended</p>' +
       '<h1 style="font-family:Georgia,serif;font-weight:400;line-height:1.08;font-size:clamp(2rem,8vw,3rem);margin:0 0 14px;">Keep practising with full access.</h1>' +
-      '<p style="margin:0 0 14px;color:#5C4A38;line-height:1.75;font-size:15px;">You just tried ' + tried + '. The free ' + productLabel + ' preview is limited to 3 minutes.</p>' +
-      '<p style="margin:0 0 24px;background:#F5F3F0;padding:14px 16px;color:#5C4A38;line-height:1.65;font-size:13px;text-align:left;">' + nextBlock + '</p>' +
-      '<a target="_top" href="' + pricingUrl + '" style="display:inline-flex;justify-content:center;background:#1C1510;color:#FAFAF8;text-decoration:none;padding:14px 22px;font-size:14px;">Unlock full access</a>' +
+      '<p style="margin:0 0 14px;color:' + c.body + ';line-height:1.75;font-size:15px;">You just tried ' + tried + '. The free ' + productLabel + ' preview is limited to 3 minutes.</p>' +
+      '<p style="margin:0 0 24px;background:' + c.wash + ';border-radius:12px;padding:14px 16px;color:' + c.body + ';line-height:1.65;font-size:13px;text-align:left;">' + nextBlock + '</p>' +
+      '<a target="_top" href="' + pricingUrl + '" style="display:inline-flex;justify-content:center;background:' + c.btn + ';color:' + c.btnInk + ';border-radius:12px;text-decoration:none;padding:14px 22px;font-size:14px;">Unlock full access</a>' +
       '</section></main></body>';
   }
 

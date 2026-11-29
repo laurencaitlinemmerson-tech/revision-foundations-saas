@@ -332,8 +332,8 @@ const CSS = `
 .nd-primary-link {
   display: inline-flex;
   align-items: center;
-  background: #1A1815;
-  color: var(--surface-page);
+  background: var(--action-bg);
+  color: var(--action-text);
   padding: 11px 20px;
   text-decoration: none;
   font-size: 14px;
@@ -516,13 +516,13 @@ const CSS = `
 
 /* Section colours — each trait profile gets its own muted tone */
 .nd-tag-adhd { color: #5A4A9B; }
-.nd-badge-adhd { background: var(--topic-assessment-surface); color: #43348A; }
+.nd-badge-adhd { background: var(--topic-assessment-surface); color: var(--topic-assessment-text); }
 .nd-tag-autistic { color: var(--teal-600); }
 .nd-badge-autistic { background: var(--teal-50); color: var(--teal-800); }
 .nd-tag-dyslexia { color: var(--coral-600); }
 .nd-badge-dyslexia { background: var(--coral-50); color: var(--coral-800); }
 .nd-tag-anxiety { color: #3A5F8A; }
-.nd-badge-anxiety { background: var(--topic-assessment-surface); color: #24415F; }
+.nd-badge-anxiety { background: var(--topic-assessment-surface); color: var(--topic-assessment-text); }
 .nd-tag-audhd { color: #7A4B2E; }
 .nd-badge-audhd { background: var(--topic-anatomy-surface); color: #6A3E22; }
 .nd-tag-dyspraxia { color: #1F6B73; }

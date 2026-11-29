@@ -5,20 +5,20 @@ export const EDITORIAL_CSS = `
 .ed {
   --ed-paper: var(--surface-page);
   --ed-surface: var(--surface-sunken);
-  --ed-cell: #FFFEFC;
-  --ed-ink: #1A1815;
+  --ed-cell: var(--surface-raised);
+  --ed-ink: var(--ink-strong);
   --ed-body: var(--ink-soft);
-  --ed-muted: #9A948C;
-  --ed-line: rgba(26, 24, 21, 0.11);
-  --ed-soft-line: rgba(26, 24, 21, 0.07);
+  --ed-muted: var(--ink-faint);
+  --ed-line: var(--hairline-firm);
+  --ed-soft-line: var(--hairline-soft);
   --ed-blue: var(--blue-600);
-  --ed-blue-soft: #EAF1FA;
+  --ed-blue-soft: var(--state-info-surface);
   --ed-green: var(--state-correct-text);
-  --ed-green-soft: #E4F2EC;
+  --ed-green-soft: var(--state-correct-surface);
   --ed-gold: var(--amber-800);
   --ed-gold-soft: var(--amber-50);
   --ed-rose: #A14A57;
-  --ed-rose-soft: #F9E8EB;
+  --ed-rose-soft: var(--state-incorrect-surface);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 300;
   background: var(--ed-paper);
@@ -284,7 +284,7 @@ export const EDITORIAL_CSS = `
 
 .ed-info p, .ed-info li {
   font-size: 13px;
-  color: #1f4568;
+  color: var(--state-info-text);
   line-height: 1.68;
   font-weight: 300;
   margin: 0;
@@ -418,8 +418,8 @@ export const EDITORIAL_CSS = `
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 400;
 }
-.ed-tag-free { background: var(--state-correct-surface); color: #2E7D32; }
-.ed-tag-premium { background: var(--topic-anatomy-surface); color: #E65100; }
+.ed-tag-free { background: var(--state-correct-surface); color: var(--state-correct-text); }
+.ed-tag-premium { background: var(--topic-anatomy-surface); color: var(--topic-anatomy-text); }
 
 /* Tabs (for interactive pages) */
 .ed-tabs {
@@ -472,7 +472,7 @@ export const EDITORIAL_CSS = `
   transition: all 0.15s;
 }
 .ed-quiz-option:hover:not(:disabled) { border-color: var(--ed-blue); background: var(--ed-paper); }
-.ed-quiz-correct { background: var(--state-correct-surface) !important; border-color: #2E7D32 !important; color: #1B5E20 !important; }
+.ed-quiz-correct { background: var(--state-correct-surface) !important; border-color: var(--state-correct-border) !important; color: var(--state-correct-text) !important; }
 .ed-quiz-wrong { background: var(--red-50) !important; border-color: var(--red-600) !important; color: var(--red-600) !important; }
 
 /* Responsive */

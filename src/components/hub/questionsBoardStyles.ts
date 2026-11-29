@@ -181,8 +181,8 @@ export const CSS = `
   font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  background: #1A1815;
-  color: var(--surface-page);
+  background: var(--action-bg);
+  color: var(--action-text);
   border: 0.5px solid #1A1815;
   padding: 10px 20px;
   cursor: pointer;
@@ -449,8 +449,8 @@ export const CSS = `
   background: var(--surface-raised);
 }
 .qb-filter-pill.active {
-  background: #1A1815;
-  color: var(--surface-page);
+  background: var(--action-bg);
+  color: var(--action-text);
   border-color: #1A1815;
   box-shadow: none;
 }
@@ -936,7 +936,7 @@ export const CSS = `
   border-radius: var(--radius-box);
 }
 .qb-form-tag-btn:hover { background: var(--surface-sunken); }
-.qb-form-tag-btn.active { background: #1A1815; color: var(--surface-page); border-color: #1A1815; }
+.qb-form-tag-btn.active { background: var(--action-bg); color: var(--action-text); border-color: #1A1815; }
 
 .qb-upload-btn {
   font-size: 9px;
@@ -982,8 +982,8 @@ export const CSS = `
   font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  background: #1A1815;
-  color: var(--surface-page);
+  background: var(--action-bg);
+  color: var(--action-text);
   border: none;
   padding: 10px 22px;
   cursor: pointer;

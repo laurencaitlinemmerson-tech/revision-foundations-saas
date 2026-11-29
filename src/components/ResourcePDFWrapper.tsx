@@ -328,8 +328,8 @@ const PDF_CSS = `
     font-weight: 400;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--surface-page);
-    background: #1A1815;
+    color: var(--action-text);
+    background: var(--action-bg);
     border: none;
     cursor: pointer;
     transition: opacity 0.2s;

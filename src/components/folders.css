@@ -10,7 +10,7 @@
 .fld-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 12.5px; padding: 8px 16px; border: 0.5px solid var(--hairline-firm); border-radius: 999px; background: transparent; color: var(--espresso); cursor: pointer; transition: border-color 0.2s ease, color 0.2s ease; }
 .fld-btn:hover { border-color: var(--gold); color: var(--gold-deep, #8f7a54); }
 .fld-btn svg { width: 14px; height: 14px; }
-.fld-btn-dark { background: var(--espresso); color: #fff; border-color: var(--espresso); }
+.fld-btn-dark { background: var(--action-bg); color: var(--action-text); border-color: var(--espresso); }
 .fld-btn-dark:hover { background: #2a261f; color: #fff; border-color: var(--gold); }
 
 .fld-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }

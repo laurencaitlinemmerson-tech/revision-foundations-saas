@@ -104,11 +104,11 @@ async function handleCreateFolder(input: { name: string; emoji: string }) {
           alignItems: 'center',
           gap: '6px',
           border: isSaved ? '0.5px solid rgba(24,95,165,0.25)' : '0.5px solid rgba(0,0,0,0.12)',
-          background: isSaved ? '#EEF3FA' : 'transparent',
+          background: isSaved ? 'var(--state-info-surface)' : 'transparent',
           padding: '6px 14px',
           fontSize: '11px',
           letterSpacing: '0.06em',
-          color: isSaved ? 'var(--blue-600)' : '#1A1815',
+          color: isSaved ? 'var(--blue-600)' : 'var(--ink-strong)',
           cursor: 'pointer',
           transition: 'border-color 0.15s, background 0.15s',
         }}

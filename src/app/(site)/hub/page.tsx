@@ -283,8 +283,8 @@ const CSS = `
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  background: #1A1815;
-  color: var(--surface-page);
+  background: var(--action-bg);
+  color: var(--action-text);
   padding: 12px 24px;
   font-size: 11px;
   letter-spacing: 0.14em;

@@ -130,9 +130,9 @@ const CSS = `
   justify-content: center;
 }
 .gl-letter-btn-active {
-  background: #1A1815;
+  background: var(--action-bg);
   border: 0.5px solid #1A1815;
-  color: #fff;
+  color: var(--action-text);
   border-radius: var(--radius-box);
 }
 .gl-letter-btn-available {

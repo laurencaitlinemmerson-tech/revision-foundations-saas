@@ -66,7 +66,7 @@ export default function ColouringSheetsPage() {
         .cs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .cs-btn { font-size: 12px; padding: 8px 16px; border: 0.5px solid var(--hairline-firm); border-radius: 999px; color: var(--ink-mid); text-decoration: none; transition: border-color 0.2s ease; }
         .cs-btn:hover { border-color: var(--gold); }
-        .cs-btn-main { background: var(--ink-strong); color: var(--surface-page); border-color: var(--ink-strong); }
+        .cs-btn-main { background: var(--action-bg); color: var(--action-text); border-color: var(--ink-strong); }
         .cs-tag { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal-800); background: var(--teal-50); padding: 4px 10px; border-radius: 999px; }
         .cs-note { margin-top: 36px; font-size: 12px; font-weight: 300; color: var(--ink-faint); }
         @media (max-width: 640px) { .cs-wrap { padding: 80px 20px 72px; } }

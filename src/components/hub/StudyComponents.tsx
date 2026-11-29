@@ -71,14 +71,14 @@ export const STUDY_COMPONENTS_CSS = `
   border-left: 2px solid var(--red-600);
 }
 .sc-callout-redflag .sc-callout-label { color: var(--red-600); }
-.sc-callout-redflag p { color: #5A3030; }
+.sc-callout-redflag p { color: var(--state-incorrect-text); }
 
 .sc-callout-mistake {
   background: var(--surface-raised);
   border-left: 2px solid #B8860B;
 }
-.sc-callout-mistake .sc-callout-label { color: #8B6914; }
-.sc-callout-mistake p { color: #5A4A27; }
+.sc-callout-mistake .sc-callout-label { color: var(--state-warning-solid); }
+.sc-callout-mistake p { color: var(--state-warning-text); }
 
 .sc-callout-why {
   background: linear-gradient(135deg, var(--surface-sunken) 0%, var(--surface-sunken) 100%);

@@ -344,7 +344,7 @@ const CSS = `
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #333;
+  color: var(--ink-strong);
   margin-bottom: 12px;
   font-weight: 400;
   padding-bottom: 8px;

@@ -201,8 +201,8 @@ export const MOCK_PAGE_CSS = `
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--surface-page);
-  background: #1A1815;
+  color: var(--action-text);
+  background: var(--action-bg);
   padding: 10px 20px;
   white-space: nowrap;
   text-decoration: none;
@@ -891,8 +891,8 @@ export const MOCK_PAGE_CSS = `
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--surface-page);
-  background: #1A1815;
+  color: var(--action-text);
+  background: var(--action-bg);
   padding: 10px 20px;
   text-decoration: none;
   transition: background 0.15s;
@@ -1155,7 +1155,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-step { display: flex; align-items: center; gap: 0; flex: 1; }
 .mk-step:last-child { flex: 0; }
 .mk-step-dot { width: 28px; height: 28px; border: 1.5px solid var(--surface-sunken); background: var(--surface-page); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 400; color: var(--ink-faint); cursor: default; transition: border-color 0.3s ease, background 0.3s ease; flex-shrink: 0; border-radius: var(--radius-box); }
-.mk-step-dot[data-state="completed"] { background: #1A1815; border-color: #1A1815; color: var(--surface-page); cursor: pointer; }
+.mk-step-dot[data-state="completed"] { background: var(--action-bg); border-color: #1A1815; color: var(--action-text); cursor: pointer; }
 .mk-step-dot[data-state="current"] { border-color: #1A1815; color: var(--ink-strong); font-weight: 500; }
 .mk-step-dot[data-state="future"] { opacity: 0.5; }
 .mk-step-line { flex: 1; height: 1px; background: var(--surface-sunken); transition: background 0.3s ease; }
@@ -1165,7 +1165,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-step-nav { display: flex; align-items: center; justify-content: space-between; padding-top: 32px; margin-top: 32px; border-top: 0.5px solid var(--hairline-soft); }
 .mk-step-nav-prev { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); background: none; border: none; cursor: pointer; padding: 8px 0; font-family: 'Inter', -apple-system, sans-serif; transition: color 0.15s; }
 .mk-step-nav-prev:hover { color: var(--ink-soft); }
-.mk-step-nav-next { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--surface-page); background: #1A1815; border: none; cursor: pointer; padding: 12px 24px; font-family: 'Inter', -apple-system, sans-serif; display: inline-flex; align-items: center; gap: 8px; transition: background 0.15s; }
+.mk-step-nav-next { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--action-text); background: var(--action-bg); border: none; cursor: pointer; padding: 12px 24px; font-family: 'Inter', -apple-system, sans-serif; display: inline-flex; align-items: center; gap: 8px; transition: background 0.15s; }
 .mk-step-nav-next:hover { background: #3a2010; }
 .mk-step-nav-next:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -1174,7 +1174,7 @@ export const MOCK_INTERACTIVE_CSS = `
 .mk-gate-hint { font-size: 12px; color: var(--ink-faint); font-weight: 300; margin-bottom: 12px; }
 .mk-unlock-btn { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 10px 20px; border: 0.5px solid var(--hairline-firm); background: var(--surface-raised); color: var(--ink-soft); cursor: pointer; font-family: 'Inter', -apple-system, sans-serif; transition: all 0.3s ease; border-radius: var(--radius-box); }
 .mk-unlock-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.mk-unlock-btn:not(:disabled):hover { background: #1A1815; color: var(--surface-page); border-color: #1A1815; }
+.mk-unlock-btn:not(:disabled):hover { background: var(--action-bg); color: var(--action-text); border-color: #1A1815; }
 .mk-unlock-btn[data-ready="true"] { animation: mk-glow 2s ease-in-out 1; }
 @keyframes mk-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(26,24,21,0); } 50% { box-shadow: 0 0 0 8px rgba(26,24,21,0.06); } }
 
@@ -1344,8 +1344,8 @@ export const MOCK_INTERACTIVE_CSS = `
 /* Primary CTA */
 .mk-begin-cta {
   display: inline-flex; align-items: center; gap: 10px;
-  font-size: 13px; letter-spacing: 0.04em; color: var(--surface-page);
-  background: #1A1815;
+  font-size: 13px; letter-spacing: 0.04em; color: var(--action-text);
+  background: var(--action-bg);
   padding: 14px 32px; border: none; cursor: pointer; text-decoration: none;
   transition: opacity 0.2s;
   font-family: 'Inter', -apple-system, sans-serif;

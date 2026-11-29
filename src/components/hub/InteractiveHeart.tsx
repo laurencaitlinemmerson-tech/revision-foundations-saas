@@ -566,7 +566,7 @@ const CSS = `
   transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 .ih-btn:hover { border-color: var(--gold); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-.ih-btn-main { background: var(--ink-strong); color: var(--surface-page); border-color: var(--ink-strong); }
+.ih-btn-main { background: var(--action-bg); color: var(--action-text); border-color: var(--ink-strong); }
 .ih-progress { display: flex; justify-content: center; gap: 6px; margin: 12px 0 2px; flex-wrap: wrap; }
 .ih-pip {
   width: 22px;

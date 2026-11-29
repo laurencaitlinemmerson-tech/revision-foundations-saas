@@ -278,8 +278,8 @@ const CSS = `
 .how-primary-link {
   display: inline-flex;
   align-items: center;
-  background: #1A1815;
-  color: var(--surface-page);
+  background: var(--action-bg);
+  color: var(--action-text);
   padding: 11px 20px;
   text-decoration: none;
   font-size: 13px;
@@ -386,7 +386,7 @@ const CSS = `
 
 /* Colour system */
 .how-letter-s { color: #5A4A9B; }
-.how-badge-s { background: var(--topic-assessment-surface); color: #43348A; }
+.how-badge-s { background: var(--topic-assessment-surface); color: var(--topic-assessment-text); }
 .how-letter-o { color: var(--teal-600); }
 .how-badge-o { background: var(--teal-50); color: var(--teal-800); }
 .how-letter-q { color: var(--coral-600); }
