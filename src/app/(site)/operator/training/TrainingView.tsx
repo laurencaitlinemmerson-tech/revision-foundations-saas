@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { TrainingVals } from './logic';
 import {
   AMBER, AVATAR, BLUE, BLUE_LINE, BLUE_SOFT, CARD, GREEN, INK, LILAC_HAZE, MUTED, ON_ACCENT, PAPER,
@@ -489,22 +489,84 @@ function Empty({ title, note }: { title: string; note: string }) {
   );
 }
 
+/** Remembers whether the sidebar is hidden, on this device only. */
+const SIDEBAR_KEY = 'operator-training-sidebar';
+
+function useSidebarHidden(): [boolean, (hidden: boolean) => void] {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    // localStorage is only readable after mount.
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHidden(window.localStorage.getItem(SIDEBAR_KEY) === 'hidden');
+    } catch {
+      // Blocked storage: the sidebar just starts open.
+    }
+  }, []);
+  const set = (next: boolean) => {
+    setHidden(next);
+    try {
+      if (next) window.localStorage.setItem(SIDEBAR_KEY, 'hidden');
+      else window.localStorage.removeItem(SIDEBAR_KEY);
+    } catch {
+      // Private mode: the choice still holds for this visit.
+    }
+  };
+  return [hidden, set];
+}
+
+/** Two stacked bars and a side panel: reads as "sidebar". */
+function SidebarIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" />
+      <path d="M6 2.5v11" stroke="currentColor" />
+    </svg>
+  );
+}
+
 export default function TrainingView({ v }: { v: TrainingVals }) {
+  const [sidebarHidden, setSidebarHidden] = useSidebarHidden();
   return (
     <div
       className="training-grid"
+      data-sidebar={sidebarHidden ? 'hidden' : 'shown'}
       style={{ display: 'grid', gridTemplateColumns: '252px 1fr', minHeight: '100vh', background: PAPER }}
     >
+      {sidebarHidden && (
+        <button
+          type="button"
+          className="tr-sidebar-show hv-tab"
+          onClick={() => setSidebarHidden(false)}
+          aria-label="Show sidebar"
+          title="Show sidebar"
+        >
+          <SidebarIcon />
+          <span>Menu</span>
+        </button>
+      )}
       <aside
+        id="training-sidebar"
+        hidden={sidebarHidden}
         className="training-aside"
         style={{
           borderRight: RULE, background: SIDEBAR, padding: '40px 0 28px',
           position: 'sticky', top: 0, height: '100vh', display: 'flex', flexDirection: 'column',
         }}
       >
-        <div className="training-brand" style={{ padding: '0 28px 32px' }}>
+        <div className="training-brand" style={{ padding: '0 28px 32px', position: 'relative' }}>
           <Eyebrow>The Nurse Lab</Eyebrow>
           <div style={{ ...display(24), marginTop: 6 }}>Training</div>
+          <button
+            type="button"
+            className="tr-sidebar-hide hv-tab"
+            onClick={() => setSidebarHidden(true)}
+            aria-label="Hide sidebar"
+            aria-controls="training-sidebar"
+            title="Hide sidebar"
+          >
+            <SidebarIcon />
+          </button>
         </div>
         <nav className="training-nav" style={{ display: 'flex', flexDirection: 'column', borderTop: RULE }}>
           {v.nav.map((item) => (
