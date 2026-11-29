@@ -502,7 +502,7 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
           position: 'sticky', top: 0, height: '100vh', display: 'flex', flexDirection: 'column',
         }}
       >
-        <div style={{ padding: '0 28px 32px' }}>
+        <div className="training-brand" style={{ padding: '0 28px 32px' }}>
           <Eyebrow>The Nurse Lab</Eyebrow>
           <div style={{ ...display(24), marginTop: 6 }}>Training</div>
         </div>
@@ -561,10 +561,10 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
             <span>Study &amp; today</span>
           </Link>
         </nav>
-        <div style={{ marginTop: 'auto', padding: `20px ${CARD_PAD}px 0` }}>
+        <div className="training-aside-theme" style={{ marginTop: 'auto', padding: `20px ${CARD_PAD}px 0` }}>
           <ThemeToggle />
         </div>
-        <div style={{ marginTop: 20, padding: CARD_PAD, borderTop: RULE }}>
+        <div className="training-aside-user" style={{ marginTop: 20, padding: CARD_PAD, borderTop: RULE }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{
               width: 36, height: 36, borderRadius: '50%', background: AVATAR,
@@ -3045,12 +3045,12 @@ function PlanStrip({ p }: { p: TrainingVals['plan'] }) {
         {p.setupRequired && <span style={{ color: AMBER }}> {p.setupNote}</span>}
       </p>
 
-      <div style={{
+      <div className="tr-week-plan" style={{
         display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)',
         gap: 1, marginTop: 20, borderTop: RULE_SOFT,
       }}>
         {p.days.map((d) => (
-          <div key={d.key} style={{
+          <div key={d.key} className="tr-week-day" style={{
             padding: '16px 12px 14px 0',
             background: d.isToday ? TINT : 'transparent',
             borderBottom: RULE_SOFT,
@@ -3064,7 +3064,7 @@ function PlanStrip({ p }: { p: TrainingVals['plan'] }) {
             <div style={{ fontSize: 10.5, color: MUTED, marginTop: 3 }}>{d.dateLabel}</div>
 
             {/* What was asked for, chosen here. */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 12 }}>
+            <div className="tr-week-kinds" style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 12 }}>
               {p.kinds.map((k) => (
                 <button
                   key={k.key}
@@ -3086,7 +3086,7 @@ function PlanStrip({ p }: { p: TrainingVals['plan'] }) {
             </div>
 
             {/* What actually happened. */}
-            <div style={{ marginTop: 12, fontSize: 10.5, lineHeight: 1.6 }}>
+            <div className="tr-week-did" style={{ marginTop: 12, fontSize: 10.5, lineHeight: 1.6 }}>
               {d.done && <span style={{ color: GREEN }}>{d.didLabel} done</span>}
               {!d.done && d.missed && <span style={{ color: ROSE }}>missed</span>}
               {!d.done && !d.missed && <span style={{ color: MUTED }}>—</span>}

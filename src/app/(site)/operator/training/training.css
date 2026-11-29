@@ -185,32 +185,69 @@
 }
 
 /* The layout collapses to a single column before the sidebar would crowd
-   the content out; the nav becomes a scrolling strip along the top. */
+   the content out; the nav becomes a scrolling strip along the top.
+   The grid, sidebar and main are sized with inline styles in TrainingView,
+   so these overrides need !important or they never take effect. */
 @media (max-width: 900px) {
-  .training-shell .training-grid { grid-template-columns: 1fr; }
+  .training-shell .training-grid { grid-template-columns: minmax(0, 1fr) !important; }
   .training-shell .training-aside {
-    position: static;
-    height: auto;
-    border-right: 0;
+    position: sticky !important;
+    top: 0;
+    z-index: 20;
+    height: auto !important;
+    padding: 14px 0 0 !important;
+    border-right: 0 !important;
     border-bottom: 0.5px solid var(--rule);
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center;
   }
+  .training-shell .training-brand { flex: 1 1 auto; order: 0; padding: 0 16px 12px !important; }
+  .training-shell .training-aside-theme { order: 1; margin: 0 !important; padding: 0 16px 12px 0 !important; }
+  .training-shell .training-nav { order: 2; flex: 1 0 100%; }
+  .training-shell .training-brand > :last-child { margin-top: 2px !important; font-size: 20px !important; }
   .training-shell .training-nav {
-    flex-direction: row;
+    flex-direction: row !important;
     overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
     border-top: 0.5px solid var(--rule);
   }
-  .training-shell .training-nav button {
-    border-bottom: 0;
+  .training-shell .training-nav::-webkit-scrollbar { display: none; }
+  .training-shell .training-nav button,
+  .training-shell .training-nav .tr-nav-link {
+    flex: 0 0 auto;
+    padding: 13px 16px !important;
+    min-height: 44px;
+    box-sizing: border-box;
+    align-items: center !important;
+    border-bottom: 0 !important;
     border-right: 0.5px solid var(--rule-soft);
-    white-space: nowrap;
+    white-space: nowrap !important;
   }
-  .training-shell .training-main { padding: 28px 20px 64px; }
+  .training-shell .training-aside-theme [role="radio"] { padding: 9px 10px !important; min-height: 36px; }
+  /* The profile card has no room in the top bar on small screens. */
+  .training-shell .training-aside-user { display: none; }
+  .training-shell .training-main { min-width: 0; padding: 24px 16px 96px !important; }
   .training-shell .training-split,
   .training-shell .training-split-3,
   .training-shell .training-pair { grid-template-columns: 1fr !important; }
   .training-shell .mm-row { grid-template-columns: 1fr auto !important; }
   .training-shell .mm-row > [role="img"] { grid-column: 1 / -1; grid-row: 2; }
   .training-shell .training-split > * { border-right: 0 !important; }
+  /* The planned week: one row per day instead of seven narrow columns. */
+  .training-shell .tr-week-plan { grid-template-columns: 1fr !important; }
+  .training-shell .tr-week-day {
+    display: grid; grid-template-columns: 64px 1fr; column-gap: 12px; align-items: center;
+    padding: 12px 10px !important;
+  }
+  .training-shell .tr-week-day > :nth-child(2) { grid-column: 1; margin-top: 0 !important; }
+  .training-shell .tr-week-kinds {
+    grid-column: 2; grid-row: 1 / span 2;
+    flex-direction: row !important; flex-wrap: wrap; gap: 4px !important; margin-top: 0 !important;
+  }
+  .training-shell .tr-week-kinds button { margin: 0 !important; padding: 8px 10px !important; }
+  .training-shell .tr-week-did { grid-column: 2; margin-top: 6px !important; }
 }
 
 /* ── Site-wide look: gold accents, gold-bar headings, heartbeat line ────── */
