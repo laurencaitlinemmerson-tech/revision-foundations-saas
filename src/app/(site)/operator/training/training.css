@@ -294,12 +294,14 @@
 @keyframes tr-pulse-draw { to { stroke-dashoffset: 0; } }
 
 /* Active nav row: gold wash + gold edge instead of lilac. */
-.training-shell .training-nav button[aria-current="page"] {
+.training-shell .training-nav button[aria-current="page"],
+.training-shell .training-nav .tr-nav-link[aria-current="page"] {
   background: rgba(203, 174, 120, 0.16) !important;
   color: var(--ink) !important;
   box-shadow: inset 3px 0 0 var(--gold);
 }
-.training-shell .training-nav button[aria-current="page"] span:first-child { color: var(--gold-deep) !important; }
+.training-shell .training-nav button[aria-current="page"] span:first-child,
+.training-shell .training-nav .tr-nav-link[aria-current="page"] span:first-child { color: var(--gold-deep) !important; }
 .training-shell .tr-nav-link:hover span:last-child { color: var(--gold-deep); }
 @media (min-width: 901px) {
   .training-shell .training-nav button, .training-shell .tr-nav-link { padding-top: 11px !important; padding-bottom: 11px !important; }
