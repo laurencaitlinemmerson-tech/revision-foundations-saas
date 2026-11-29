@@ -130,9 +130,11 @@ const BACK: Shape[] = [
   ...both('forearms', 'M50,154 C48,166 47,182 48,198 L54,200 C55,186 58,170 61,155 C57,152 53,152 50,154 Z'),
   // Lower back: the erector columns either side of the spine.
   ...both('lowerBack', 'M93,140 C92,156 92,176 94,196 L99,196 L99,136 C97,136 95,137 93,140 Z'),
-  // Glutes: medius at the top of the hip, maximus below.
+  // Glutes, all three: medius at the top of the hip; minimus, which lies
+  // deep under medius, shown on the outer hip; maximus below.
   ...both('glutes', 'M66,182 C72,176 82,176 90,182 C86,188 78,194 67,199 C64,194 64,188 66,182 Z'),
-  ...both('glutes', 'M68,200 C76,194 86,190 98,192 C99,206 99,220 96,230 C88,234 76,232 68,224 C66,216 66,208 68,200 Z'),
+  ...both('glutes', 'M64,200 C66,195 70,193 73,195 C70,202 68,211 68,221 C65,215 63,207 64,200 Z'),
+  ...both('glutes', 'M74,199 C80,194 88,190 98,192 C99,206 99,220 96,230 C88,234 76,232 70,224 C69,216 71,206 74,199 Z'),
   // Hamstrings: biceps femoris on the outside, semitendinosus on the inside.
   ...both('hamstrings', 'M66,236 C64,260 68,284 76,304 L84,300 C82,276 80,254 80,236 Z'),
   ...both('hamstrings', 'M82,236 C84,258 86,280 86,302 L92,300 C95,276 97,254 97,238 Z'),
