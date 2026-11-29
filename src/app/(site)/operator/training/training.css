@@ -399,3 +399,97 @@
   color: var(--tr-on-accent); background: var(--tr-pink); vertical-align: 1px;
 }
 .training-shell .tr-pr-row { background: var(--tr-pink-fill); margin: 0 -10px; padding-left: 10px !important; padding-right: 10px !important; }
+
+/* -------------------------------------------------------------
+   Muscle map: rounded session card, stat tiles, body figures, set
+   chips and set bars. Pink is primary work and PRs, lilac helped.
+   ------------------------------------------------------------- */
+.training-shell .mm {
+  --mm-panel: var(--tr-card);
+  --mm-inset: #F6F2F8;
+  --mm-chip: var(--tr-plum-fill-faint);
+  --mm-line: var(--tr-rule);
+  --mm-p: var(--tr-pink);
+  --mm-s: #C9B6E4;
+  --mm-rest: #DCD3E3;
+  --mm-body: #ECE6F0;
+  --mm-pb-bg: var(--tr-pink-fill);
+  --mm-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin-top: 40px; padding: 28px; border-radius: 22px;
+  background: var(--mm-panel); border: 0.5px solid var(--mm-line);
+  display: flex; flex-direction: column; gap: 20px; min-width: 0;
+}
+.training-shell[data-theme="dark"] .mm {
+  --mm-inset: #0C0A0F; --mm-s: #B89CE2; --mm-rest: #2A2531; --mm-body: #1A171F;
+}
+.training-shell .mm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.training-shell .mm-label { font-family: var(--mm-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mm-p); }
+.training-shell .mm-label-dim { color: var(--tr-muted); }
+.training-shell .mm-title { font-family: var(--font-body); font-weight: 700; font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -0.02em; line-height: 1.1; color: var(--tr-ink); margin: 8px 0 0; text-wrap: balance; }
+.training-shell .mm-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--mm-chip); }
+.training-shell .mm-tabs button { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 9px; font-family: var(--mm-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--tr-soft); }
+.training-shell .mm-tabs button[aria-selected="true"] { background: var(--mm-p); color: var(--tr-on-accent); font-weight: 700; }
+.training-shell .mm-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+.training-shell .mm-stat { background: var(--mm-chip); border-radius: 12px; padding: 10px 14px; min-width: 84px; display: flex; flex-direction: column; gap: 4px; }
+.training-shell .mm-stat span { font-family: var(--mm-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tr-muted); }
+.training-shell .mm-stat b { font-family: var(--font-body); font-weight: 700; font-size: 24px; color: var(--tr-ink); font-variant-numeric: tabular-nums; }
+.training-shell .mm-stat.hot b { color: var(--mm-p); }
+.training-shell .mm-steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.training-shell .mm-steps button { all: unset; cursor: pointer; padding: 6px 11px; border-radius: 999px; font-family: var(--mm-mono); font-size: 11px; color: var(--tr-soft); border: 0.5px solid var(--mm-line); }
+.training-shell .mm-steps button[aria-pressed="true"] { border-color: var(--mm-p); color: var(--tr-ink); background: var(--mm-pb-bg); }
+.training-shell .mm-steps button:disabled { opacity: 0.35; cursor: default; }
+.training-shell .mm-steps .mm-day { margin-left: auto; color: var(--tr-plum); }
+.training-shell .mm-compare { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--tr-soft); cursor: pointer; }
+.training-shell .mm-compare input { accent-color: var(--mm-p); }
+.training-shell .mm-split { display: grid; gap: 16px; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); align-items: start; }
+.training-shell .mm-bodies { background: var(--mm-inset); border-radius: 18px; padding: 22px 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+.training-shell .mm-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.training-shell .mm-figs figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.training-shell .mm-figs svg { width: 100%; max-width: 200px; height: auto; display: block; }
+.training-shell .mm-figs figcaption { font-family: var(--mm-mono); font-size: 11px; color: var(--tr-muted); }
+.training-shell .mm-base { fill: var(--mm-body); stroke: var(--mm-line); stroke-width: 1; }
+.training-shell .mm-m { fill: var(--mm-rest); stroke: var(--mm-inset); stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill 0.2s, opacity 0.15s; }
+.training-shell .mm-m.p { fill: var(--mm-p); }
+.training-shell .mm-m.s { fill: var(--mm-s); }
+.training-shell .mm-m:focus { outline: none; }
+.training-shell .mm-m:focus-visible { stroke: var(--tr-ink); stroke-width: 2.5; }
+.training-shell .mm-figs.dimmed .mm-m { opacity: 0.25; }
+.training-shell .mm-figs.dimmed .mm-m.sel { opacity: 1; stroke: var(--tr-ink); stroke-width: 2; }
+.training-shell .mm-legend { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-family: var(--mm-mono); font-size: 11px; color: var(--tr-muted); }
+.training-shell .mm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.training-shell .mm-legend span::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--mm-rest); }
+.training-shell .mm-legend span.p::before { background: var(--mm-p); }
+.training-shell .mm-legend span.s::before { background: var(--mm-s); }
+.training-shell .mm-detail { border: 0.5px solid var(--mm-line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.training-shell .mm-dhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 14px; border-bottom: 0.5px solid var(--mm-line); }
+.training-shell .mm-dhead h3 { font-family: var(--font-body); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; margin: 6px 0 0; color: var(--tr-ink); }
+.training-shell .mm-pbs { font-family: var(--mm-mono); font-size: 12px; color: var(--mm-p); white-space: nowrap; }
+.training-shell .mm-clear { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 999px; border: 0.5px solid var(--mm-line); font-size: 12px; color: var(--tr-soft); }
+.training-shell .mm-ex { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 0.5px solid var(--mm-line); }
+.training-shell .mm-ex:last-of-type { border-bottom: 0; }
+.training-shell .mm-exh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.training-shell .mm-exh button { all: unset; cursor: pointer; font-family: var(--font-body); font-size: 16px; font-weight: 600; color: var(--tr-ink); }
+.training-shell .mm-exh button:hover { color: var(--mm-p); }
+.training-shell .mm-role { font-family: var(--mm-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; margin-left: 8px; font-weight: 500; color: var(--tr-plum); }
+.training-shell .mm-role.p { color: var(--mm-p); }
+.training-shell .mm-badge { font-family: var(--mm-mono); font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: var(--mm-pb-bg); color: var(--mm-p); white-space: nowrap; }
+.training-shell .mm-badge-dim { background: var(--mm-chip); color: var(--tr-muted); font-weight: 500; }
+.training-shell .mm-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.training-shell .mm-chip { font-family: var(--mm-mono); font-size: 12.5px; padding: 8px 12px; border-radius: 8px; background: var(--mm-chip); color: var(--tr-soft); white-space: nowrap; }
+.training-shell .mm-chip.top { background: var(--mm-p); color: var(--tr-on-accent); font-weight: 700; }
+.training-shell .mm-note { font-family: var(--mm-mono); font-size: 11.5px; line-height: 1.6; color: var(--tr-muted); margin: 0; }
+.training-shell .mm-next { color: var(--tr-blue); }
+.training-shell .mm-sets { display: flex; flex-direction: column; gap: 16px; padding-top: 4px; }
+.training-shell .mm-srow { display: grid; grid-template-columns: minmax(130px, 220px) 1fr auto; gap: 18px; align-items: center; }
+.training-shell .mm-srow strong { display: block; font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--tr-ink); }
+.training-shell .mm-srow > div > span { font-family: var(--mm-mono); font-size: 11.5px; color: var(--tr-muted); }
+.training-shell .mm-bars { display: flex; gap: 6px; align-items: center; }
+.training-shell .mm-bars span { flex: 1; border-radius: 4px; background: color-mix(in srgb, var(--mm-p) 55%, var(--mm-panel)); }
+.training-shell .mm-bars span.top { background: var(--mm-p); }
+.training-shell .mm-top { font-family: var(--mm-mono); font-size: 12px; color: var(--tr-soft); white-space: nowrap; text-align: right; }
+@media (max-width: 900px) {
+  .training-shell .mm { padding: 18px; border-radius: 18px; }
+  .training-shell .mm-split { grid-template-columns: 1fr; }
+  .training-shell .mm-srow { grid-template-columns: 1fr auto; }
+  .training-shell .mm-srow .mm-bars { grid-column: 1 / -1; grid-row: 2; }
+}

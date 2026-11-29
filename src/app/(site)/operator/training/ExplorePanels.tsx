@@ -662,20 +662,19 @@ export function StrengthScreen({ v }: { v: TrainingVals }) {
 
 /* ── Overview cards: the day as a pie, the body, and new PRs ───────────── */
 
-const ARC = (cx: number, cy: number, r: number, a0: number, a1: number) => {
-  const p = (a: number) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
-  const [x0, y0] = p(a0);
-  const [x1, y1] = p(a1);
-  return `M${x0},${y0} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1},${y1}`;
+/** Annular slice from a0 to a1 (radians, clockwise from 12 o'clock). */
+const SLICE = (cx: number, cy: number, r0: number, r1: number, a0: number, a1: number) => {
+  const p = (r: number, a: number) => `${cx + r * Math.sin(a)},${cy - r * Math.cos(a)}`;
+  const big = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${p(r1, a0)} A${r1},${r1} 0 ${big} 1 ${p(r1, a1)} L${p(r0, a1)} A${r0},${r0} 0 ${big} 0 ${p(r0, a0)} Z`;
 };
 
-/** Where the day's calories came from, as a ring, with the calorie target as an outer track. */
+/** Where the day's calories came from, as a flat donut with a plain legend. */
 export function MacroPieCard({ v }: { v: TrainingVals }) {
   const m = v.macroPie;
   const colours: Record<string, string> = { Protein: PLUM, Carbs: BLUE, Fat: PINK };
-  const S = 196, C = S / 2, R = 70, W = 22, OUTER = 90;
+  const S = 180, C = S / 2, R1 = 86, R0 = 54;
   const total = m ? m.parts.reduce((a, p) => a + p.kcal, 0) : 0;
-  const pct = m ? Math.min(1, m.kcal / m.target) : 0;
   const [hover, setHover] = useState<string | null>(null);
   let a = 0;
 
@@ -683,55 +682,52 @@ export function MacroPieCard({ v }: { v: TrainingVals }) {
     <div style={{ ...card, padding: 28 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
         <div style={eyebrow}>{v.nutritionDayLabel}</div>
-        <span style={{ fontSize: 11, color: MUTED }}>{m ? `${nf(m.target)} kcal target` : ''}</span>
+        {m && <span style={{ fontSize: 11, color: MUTED }}>{Math.round((m.kcal / m.target) * 100)}% of {nf(m.target)} kcal</span>}
       </div>
       {!m ? (
         <div style={{ fontSize: 13, color: MUTED, marginTop: 20 }}>No food logged yet.</div>
       ) : (
-        <div style={{ display: 'flex', gap: 22, alignItems: 'center', flexWrap: 'wrap', marginTop: 14 }}>
-          <svg width={S} height={S} viewBox={`0 0 ${S} ${S}`} role="img" style={{ flexShrink: 0 }}
-            aria-label={`${nf(m.kcal)} of ${nf(m.target)} kcal. ${m.parts.map((p) => `${p.label} ${nf(p.g)} g`).join(', ')}`}>
-            <circle cx={C} cy={C} r={OUTER} fill="none" stroke="var(--tr-track)" strokeWidth={5} />
-            {pct > 0 && (
-              <path d={pct >= 0.999 ? ARC(C, C, OUTER, 0, Math.PI * 2 - 0.001) : ARC(C, C, OUTER, 0, Math.PI * 2 * pct)}
-                fill="none" stroke={m.kcal > m.target * 1.08 ? AMBER : GREEN} strokeWidth={5} strokeLinecap="round" />
-            )}
-            <circle cx={C} cy={C} r={R} fill="none" stroke="var(--tr-track)" strokeWidth={W} />
+        <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', marginTop: 18 }}>
+          <svg width={S} height={S} viewBox={`0 0 ${S} ${S}`} role="img" style={{ flexShrink: 0, overflow: 'visible' }}
+            aria-label={`${nf(m.kcal)} kcal. ${m.parts.map((p) => `${p.label} ${nf(p.g)} g`).join(', ')}`}>
+            {total === 0 && <circle cx={C} cy={C} r={(R0 + R1) / 2} fill="none" stroke="var(--tr-track)" strokeWidth={R1 - R0} />}
             {total > 0 && m.parts.map((p) => {
               const span = (p.kcal / total) * Math.PI * 2;
-              const d = ARC(C, C, R, a + 0.025, a + span - 0.025);
-              a += span;
-              return p.kcal > 0 ? (
-                <path key={p.label} d={d} fill="none" stroke={colours[p.label]} strokeWidth={hover === p.label ? W + 6 : W}
-                  style={{ transition: 'stroke-width 150ms' }}
+              const a0 = a, a1 = a + span;
+              a = a1;
+              if (p.kcal <= 0) return null;
+              const mid = (a0 + a1) / 2;
+              const lift = hover === p.label ? 4 : 0;
+              return (
+                <path key={p.label} d={SLICE(C, C, R0, R1, a0, a1 >= Math.PI * 2 - 0.001 ? a1 - 0.001 : a1)}
+                  fill={colours[p.label]} stroke={CARD} strokeWidth={2.5} strokeLinejoin="round"
+                  transform={`translate(${lift * Math.sin(mid)} ${-lift * Math.cos(mid)})`}
+                  style={{ transition: 'transform 150ms ease', opacity: hover && hover !== p.label ? 0.55 : 1, cursor: 'default' }}
                   onMouseEnter={() => setHover(p.label)} onMouseLeave={() => setHover(null)}>
-                  <title>{`${p.label}: ${nf(p.g)} g, ${nf(Math.round((p.kcal / total) * 100))}% of calories`}</title>
+                  <title>{`${p.label}: ${nf(p.g)} g · ${Math.round((p.kcal / total) * 100)}%`}</title>
                 </path>
-              ) : null;
+              );
             })}
-            <text x={C} y={C - 2} textAnchor="middle" fontSize={26} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>{nf(m.kcal)}</text>
-            <text x={C} y={C + 17} textAnchor="middle" fontSize={11} fill={MUTED}>of {nf(m.target)} kcal</text>
+            <text x={C} y={C + 2} textAnchor="middle" fontSize={26} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>{nf(m.kcal)}</text>
+            <text x={C} y={C + 20} textAnchor="middle" fontSize={11} fill={MUTED}>kcal</text>
           </svg>
-          <div style={{ flex: '1 1 150px', minWidth: 0 }}>
+          <div style={{ flex: '1 1 150px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {m.parts.map((p) => {
               const share = total ? Math.round((p.kcal / total) * 100) : 0;
-              const ok = p.g >= p.target * 0.92;
               return (
                 <div key={p.label} onMouseEnter={() => setHover(p.label)} onMouseLeave={() => setHover(null)}
-                  style={{ padding: '9px 0', borderBottom: RULE_SOFT, opacity: hover && hover !== p.label ? 0.5 : 1, transition: 'opacity 150ms' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: INK }}>
-                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: colours[p.label] }} />{p.label}
-                    </span>
-                    <span style={{ fontSize: 12, color: SOFT }}>{share}%</span>
-                  </div>
-                  <div style={{ fontSize: 11.5, color: MUTED, marginTop: 3, paddingLeft: 16 }}>
-                    {nf(p.g)} / {nf(p.target)} g {p.label === 'Protein' && <span style={{ color: ok ? GREEN : AMBER }}>· {ok ? 'on target' : `${nf(Math.max(0, p.target - p.g))} g short`}</span>}
-                  </div>
+                  style={{
+                    display: 'grid', gridTemplateColumns: '10px 1fr auto auto', gap: 10, alignItems: 'baseline',
+                    padding: '8px 6px', background: hover === p.label ? TINT : 'transparent', transition: 'background 150ms',
+                  }}>
+                  <span style={{ width: 9, height: 9, borderRadius: 2, background: colours[p.label], alignSelf: 'center' }} />
+                  <span style={{ fontSize: 13, color: INK }}>{p.label}</span>
+                  <span style={{ fontSize: 12.5, color: SOFT, fontVariantNumeric: 'tabular-nums' }}>{nf(p.g)} g</span>
+                  <span style={{ fontSize: 12, color: MUTED, minWidth: 34, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{share}%</span>
                 </div>
               );
             })}
-            <div style={{ display: 'flex', gap: 16, fontSize: 11.5, color: MUTED, marginTop: 10 }}>
+            <div style={{ display: 'flex', gap: 16, fontSize: 11.5, color: MUTED, marginTop: 10, paddingLeft: 6 }}>
               <span>Fibre {m.fibre === null ? '—' : `${nf(m.fibre)} g`}</span>
               <span>Water {m.water === null ? '—' : `${nf(m.water, 1)} L`}</span>
             </div>

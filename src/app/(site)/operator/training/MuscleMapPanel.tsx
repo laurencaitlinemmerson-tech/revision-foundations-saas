@@ -43,50 +43,66 @@ const fmtDay = (iso: string, weekday = true) =>
 const plainButton: CSSProperties = { background: 'none', border: RULE, cursor: 'pointer', color: SOFT, fontSize: 11 };
 
 type Shape =
-  | { k: MuscleKey; t: 'e'; cx: number; cy: number; rx: number; ry: number }
   | { k: MuscleKey; t: 'p'; d: string }
   | { k: MuscleKey; t: 'r'; x: number; y: number; w: number; h: number };
 
-/** Both figures share one silhouette; only the muscles laid over it differ. */
+/**
+ * The figures are drawn as the left half and mirrored, so both sides always
+ * match. Coordinates are written x,y so the mirror is a single substitution.
+ */
+const mirror = (d: string) => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${200 - Number(x)},${y}`);
+const both = (k: MuscleKey, d: string): Shape[] => [{ k, t: 'p', d }, { k, t: 'p', d: mirror(d) }];
+
+/** One silhouette for both views: head, neck, shoulders, arms, torso and legs. */
+const OUTLINE_LEFT: Array<[number, number]> = [
+  [100, 64], [88, 64], [72, 68], [57, 74], [47, 86], [43, 104], [39, 130], [37, 150], [33, 176], [29, 200],
+  [27, 214], [25, 226], [30, 233], [36, 224], [41, 206], [46, 182], [51, 158], [55, 134], [59, 114],
+  [62, 140], [64, 170], [62, 196], [64, 216], [66, 252], [70, 300], [72, 326], [70, 352], [72, 382],
+  [74, 398], [70, 410], [90, 413], [92, 400], [93, 370], [94, 332], [96, 292], [98, 244], [100, 228],
+];
+const OUTLINE = (() => {
+  const left = OUTLINE_LEFT.map(([x, y]) => `${x},${y}`);
+  const right = [...OUTLINE_LEFT].reverse().map(([x, y]) => `${200 - x},${y}`);
+  return `M${left.join(' L')} L${right.join(' L')} Z`;
+})();
+
 const SILHOUETTE = (
   <>
-    <circle cx="100" cy="30" r="20" /><rect x="90" y="46" width="20" height="18" rx="6" />
-    <rect x="64" y="64" width="72" height="132" rx="26" /><rect x="70" y="184" width="60" height="42" rx="18" />
-    <rect x="38" y="70" width="26" height="140" rx="13" /><rect x="136" y="70" width="26" height="140" rx="13" />
-    <rect x="68" y="212" width="31" height="186" rx="15" /><rect x="101" y="212" width="31" height="186" rx="15" />
+    <ellipse cx="100" cy="34" rx="18" ry="22" />
+    <path d="M90,50 L110,50 L113,68 L87,68 Z" />
+    <path d={OUTLINE} />
   </>
 );
 
-const pair = (k: MuscleKey, cx: number, cy: number, rx: number, ry: number): Shape[] => [
-  { k, t: 'e', cx, cy, rx, ry }, { k, t: 'e', cx: 200 - cx, cy, rx, ry },
-];
+const ABS: Shape[] = [0, 1, 2].flatMap((row) => [
+  { k: 'abs' as MuscleKey, t: 'r' as const, x: 87.5, y: 117 + row * 24, w: 11.5, h: 21 },
+  { k: 'abs' as MuscleKey, t: 'r' as const, x: 101, y: 117 + row * 24, w: 11.5, h: 21 },
+]);
 
 const FRONT: Shape[] = [
-  ...pair('deltsFront', 60, 82, 13, 14),
-  ...pair('deltsSide', 50, 94, 6, 10),
-  { k: 'chest', t: 'p', d: 'M99 74 C86 70 72 72 68 86 C68 102 82 112 99 110 Z' },
-  { k: 'chest', t: 'p', d: 'M101 74 C114 70 128 72 132 86 C132 102 118 112 101 110 Z' },
-  ...pair('biceps', 51, 126, 9, 20),
-  ...pair('forearms', 49, 178, 8, 24),
-  { k: 'abs', t: 'r', x: 87, y: 114, w: 26, h: 72 },
-  ...pair('obliques', 76, 150, 9, 28),
-  ...pair('quads', 84, 256, 13, 42),
-  ...pair('adductors', 95, 236, 4, 20),
-  ...pair('calves', 84, 352, 9, 30),
+  ...both('deltsFront', 'M60,77 C50,80 45,91 46,104 C52,101 59,96 65,91 C67,84 65,78 60,77 Z'),
+  ...both('deltsSide', 'M47,88 C43,94 42,102 44,110 L48,106 C47,99 47,93 49,89 Z'),
+  ...both('chest', 'M98,76 C86,73 72,77 66,90 C66,103 77,113 98,112 Z'),
+  ...both('biceps', 'M49,110 C43,122 42,139 46,150 C52,146 56,132 56,117 C55,111 52,108 49,110 Z'),
+  ...both('forearms', 'M45,158 C39,172 35,190 32,204 L38,207 C43,193 48,177 51,161 Z'),
+  ...ABS,
+  ...both('obliques', 'M67,118 C65,140 67,164 73,184 L84,182 C81,160 81,138 85,118 Z'),
+  ...both('quads', 'M68,222 C64,252 68,290 76,316 L88,316 C92,290 94,256 92,228 C84,223 76,221 68,222 Z'),
+  ...both('adductors', 'M94,230 C96,250 96,270 95,288 L98.5,278 C99,260 99,244 98.5,232 Z'),
+  ...both('calves', 'M75,336 C71,352 72,374 76,392 L85,392 C88,374 88,352 86,336 Z'),
 ];
 
 const BACK: Shape[] = [
-  { k: 'traps', t: 'p', d: 'M100 54 L128 76 L114 92 L86 92 L72 76 Z' },
-  ...pair('deltsRear', 60, 86, 14, 15),
-  { k: 'midBack', t: 'p', d: 'M87 95 L113 95 L107 134 L93 134 Z' },
-  { k: 'lats', t: 'p', d: 'M84 96 C70 112 70 150 92 178 L94 138 Z' },
-  { k: 'lats', t: 'p', d: 'M116 96 C130 112 130 150 108 178 L106 138 Z' },
-  ...pair('triceps', 51, 122, 9, 21),
-  ...pair('forearms', 49, 178, 8, 24),
+  { k: 'traps', t: 'p', d: 'M100,56 L124,72 L114,100 L100,104 L86,100 L76,72 Z' },
+  ...both('deltsRear', 'M60,77 C49,80 45,94 46,106 C54,102 62,96 68,88 C68,81 66,77 60,77 Z'),
+  { k: 'midBack', t: 'p', d: 'M88,103 L112,103 L108,135 L92,135 Z' },
+  ...both('lats', 'M66,104 C62,130 70,160 88,180 L91,140 L85,106 Z'),
+  ...both('triceps', 'M49,110 C43,124 42,142 46,152 C52,148 56,133 56,117 C55,111 52,108 49,110 Z'),
+  ...both('forearms', 'M45,158 C39,172 35,190 32,204 L38,207 C43,193 48,177 51,161 Z'),
   { k: 'lowerBack', t: 'r', x: 89, y: 140, w: 22, h: 42 },
-  ...pair('glutes', 86, 206, 15, 17),
-  ...pair('hamstrings', 84, 266, 14, 40),
-  ...pair('calves', 84, 346, 11, 30),
+  ...both('glutes', 'M70,192 C64,210 70,230 90,232 C98,228 99,210 98,194 C90,188 78,188 70,192 Z'),
+  ...both('hamstrings', 'M70,238 C66,266 70,296 76,318 L88,318 C92,292 94,264 92,240 Z'),
+  ...both('calves', 'M73,330 C67,350 70,372 76,388 L86,388 C90,370 90,350 86,330 Z'),
 ];
 
 /** Sets a week against the 10–20 range: the band is the target, the bar is you, the tick last week. */
@@ -171,14 +187,18 @@ function LiftChart({ h, next }: { h: LiftHistory; next: string | null }) {
   );
 }
 
-export default function MuscleMapPanel({ m, children }: { m: MuscleMap; children?: ReactNode }) {
+export default function MuscleMapPanel({ m, vitals = {}, onOpenDay, children }: {
+  m: MuscleMap;
+  vitals?: Record<string, { min: number | null; kcal: number | null; hr: number | null }>;
+  onOpenDay?: (date: string) => void;
+  children?: ReactNode;
+}) {
   const [view, setView] = useState<View>('session');
   const [idx, setIdx] = useState(0);
   const [hover, setHover] = useState<MuscleKey | null>(null);
   const [held, setHeld] = useState<MuscleKey | null>(null);
   const [openEx, setOpenEx] = useState<string | null>(null);
   const [compare, setCompare] = useState(false);
-  const [detail, setDetail] = useState(false);
   const sel = held ?? hover;
 
   const s = m.sessions[Math.min(idx, Math.max(0, m.sessions.length - 1))];
@@ -187,9 +207,9 @@ export default function MuscleMapPanel({ m, children }: { m: MuscleMap; children
   const load: Load | null = s?.load ?? null;
 
   const role = (k: MuscleKey) => (!load ? 'rest' : load[k].primary ? 'primary' : load[k].secondary ? 'secondary' : 'rest');
-  const fill = (k: MuscleKey) => {
-    if (bal) return { none: TRACK_PREV, under: PLUM_SOFT, in: PLUM, over: PLUM }[bal.status[k]];
-    return { primary: PLUM, secondary: PLUM_SOFT, rest: TRACK_PREV }[role(k)];
+  const cls = (k: MuscleKey) => {
+    if (bal) return { none: '', under: 's', in: 'p', over: 'p' }[bal.status[k]];
+    return { primary: 'p', secondary: 's', rest: '' }[role(k)];
   };
   const describe = (k: MuscleKey) => {
     if (bal) return bal.perWeek[k] ? `${nf(bal.perWeek[k], 1)} sets a week` : 'not trained';
@@ -200,279 +220,207 @@ export default function MuscleMapPanel({ m, children }: { m: MuscleMap; children
   const switchView = (v: View) => { setView(v); reset(); };
   const goTo = (i: number) => { setIdx(Math.max(0, Math.min(m.sessions.length - 1, i))); reset(); };
 
-  const worked = load
-    ? (Object.keys(MUSCLE_NAMES) as MuscleKey[])
-      .filter((k) => load[k].primary || load[k].secondary)
-      .sort((a, b) => (load[b].primary * 2 + load[b].secondary) - (load[a].primary * 2 + load[a].secondary))
-    : [];
   const list = !s ? [] : sel ? s.exercises.filter((e) => e.primary.includes(sel) || e.secondary.includes(sel)) : s.exercises;
+  const vit = s ? vitals[s.date] : undefined;
+  // The heaviest set is the one the chips light up, as on the gym floor.
+  const kgOf = (label: string) => Number((/([\d.]+)\s*kg/.exec(label) ?? [])[1] ?? 0);
+  const topIndex = (sets: Array<{ label: string }>) => sets.reduce((best, st, i) => (kgOf(st.label) >= kgOf(sets[best].label) ? i : best), 0);
 
   const figure = (shapes: Shape[], label: string) => (
-    <figure style={{ margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-      <svg viewBox="0 0 200 420" role="group" aria-label={`${label} of body`} style={{ width: '100%', maxWidth: 200, height: 'auto', display: 'block' }}>
-        <g fill={TRACK}>{SILHOUETTE}</g>
+    <figure>
+      <svg viewBox="0 0 200 420" role="group" aria-label={`${label} of body`}>
+        <g className="mm-base">{SILHOUETTE}</g>
         {shapes.map((sh, i) => {
           const k = sh.k;
-          const key = `${k}-${i}`;
           const common = {
-            fill: fill(k),
-            opacity: sel && sel !== k ? 0.3 : 1,
-            stroke: sel === k ? INK : CARD,
-            strokeWidth: sel === k ? 2 : 1.5,
+            className: `mm-m ${cls(k)}${sel === k ? ' sel' : ''}`,
             tabIndex: 0,
             role: 'button',
             'aria-pressed': held === k,
             'aria-label': `${MUSCLE_NAMES[k]}, ${describe(k)}`,
-            style: { cursor: 'pointer', transition: 'opacity .15s, fill .25s' } as CSSProperties,
             onPointerEnter: (e: PointerEvent) => { if (e.pointerType === 'mouse') setHover(k); },
             onPointerLeave: (e: PointerEvent) => { if (e.pointerType === 'mouse') setHover(null); },
             onClick: () => toggle(k),
             onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(k); } },
           };
-          if (sh.t === 'e') return <ellipse key={key} {...common} cx={sh.cx} cy={sh.cy} rx={sh.rx} ry={sh.ry} />;
-          if (sh.t === 'r') return <rect key={key} {...common} x={sh.x} y={sh.y} width={sh.w} height={sh.h} rx={8} />;
-          return <path key={key} {...common} d={sh.d} />;
+          return sh.t === 'r'
+            ? <rect key={`${k}-${i}`} {...common} x={sh.x} y={sh.y} width={sh.w} height={sh.h} rx={4} />
+            : <path key={`${k}-${i}`} {...common} d={sh.d} />;
         })}
       </svg>
-      <figcaption style={{ ...eyebrow, fontSize: 9.5 }}>{label}</figcaption>
+      <figcaption>{label}</figcaption>
     </figure>
   );
 
   const legend = bal
-    ? [['10+ sets a week', PLUM], ['Under 10', PLUM_SOFT], ['None', TRACK_PREV]]
-    : [['Worked', PLUM], ['Helped', PLUM_SOFT], ['Rested', TRACK_PREV]];
+    ? [['10+ sets a week', 'p'], ['Under 10', 's'], ['None', '']]
+    : [['Primary', 'p'], ['Secondary', 's'], ['Rest', '']];
 
-  const stats: Array<[string, string, string?]> = bal
-    ? [
-      ['Sessions', nf(bal.sessions)],
-      ['Sets', nf(bal.sets)],
-      ['Moved', `${nf(bal.volumeKg)} kg`],
-      ['In range', `${bal.inRange}/${MAJOR_MUSCLES.length}`],
-    ]
+  const tons = (kg: number) => (kg >= 1000 ? `${nf(kg / 1000, 1)} t` : `${nf(kg)} kg`);
+  const stats: Array<[string, string, boolean?]> = bal
+    ? [['Sessions', nf(bal.sessions)], ['Sets', nf(bal.sets)], ['Moved', tons(bal.volumeKg)], ['In range', `${bal.inRange}/${MAJOR_MUSCLES.length}`]]
     : s ? [
-      ['Movements', nf(s.totals.exercises)],
       ['Sets', nf(s.totals.sets)],
-      ['Moved', `${nf(s.totals.volumeKg)} kg`],
-      ['PBs', nf(s.totals.pbs), s.totals.pbs ? PINK : undefined],
+      ['Moved', tons(s.totals.volumeKg)],
+      ['PRs', nf(s.totals.pbs), s.totals.pbs > 0],
+      ...(vit?.min ? [['Min', nf(Math.round(vit.min))] as [string, string]] : []),
+      ...(vit?.kcal ? [['kcal', nf(Math.round(vit.kcal))] as [string, string]] : []),
+      ...(vit?.hr ? [['Avg HR', nf(Math.round(vit.hr))] as [string, string]] : []),
     ] : [];
 
   const tabs: Array<[View, string]> = [['session', 'Sessions'], ['week', '7 days'], ['month', '28 days']];
+  const maxVol = s ? Math.max(1, ...s.exercises.map((e) => e.volumeKg)) : 1;
 
   return (
-    <section style={{ marginTop: 56, border: RULE, background: CARD, padding: 40 }} aria-labelledby="muscle-map-title">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', borderBottom: RULE, paddingBottom: 20 }}>
-        <div>
-          <div style={eyebrow}>
+    <section className="mm" aria-labelledby="muscle-map-title">
+      <div className="mm-head">
+        <div style={{ minWidth: 0 }}>
+          <div className="mm-label">
             {bal ? `${fmtDay(bal.from, false)} – ${fmtDay(bal.to, false)} · sets per week`
               : s ? `${idx === 0 ? 'Last session' : 'Session'} · ${fmtDay(s.date)}` : 'Last session'}
           </div>
-          <h2 id="muscle-map-title" style={{ ...display(28), margin: '10px 0 0' }}>
-            {bal ? <>How it <em>balances</em></> : s ? <>{s.name}: what it <em>hit</em></> : <>What it <em>hit</em></>}
-          </h2>
+          <h2 id="muscle-map-title" className="mm-title">{bal ? 'How it balances' : s ? s.name : 'What it hit'}</h2>
         </div>
         {!m.empty && (
-          <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
-            {stats.map(([l, val, c]) => (
-              <div key={l}>
-                <div style={{ ...eyebrow, fontSize: 9.5 }}>{l}</div>
-                <div style={{ ...display(26, c ?? INK), marginTop: 6 }}>{val}</div>
-              </div>
+          <div className="mm-tabs" role="tablist" aria-label="Muscle map period">
+            {tabs.map(([v, label]) => (
+              <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => switchView(v)}>{label}</button>
             ))}
           </div>
         )}
       </div>
 
       {!m.empty && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginTop: 20 }}>
-          <div role="tablist" aria-label="Muscle map period" style={{ display: 'flex', border: RULE, maxWidth: '100%' }}>
-            {tabs.map(([v, label]) => (
-              <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => switchView(v)} style={{
-                padding: '8px 16px', fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer',
-                border: 'none', borderRight: v === 'month' ? 'none' : RULE, minHeight: 36,
-                background: view === v ? INK : 'transparent', color: view === v ? CARD : SOFT,
-              }}>{label}</button>
-            ))}
-          </div>
-
-          {view === 'session' && m.sessions.length > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }} aria-label="Choose a session">
-              <button type="button" onClick={() => goTo(idx + 1)} disabled={idx >= m.sessions.length - 1}
-                aria-label="Earlier session" style={{ ...plainButton, width: 34, height: 34, opacity: idx >= m.sessions.length - 1 ? 0.35 : 1 }}>‹</button>
-              {m.sessions.slice(0, 8).map((ss, i) => (
-                <button key={ss.date} type="button" onClick={() => goTo(i)} aria-pressed={i === idx}
-                  title={`${ss.name} · ${ss.totals.sets} sets`} style={{
-                    ...plainButton, padding: '7px 10px', minHeight: 34, fontVariantNumeric: 'tabular-nums',
-                    background: i === idx ? TINT : 'transparent', border: i === idx ? `1px solid ${PLUM}` : RULE,
-                    color: i === idx ? INK : SOFT,
-                  }}>{fmtDay(ss.date, false)}</button>
-              ))}
-              <button type="button" onClick={() => goTo(idx - 1)} disabled={idx === 0}
-                aria-label="Later session" style={{ ...plainButton, width: 34, height: 34, opacity: idx === 0 ? 0.35 : 1 }}>›</button>
-            </div>
-          )}
-
-          {view === 'week' && (
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, color: SOFT, cursor: 'pointer' }}>
-              <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} style={{ accentColor: PLUM }} />
-              Compare with the 7 days before
-            </label>
-          )}
+        <div className="mm-stats">
+          {stats.map(([l, val, hot]) => (
+            <div key={l} className={`mm-stat${hot ? ' hot' : ''}`}><span>{l}</span><b>{val}</b></div>
+          ))}
         </div>
       )}
 
+      {!m.empty && view === 'session' && m.sessions.length > 1 && (
+        <div className="mm-steps" aria-label="Choose a session">
+          <button type="button" onClick={() => goTo(idx + 1)} disabled={idx >= m.sessions.length - 1} aria-label="Earlier session">‹</button>
+          {m.sessions.slice(0, 8).map((ss, i) => (
+            <button key={ss.date} type="button" onClick={() => goTo(i)} aria-pressed={i === idx} title={`${ss.name} · ${ss.totals.sets} sets`}>
+              {fmtDay(ss.date, false)}
+            </button>
+          ))}
+          <button type="button" onClick={() => goTo(idx - 1)} disabled={idx === 0} aria-label="Later session">›</button>
+          {s && onOpenDay && <button type="button" className="mm-day" onClick={() => onOpenDay(s.date)}>Whole day →</button>}
+        </div>
+      )}
+
+      {view === 'week' && !m.empty && (
+        <label className="mm-compare">
+          <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} />
+          Compare with the 7 days before
+        </label>
+      )}
+
       {m.empty ? (
-        <p style={{ fontSize: 13, color: SOFT, lineHeight: 1.7, margin: '24px 0 0', maxWidth: 560 }}>
-          Nothing in the lift log yet. Log the sets from your next session below and the muscles it worked light up here.
-        </p>
+        <p className="mm-note" style={{ marginTop: 20 }}>Nothing in the lift log yet. Once Everfit syncs a session, the muscles it worked light up here.</p>
       ) : (
         <>
-          <div className="training-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1.15fr', gap: 28, marginTop: 24 }}>
-            <div style={{ background: TINT, border: RULE_SOFT, padding: '24px 12px 18px', display: 'flex', flexDirection: 'column', gap: 14, alignSelf: 'start' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
+          <div className="mm-split">
+            <div className="mm-bodies">
+              <div className={`mm-figs${sel ? ' dimmed' : ''}`}>
                 {figure(FRONT, 'Front')}
                 {figure(BACK, 'Back')}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 18, flexWrap: 'wrap', fontSize: 11, color: SOFT }}>
-                {legend.map(([l, c]) => (
-                  <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: c }} />{l}
-                  </span>
-                ))}
+              <div className="mm-legend">
+                {legend.map(([l, c]) => <span key={l} className={c}>{l}</span>)}
               </div>
             </div>
 
-            <div aria-live="polite" style={{ minWidth: 0 }}>
+            <div className="mm-detail" aria-live="polite">
               {bal ? (
                 <BalanceList bal={bal} prev={prev} sel={sel} held={held} onPick={toggle} onClear={() => setHeld(null)} />
               ) : s && (
                 <>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, borderBottom: RULE, paddingBottom: 12 }}>
+                  <div className="mm-dhead">
                     <div>
-                      <div style={eyebrow}>{sel ? (role(sel) === 'primary' ? 'Worked' : role(sel) === 'secondary' ? 'Helped' : 'Rested') : 'Point at a muscle · tap a lift for its history'}</div>
-                      <div style={{ ...display(22), marginTop: 6 }}>{sel ? MUSCLE_NAMES[sel] : 'Every movement'}</div>
+                      <div className="mm-label mm-label-dim">
+                        {sel ? (role(sel) === 'primary' ? 'Primary' : role(sel) === 'secondary' ? 'Secondary' : 'Rested') : 'Hover a muscle'}
+                      </div>
+                      <h3>{sel ? MUSCLE_NAMES[sel] : 'What today hit'}</h3>
                     </div>
-                    {held && <ClearButton onClick={() => setHeld(null)} />}
+                    {held ? <button type="button" className="mm-clear" onClick={() => setHeld(null)}>Show all</button>
+                      : s.totals.pbs > 0 && <span className="mm-pbs">{s.totals.pbs} PR{s.totals.pbs === 1 ? '' : 's'}</span>}
                   </div>
 
-                  {sel && !list.length && (
-                    <p style={{ fontSize: 13, color: MUTED, fontStyle: 'italic', margin: '16px 0 0' }}>
-                      Nothing in this session worked the {MUSCLE_NAMES[sel].toLowerCase()}.
-                    </p>
-                  )}
+                  {sel && !list.length && <p className="mm-note">Nothing in this session worked the {MUSCLE_NAMES[sel].toLowerCase()}.</p>}
 
                   {list.map((e) => {
                     const open = openEx === e.id;
                     const h = m.history[e.key];
+                    const top = topIndex(e.sets);
                     return (
-                      <div key={e.id} style={{ padding: '14px 0', borderBottom: RULE_SOFT }}>
-                        <button type="button" aria-expanded={open} onClick={() => setOpenEx(open ? null : e.id)} style={{
-                          display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap',
-                          width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left',
-                        }}>
-                          <span style={{ fontSize: 13.5, color: INK }}>
-                            <span aria-hidden="true" style={{ display: 'inline-block', width: 14, color: MUTED, transition: 'transform .15s', transform: open ? 'rotate(90deg)' : 'none' }}>›</span>
+                      <div key={e.id} className="mm-ex">
+                        <div className="mm-exh">
+                          <button type="button" aria-expanded={open} onClick={() => setOpenEx(open ? null : e.id)}>
                             {e.name}
-                            {sel && (
-                              <span style={{ ...eyebrow, fontSize: 9, marginLeft: 8, color: e.primary.includes(sel) ? PLUM : MUTED }}>
-                                {e.primary.includes(sel) ? 'worked' : 'helped'}
-                              </span>
-                            )}
-                          </span>
-                          {e.pb && <span style={{ ...eyebrow, fontSize: 9.5, color: PINK_DEEP }}>PB · {kgf(e.topSetKg)} kg</span>}
-                          {!e.pb && e.firstLog && <span style={{ ...eyebrow, fontSize: 9.5 }}>First log</span>}
-                        </button>
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, paddingLeft: 14 }}>
+                            {sel && <span className={`mm-role ${e.primary.includes(sel) ? 'p' : 's'}`}>{e.primary.includes(sel) ? 'primary' : 'secondary'}</span>}
+                          </button>
+                          {e.pb ? <span className="mm-badge">PR {e.sets[top].label} ★</span>
+                            : e.firstLog ? <span className="mm-badge mm-badge-dim">First log</span> : null}
+                        </div>
+                        <div className="mm-chips">
                           {e.sets.map((st, i) => (
-                            <span key={i} style={{
-                              fontSize: 11.5, padding: '4px 8px', fontVariantNumeric: 'tabular-nums',
-                              border: st.pb ? `1px solid ${PINK}` : RULE, color: st.pb ? PINK_DEEP : SOFT,
-                            }}>{st.label}</span>
+                            <span key={i} className={`mm-chip${i === top ? ' top' : ''}${st.pb ? ' pb' : ''}`}>{st.label}</span>
                           ))}
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 11.5, color: MUTED, marginTop: 6, paddingLeft: 14 }}>
-                          <span>{e.sets.length} set{e.sets.length === 1 ? '' : 's'} · {nf(e.volumeKg)} kg moved · est. 1RM {nf(e.e1rmKg)} kg</span>
-                          {!open && e.next && idx === 0 && <span style={{ color: BLUE }}>Next time: {e.next}</span>}
-                        </div>
+                        <p className="mm-note">
+                          {e.pb ? `New best: beats every earlier session. Est. 1RM ${nf(e.e1rmKg)} kg.`
+                            : e.firstLog ? `First time logged — nothing to beat yet. Est. 1RM ${nf(e.e1rmKg)} kg.`
+                              : `Est. 1RM ${nf(e.e1rmKg)} kg · ${nf(e.volumeKg)} kg moved.`}
+                          {e.next && idx === 0 && <span className="mm-next"> Next time: {e.next}</span>}
+                        </p>
                         {open && h && <LiftChart h={h} next={idx === 0 ? e.next : null} />}
                       </div>
                     );
                   })}
+                  {!sel && <p className="mm-note">Hover any muscle (or tap it on your phone) to see its sets and PRs. Tap a lift for its history.</p>}
                 </>
               )}
             </div>
           </div>
 
-          {!bal && s && (
-            <button type="button" aria-expanded={detail} onClick={() => setDetail((d) => !d)} style={{
-              ...plainButton, marginTop: 24, padding: '8px 14px', letterSpacing: '0.08em',
-            }}>
-              {detail ? 'Less detail' : 'More detail: muscles by sets, every set'}
-            </button>
-          )}
-
-          {!bal && detail && worked.length > 0 && (
-            <div style={{ marginTop: 28 }}>
-              <div style={eyebrow}>Muscles, by sets</div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-                {worked.map((k) => (
-                  <button key={k} type="button" aria-pressed={held === k} onClick={() => toggle(k)} style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 12px', cursor: 'pointer',
-                    background: held === k ? TINT : 'transparent', border: held === k ? `1px solid ${PLUM}` : RULE,
-                    fontSize: 12, color: INK,
-                  }}>
-                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: fill(k) }} />
-                    {MUSCLE_NAMES[k]}
-                    <span style={{ color: MUTED, fontVariantNumeric: 'tabular-nums' }}>
-                      {load![k].primary ? `${load![k].primary} sets` : 'assist'}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {view === 'week' && m.gaps.length > 0 && <Gaps gaps={m.gaps} onPick={toggle} />}
 
-          {!bal && detail && s && (
-            <div style={{ marginTop: 32 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap', borderBottom: RULE, paddingBottom: 10 }}>
-                <div style={eyebrow}>Every set</div>
-                <div style={{ fontSize: 11, color: MUTED }}>bar length is weight × reps · pink is a personal best</div>
-              </div>
-              {s.exercises.map((e) => (
-                <div key={e.id} className="mm-row" style={{
-                  display: 'grid', gridTemplateColumns: 'minmax(120px, 200px) 1fr auto', gap: 16, alignItems: 'center',
-                  padding: '12px 0', borderBottom: RULE_SOFT,
-                }}>
-                  <div>
-                    <div style={{ fontSize: 13, color: INK }}>{e.name}</div>
-                    <div style={{ fontSize: 11, color: MUTED }}>{nf(e.volumeKg)} kg</div>
+          {!bal && s && (
+            <div className="mm-sets">
+              <div className="mm-label mm-label-dim">Every set</div>
+              {s.exercises.map((e) => {
+                const top = topIndex(e.sets);
+                const thick = 6 + Math.round((e.volumeKg / maxVol) * 16);
+                return (
+                  <div key={e.id} className="mm-srow">
+                    <div>
+                      <strong>{e.name}</strong>
+                      <span>{e.volumeKg ? `${nf(e.volumeKg)} kg` : `${e.sets.length} sets`}</span>
+                    </div>
+                    <div className="mm-bars" role="img" aria-label={e.sets.map((st) => st.label).join('; ')}>
+                      {e.sets.map((st, i) => (
+                        <span key={i} title={st.label} className={i === top ? 'top' : undefined} style={{ height: thick }} />
+                      ))}
+                    </div>
+                    <div className="mm-top">top {e.sets[top]?.label ?? '—'}</div>
                   </div>
-                  <div role="img" aria-label={e.sets.map((st) => st.label + (st.pb ? ', personal best' : '')).join('; ')}
-                    style={{ display: 'flex', gap: 3, height: 14, width: `${e.volumePct}%`, minWidth: 0 }}>
-                    {e.sets.map((st, i) => (
-                      <span key={i} title={st.label} style={{ flex: 1, background: st.pb ? PINK : PLUM_SOFT }} />
-                    ))}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: SOFT, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-                    top {kgf(e.topSetKg)} kg
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
           {!bal && s && s.unmatched.length > 0 && (
-            <p style={{ fontSize: 12, color: MUTED, fontStyle: 'italic', margin: '16px 0 0' }}>
-              Not drawn on the body: {s.unmatched.join(', ')} — the name did not match a known movement.
-            </p>
+            <p className="mm-note">Not drawn on the body: {s.unmatched.join(', ')} — the name did not match a known movement.</p>
           )}
 
-          {(bal || detail) && <p style={{ fontSize: 12, color: MUTED, fontStyle: 'italic', margin: '20px 0 0', lineHeight: 1.7 }}>
-            {bal
-              ? `Sets per week: a set where the muscle did the work counts 1, a set where it helped counts half. Around ${WEEKLY_SETS.low}–${WEEKLY_SETS.high} sets a week is the range most hypertrophy guidance works to.${bal.coveredDays < bal.days ? ` The lift log only reaches back ${bal.coveredDays} days, so this averages over those.` : ''}`
-              : 'Next time follows double progression: build to 12 reps at a weight, then add the smallest jump. A movement logged for the first time has nothing to beat, so it is not counted as a PB.'}
-          </p>}
+          {bal && (
+            <p className="mm-note" style={{ marginTop: 16 }}>
+              {`Sets per week: a set where the muscle did the work counts 1, a set where it helped counts half. Around ${WEEKLY_SETS.low}–${WEEKLY_SETS.high} sets a week is the range most hypertrophy guidance works to.${bal.coveredDays < bal.days ? ` The lift log only reaches back ${bal.coveredDays} days, so this averages over those.` : ''}`}
+            </p>
+          )}
         </>
       )}
       {children}

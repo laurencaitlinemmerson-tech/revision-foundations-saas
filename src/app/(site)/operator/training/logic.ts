@@ -3154,6 +3154,25 @@ export function deriveVals(
 
     /* the latest lifting session, drawn on the body — every lift, not the focus filter */
     muscleMap: buildMuscleMap(live.lifts ?? []),
+    // What the watch recorded around each lifting day, for the session tiles.
+    sessionVitals: (() => {
+      const out: Record<string, { min: number | null; kcal: number | null; hr: number | null }> = {};
+      for (const w of allWorkouts) {
+        if (workoutKindOf(w) !== 'strength') continue;
+        const d = w.startedAt.slice(0, 10);
+        const cur = out[d] ?? { min: null, kcal: null, hr: null };
+        const prevMin = cur.min ?? 0;
+        out[d] = {
+          min: w.durationMin ? prevMin + w.durationMin : cur.min,
+          kcal: w.energyKcal ? (cur.kcal ?? 0) + w.energyKcal : cur.kcal,
+          // Weighted by duration, so a long session counts for more than a short one.
+          hr: w.avgHr && w.durationMin
+            ? cur.hr && prevMin ? (cur.hr * prevMin + w.avgHr * w.durationMin) / (prevMin + w.durationMin) : w.avgHr
+            : cur.hr,
+        };
+      }
+      return out;
+    })(),
 
     /* which screen */
     screen: st.screen,
