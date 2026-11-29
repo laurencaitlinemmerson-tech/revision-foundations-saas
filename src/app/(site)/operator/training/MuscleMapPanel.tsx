@@ -82,35 +82,63 @@ const SILHOUETTE = (
   </>
 );
 
-const ABS: Shape[] = [0, 1, 2].flatMap((row) => [
-  { k: 'abs' as MuscleKey, t: 'r' as const, x: 90.5, y: 118 + row * 21, w: 8.5, h: 18 },
-  { k: 'abs' as MuscleKey, t: 'r' as const, x: 101, y: 118 + row * 21, w: 8.5, h: 18 },
-]);
+/**
+ * Muscles follow the anatomy rather than simple blobs: the pec fans from the
+ * breastbone to the armpit, the quads split into their three visible heads,
+ * the hamstrings and calves into two, and the traps run as a kite down the
+ * upper back. Several shapes can share one muscle key; they light together.
+ */
+const ABS: Shape[] = [
+  ...[0, 1, 2].flatMap((row) => [
+    { k: 'abs' as MuscleKey, t: 'r' as const, x: 91.5, y: 114 + row * 18, w: 7.5, h: 15.5 },
+    { k: 'abs' as MuscleKey, t: 'r' as const, x: 101, y: 114 + row * 18, w: 7.5, h: 15.5 },
+  ]),
+  // The lower rectus narrows towards the pubis.
+  ...both('abs', 'M91.5,168 L99,168 L99,204 C96,204 93,198 92,190 Z'),
+];
 
 const FRONT: Shape[] = [
-  ...both('deltsFront', 'M70,73 C63,75 60,82 61,92 C65,90 70,87 74,83 C75,78 74,74 70,73 Z'),
-  ...both('deltsSide', 'M60,80 C55,85 53,92 53,100 L57,98 C57,92 58,87 61,84 Z'),
-  ...both('chest', 'M98,80 C88,78 78,82 74,92 C74,104 84,112 98,111 Z'),
-  ...both('biceps', 'M55,108 C51,120 51,136 53,146 C58,142 61,130 62,116 C61,110 58,107 55,108 Z'),
-  ...both('forearms', 'M52,158 C49,172 47,188 47,202 L53,204 C55,190 58,175 60,160 Z'),
+  // Deltoid: front head over the shoulder, side head on the outer arm.
+  ...both('deltsFront', 'M80,71 C72,70 64,74 61,82 C60,92 60,102 58,112 C63,104 68,96 72,88 C76,82 80,77 80,71 Z'),
+  ...both('deltsSide', 'M61,80 C56,84 53,92 53,102 C54,108 56,111 58,112 C59,102 59,90 63,80 Z'),
+  // Pec major: breastbone to collarbone to the armpit.
+  ...both('chest', 'M98,77 C92,75 86,75 81,76 C76,82 72,88 68,98 C74,107 86,112 98,108 Z'),
+  ...both('biceps', 'M60,112 C55,120 53,132 54,144 C55,148 58,150 60,148 C63,140 65,126 64,114 C63,111 61,110 60,112 Z'),
+  ...both('forearms', 'M50,154 C48,166 47,182 48,198 L54,200 C55,186 58,170 61,155 C57,152 53,152 50,154 Z'),
   ...ABS,
-  ...both('obliques', 'M73,120 C74,138 78,152 76,176 L86,176 C84,156 84,138 87,120 Z'),
-  ...both('quads', 'M66,226 C63,252 68,284 77,306 L89,306 C93,284 96,256 95,232 C86,226 76,224 66,226 Z'),
-  ...both('adductors', 'M96,234 C97,252 97,268 96,284 L99,274 C99.5,258 99.5,244 99,234 Z'),
-  ...both('calves', 'M76,322 C72,338 73,360 78,380 L88,380 C92,360 93,338 90,322 Z'),
+  // External oblique: ribs down the waist to the hip bone.
+  ...both('obliques', 'M70,112 C72,128 76,140 76,150 C75,165 71,178 69,190 C76,194 84,198 89,204 L89,120 C83,116 76,113 70,112 Z'),
+  // Quads: vastus lateralis, rectus femoris, and the vastus medialis teardrop.
+  ...both('quads', 'M64,212 C61,240 64,272 74,302 L80,296 C77,268 74,240 72,212 Z'),
+  ...both('quads', 'M74,212 C72,240 76,268 81,294 L86,290 C89,264 89,236 84,214 C81,211 77,211 74,212 Z'),
+  ...both('quads', 'M89,260 C86,272 85,286 88,298 C93,302 96,298 96,290 C96,278 94,268 89,260 Z'),
+  ...both('adductors', 'M88,224 C90,232 92,246 90,258 C93,252 97,244 99,232 L100,228 C96,226 92,225 88,224 Z'),
+  // Calves from the front: the inner gastrocnemius and the outer edge.
+  ...both('calves', 'M88,316 C94,326 97,342 95,362 C91,358 87,350 85,340 C84,330 85,322 88,316 Z'),
+  ...both('calves', 'M75,318 C71,332 72,350 78,368 C81,356 83,340 82,324 C80,320 77,318 75,318 Z'),
 ];
 
 const BACK: Shape[] = [
-  { k: 'traps', t: 'p', d: 'M100,58 L118,72 L110,94 L100,98 L90,94 L82,72 Z' },
-  ...both('deltsRear', 'M70,73 C62,75 59,84 60,95 C66,92 72,87 76,81 C76,76 74,73 70,73 Z'),
-  { k: 'midBack', t: 'p', d: 'M90,100 L110,100 L106,128 L94,128 Z' },
-  ...both('lats', 'M72,104 C72,124 78,146 89,162 L92,130 L87,100 Z'),
-  ...both('triceps', 'M55,108 C51,120 51,136 53,146 C58,142 61,130 62,116 C61,110 58,107 55,108 Z'),
-  ...both('forearms', 'M52,158 C49,172 47,188 47,202 L53,204 C55,190 58,175 60,160 Z'),
-  { k: 'lowerBack', t: 'r', x: 91, y: 132, w: 18, h: 40 },
-  ...both('glutes', 'M67,186 C61,204 66,228 88,232 C98,228 99,208 98,190 C88,182 76,182 67,186 Z'),
-  ...both('hamstrings', 'M67,238 C64,264 69,290 77,308 L89,308 C93,288 96,262 95,240 Z'),
-  ...both('calves', 'M74,320 C69,340 71,362 77,382 L88,382 C92,362 93,340 90,320 Z'),
+  // Trapezius: a kite from the neck to the shoulders and down the spine.
+  ...both('traps', 'M100,50 L95,52 C92,62 82,68 68,76 C72,82 80,86 88,92 C92,104 96,118 100,132 Z'),
+  ...both('deltsRear', 'M68,76 C61,78 56,86 54,98 C55,106 57,110 59,112 C62,104 66,96 72,90 C74,84 72,79 68,76 Z'),
+  // Mid back: rhomboids and the muscles over the shoulder blade.
+  ...both('midBack', 'M72,92 C76,90 84,92 88,96 C88,106 86,114 82,120 C77,116 72,108 71,100 Z'),
+  // Lats: from the armpit, down the flank, into the lower back.
+  ...both('lats', 'M70,108 C71,124 74,138 77,150 C80,162 86,170 93,174 L93,140 C90,130 86,124 84,122 C80,120 76,114 70,108 Z'),
+  ...both('triceps', 'M56,110 C52,120 51,134 53,146 C56,150 60,150 62,146 C64,134 65,120 64,112 C61,108 58,108 56,110 Z'),
+  ...both('forearms', 'M50,154 C48,166 47,182 48,198 L54,200 C55,186 58,170 61,155 C57,152 53,152 50,154 Z'),
+  // Lower back: the erector columns either side of the spine.
+  ...both('lowerBack', 'M93,140 C92,156 92,176 94,196 L99,196 L99,136 C97,136 95,137 93,140 Z'),
+  // Glutes: medius at the top of the hip, maximus below.
+  ...both('glutes', 'M66,182 C72,176 82,176 90,182 C86,188 78,194 67,199 C64,194 64,188 66,182 Z'),
+  ...both('glutes', 'M68,200 C76,194 86,190 98,192 C99,206 99,220 96,230 C88,234 76,232 68,224 C66,216 66,208 68,200 Z'),
+  // Hamstrings: biceps femoris on the outside, semitendinosus on the inside.
+  ...both('hamstrings', 'M66,236 C64,260 68,284 76,304 L84,300 C82,276 80,254 80,236 Z'),
+  ...both('hamstrings', 'M82,236 C84,258 86,280 86,302 L92,300 C95,276 97,254 97,238 Z'),
+  // Calves: the two heads of the gastrocnemius, the inner one lower.
+  ...both('calves', 'M76,318 C72,330 73,346 78,358 C82,352 85,340 86,328 C84,322 80,318 76,318 Z'),
+  ...both('calves', 'M88,318 C86,330 86,346 89,364 C93,358 97,344 96,330 C95,322 92,318 88,318 Z'),
 ];
 
 /** Sets a week against the 10–20 range: the band is the target, the bar is you, the tick last week. */
