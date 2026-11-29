@@ -144,7 +144,7 @@ body::after {
 }
 
 .app-chrome__cta {
-  color: #fafaf8;
+  color: var(--app-bg);
   background: var(--app-ink);
   border: 1px solid var(--app-ink);
   padding: 8px 14px;
@@ -425,7 +425,7 @@ button[class*="bg-white bg-opacity-10"] {
 .btn-gradient {
   background: var(--app-ink);
   border: 1px solid var(--app-ink);
-  color: #fafaf8 !important;
+  color: var(--app-bg) !important;
   border-radius: 999px !important;
   box-shadow: none;
 }
@@ -451,7 +451,7 @@ button[class*="bg-white bg-opacity-10"] {
 button[class*="bg-amber-600"] {
   background: var(--app-ink) !important;
   border: 1px solid var(--app-ink);
-  color: #fafaf8 !important;
+  color: var(--app-bg) !important;
   box-shadow: none;
 }
 
@@ -529,7 +529,7 @@ button[class*="bg-white bg-opacity-10"]:hover:not(:disabled) {
 }
 
 .tab-button.active {
-  color: #ffffff;
+  color: var(--app-bg);
   background: var(--app-ink);
   border: 0.5px solid var(--app-ink);
   box-shadow: none;
@@ -860,13 +860,13 @@ a:focus-visible {
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
-  color: #fafaf8;
+  color: var(--app-bg);
   white-space: nowrap;
 }
 
 .app-chrome__cta:hover {
-  color: #fafaf8;
-  background: #3a2010;
+  color: var(--app-bg);
+  background: var(--app-ink-mid);
   border-color: #3a2010;
   transform: none;
 }
@@ -995,7 +995,7 @@ a:focus-visible {
 .app-mobile-menu__cta {
   border: 1px solid var(--app-ink);
   background: var(--app-ink);
-  color: #fafaf8;
+  color: var(--app-bg);
 }
 
 body.app-menu-open {
@@ -1053,7 +1053,7 @@ body.app-menu-open {
 
 .btn-gradient {
   background: var(--app-ink);
-  color: #fafaf8 !important;
+  color: var(--app-bg) !important;
 }
 
 .btn-secondary {
@@ -1138,7 +1138,7 @@ body.app-menu-open {
 .app-segment.is-active {
   background: var(--app-ink);
   border-color: var(--app-ink);
-  color: #fafaf8;
+  color: var(--app-bg);
 }
 
 .app-inline-note {
