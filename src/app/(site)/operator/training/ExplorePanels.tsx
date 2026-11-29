@@ -173,9 +173,11 @@ export function DayPanel({ d }: { d: NonNullable<TrainingVals['dayDetail']> }) {
             </div>
           ))}
           {d.liftRows.map((l) => (
-            <div key={l.key} style={{ padding: '11px 0', borderBottom: RULE_SOFT }}>
+            <div key={l.key} className={l.pr ? 'tr-pr-row' : undefined} style={{ padding: '11px 0', borderBottom: RULE_SOFT }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                <span style={{ fontSize: 13, color: INK }}>{l.name}</span>
+                <span style={{ fontSize: 13, color: INK }}>
+                  {l.name}{l.pr && <span className="tr-pr-pill">PR</span>}
+                </span>
                 <span style={{ fontSize: 11.5, color: MUTED }}>{l.volume}</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 7 }}>
@@ -577,6 +579,7 @@ export function StrengthScreen({ v }: { v: TrainingVals }) {
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: 'block', fontSize: 13, color: INK, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.exercise}</span>
                 <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 11, color: MUTED, marginTop: 3 }}>
+                  {t.recentPr && <span className="tr-pr-pill" style={{ marginLeft: 0 }}>PR</span>}
                   <span style={{ color: STATUS[t.status].color }}>{STATUS[t.status].label}</span>
                   <span>· {dateLabel(t.lastDate)}</span>
                 </span>
@@ -625,8 +628,10 @@ export function StrengthScreen({ v }: { v: TrainingVals }) {
                   <g key={x.date} style={{ cursor: 'pointer' }}
                     onMouseEnter={() => setHover(x.date)} onMouseLeave={() => setHover(null)} onClick={() => s.openDay(x.date)}>
                     <circle cx={sx(toT(x.date))} cy={sy(x.e1rm)} r={12} fill="transparent" />
+                    {x.pr && <circle cx={sx(toT(x.date))} cy={sy(x.e1rm)} r={8} fill="none" stroke={PINK} strokeWidth={1.25} />}
                     <circle cx={sx(toT(x.date))} cy={sy(x.e1rm)} r={hover === x.date ? 5 : 3.5}
-                      fill={x.e1rm === o.bestE1rm ? PINK : PLUM} />
+                      fill={x.pr ? PINK : PLUM} />
+                    {x.pr && <text x={sx(toT(x.date))} y={sy(x.e1rm) - 12} textAnchor="middle" fontSize={9.5} fill={PINK}>PR</text>}
                   </g>
                 ))}
               </svg>
@@ -638,6 +643,7 @@ export function StrengthScreen({ v }: { v: TrainingVals }) {
                 }}>
                   <div style={{ color: MUTED }}>{dateLabel(hp.date, true)} · click to open</div>
                   <div>Top set {nf(hp.topKg, hp.topKg % 1 ? 1 : 0)} kg × {hp.topReps} · est. {nf(hp.e1rm, 1)} kg</div>
+                  {hp.pr && <div style={{ color: PINK }}>🏆 PR · +{nf(hp.gain, 1)} kg on the previous best</div>}
                   <div style={{ color: MUTED }}>{nf(Math.round(hp.volume))} kg moved</div>
                 </div>
               )}
@@ -651,5 +657,341 @@ export function StrengthScreen({ v }: { v: TrainingVals }) {
         )}
       </div>
     </section>
+  );
+}
+
+/* ── Overview cards: the day as a pie, the body, and new PRs ───────────── */
+
+const ARC = (cx: number, cy: number, r: number, a0: number, a1: number) => {
+  const p = (a: number) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const [x0, y0] = p(a0);
+  const [x1, y1] = p(a1);
+  return `M${x0},${y0} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1},${y1}`;
+};
+
+/** Where the day's calories came from, as a ring, with the calorie target as an outer track. */
+export function MacroPieCard({ v }: { v: TrainingVals }) {
+  const m = v.macroPie;
+  const colours: Record<string, string> = { Protein: PLUM, Carbs: BLUE, Fat: PINK };
+  const S = 196, C = S / 2, R = 70, W = 22, OUTER = 90;
+  const total = m ? m.parts.reduce((a, p) => a + p.kcal, 0) : 0;
+  const pct = m ? Math.min(1, m.kcal / m.target) : 0;
+  const [hover, setHover] = useState<string | null>(null);
+  let a = 0;
+
+  return (
+    <div style={{ ...card, padding: 28 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+        <div style={eyebrow}>{v.nutritionDayLabel}</div>
+        <span style={{ fontSize: 11, color: MUTED }}>{m ? `${nf(m.target)} kcal target` : ''}</span>
+      </div>
+      {!m ? (
+        <div style={{ fontSize: 13, color: MUTED, marginTop: 20 }}>No food logged yet.</div>
+      ) : (
+        <div style={{ display: 'flex', gap: 22, alignItems: 'center', flexWrap: 'wrap', marginTop: 14 }}>
+          <svg width={S} height={S} viewBox={`0 0 ${S} ${S}`} role="img" style={{ flexShrink: 0 }}
+            aria-label={`${nf(m.kcal)} of ${nf(m.target)} kcal. ${m.parts.map((p) => `${p.label} ${nf(p.g)} g`).join(', ')}`}>
+            <circle cx={C} cy={C} r={OUTER} fill="none" stroke="var(--tr-track)" strokeWidth={5} />
+            {pct > 0 && (
+              <path d={pct >= 0.999 ? ARC(C, C, OUTER, 0, Math.PI * 2 - 0.001) : ARC(C, C, OUTER, 0, Math.PI * 2 * pct)}
+                fill="none" stroke={m.kcal > m.target * 1.08 ? AMBER : GREEN} strokeWidth={5} strokeLinecap="round" />
+            )}
+            <circle cx={C} cy={C} r={R} fill="none" stroke="var(--tr-track)" strokeWidth={W} />
+            {total > 0 && m.parts.map((p) => {
+              const span = (p.kcal / total) * Math.PI * 2;
+              const d = ARC(C, C, R, a + 0.025, a + span - 0.025);
+              a += span;
+              return p.kcal > 0 ? (
+                <path key={p.label} d={d} fill="none" stroke={colours[p.label]} strokeWidth={hover === p.label ? W + 6 : W}
+                  style={{ transition: 'stroke-width 150ms' }}
+                  onMouseEnter={() => setHover(p.label)} onMouseLeave={() => setHover(null)}>
+                  <title>{`${p.label}: ${nf(p.g)} g, ${nf(Math.round((p.kcal / total) * 100))}% of calories`}</title>
+                </path>
+              ) : null;
+            })}
+            <text x={C} y={C - 2} textAnchor="middle" fontSize={26} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>{nf(m.kcal)}</text>
+            <text x={C} y={C + 17} textAnchor="middle" fontSize={11} fill={MUTED}>of {nf(m.target)} kcal</text>
+          </svg>
+          <div style={{ flex: '1 1 150px', minWidth: 0 }}>
+            {m.parts.map((p) => {
+              const share = total ? Math.round((p.kcal / total) * 100) : 0;
+              const ok = p.g >= p.target * 0.92;
+              return (
+                <div key={p.label} onMouseEnter={() => setHover(p.label)} onMouseLeave={() => setHover(null)}
+                  style={{ padding: '9px 0', borderBottom: RULE_SOFT, opacity: hover && hover !== p.label ? 0.5 : 1, transition: 'opacity 150ms' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: INK }}>
+                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: colours[p.label] }} />{p.label}
+                    </span>
+                    <span style={{ fontSize: 12, color: SOFT }}>{share}%</span>
+                  </div>
+                  <div style={{ fontSize: 11.5, color: MUTED, marginTop: 3, paddingLeft: 16 }}>
+                    {nf(p.g)} / {nf(p.target)} g {p.label === 'Protein' && <span style={{ color: ok ? GREEN : AMBER }}>· {ok ? 'on target' : `${nf(Math.max(0, p.target - p.g))} g short`}</span>}
+                  </div>
+                </div>
+              );
+            })}
+            <div style={{ display: 'flex', gap: 16, fontSize: 11.5, color: MUTED, marginTop: 10 }}>
+              <span>Fibre {m.fibre === null ? '—' : `${nf(m.fibre)} g`}</span>
+              <span>Water {m.water === null ? '—' : `${nf(m.water, 1)} L`}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Weight now, its pace, how far along the journey, and the last weigh-in. */
+export function BodyCard({ v }: { v: TrainingVals }) {
+  const f = v.goalForecast;
+  const now = f.nowKg ?? f.lastWeighIn?.weight ?? null;
+  const start = f.journey.startKg;
+  const done = now === null ? 0 : Math.max(0, Math.min(1, (start - now) / (start - f.goalKg)));
+  const pts = f.history.slice(-40);
+  const lo = pts.length ? Math.min(...pts.map((p) => p.weight)) : 0;
+  const hi = pts.length ? Math.max(...pts.map((p) => p.weight)) : 1;
+  const W = 260, H = 54;
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${(i / Math.max(1, pts.length - 1)) * W},${H - 4 - ((p.weight - lo) / ((hi - lo) || 1)) * (H - 8)}`).join(' ');
+  const stale = f.staleDays;
+  const pace = f.measuredKgWk;
+
+  return (
+    <div style={{ ...card, padding: 28, cursor: 'pointer' }} className="hv-cell" role="button" tabIndex={0}
+      onClick={v.openForecast} onKeyDown={(e) => { if (e.key === 'Enter') v.openForecast(); }}
+      aria-label="Body: open the goal forecast">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <div style={eyebrow}>Body</div>
+        <span style={{ fontSize: 11, color: PLUM }}>Forecast →</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, marginTop: 14 }}>
+        <span style={display(44)}>{now === null ? '—' : nf(now, 1)}</span>
+        <span style={{ fontSize: 14, color: MUTED, paddingBottom: 6 }}>kg</span>
+      </div>
+      <div style={{ fontSize: 13, color: pace === null ? MUTED : pace < 0 ? GREEN : ROSE, marginTop: 8 }}>
+        {pace === null ? 'Not enough weigh-ins for a pace' : `${pace < 0 ? '−' : '+'}${nf(Math.abs(pace), 2)} kg a week`}
+        {f.eta && <span style={{ color: MUTED }}> · goal {dateLabel(f.eta, true)}</span>}
+      </div>
+      {pts.length > 1 && (
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: '100%', height: H, display: 'block', marginTop: 14 }} aria-hidden="true">
+          <path d={path} fill="none" stroke={PLUM} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
+      <div style={{ marginTop: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED }}>
+          <span>{nf(start, 1)} kg start</span><span>{Math.round(done * 100)}% there</span><span>{nf(f.goalKg, 0)} kg goal</span>
+        </div>
+        <div style={{ height: 5, background: 'var(--tr-track)', marginTop: 6 }}>
+          <div style={{ height: 5, width: `${done * 100}%`, background: BLUE, transition: 'width 400ms' }} />
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', marginTop: 16, borderTop: RULE_SOFT }}>
+        {v.measurements.slice(0, 3).map((m) => (
+          <div key={m.label} style={{ padding: '12px 8px 0 0' }}>
+            <div style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>{m.label}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, color: INK, marginTop: 4 }}>{m.value}</div>
+            <div style={{ fontSize: 10.5, color: m.color, marginTop: 2 }}>{m.change}</div>
+          </div>
+        ))}
+      </div>
+      {stale !== null && stale > 7 && (
+        <div style={{ fontSize: 11.5, color: AMBER, marginTop: 12 }}>Last weigh-in {stale} days ago — step on the scale to refresh this.</div>
+      )}
+    </div>
+  );
+}
+
+/** New bests from the last fortnight, loud enough to notice. */
+export function PrBanner({ v }: { v: TrainingVals }) {
+  const prs = v.strength.recentPrs;
+  if (!prs.length) return null;
+  const fresh = prs.filter((p) => p.daysAgo <= 2);
+  return (
+    <section className="tr-pr-banner" aria-label="New personal records">
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+          <span aria-hidden="true" style={{ fontSize: 18 }}>🏆</span>
+          <span style={display(22)}>
+            {fresh.length ? `${fresh.length} new PR${fresh.length === 1 ? '' : 's'}!` : `${prs.length} PR${prs.length === 1 ? '' : 's'} in the last fortnight`}
+          </span>
+        </div>
+        <span style={{ fontSize: 11, color: MUTED }}>A PR beats every earlier session of that lift</span>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+        {prs.slice(0, 6).map((p) => (
+          <button key={`${p.key}${p.date}`} type="button" onClick={p.select} className="tr-pr-chip">
+            <span style={{ display: 'block', fontSize: 13, color: INK }}>{p.exercise}</span>
+            <span style={{ display: 'block', fontSize: 12, color: PINK, marginTop: 3 }}>
+              {nf(p.topKg, p.topKg % 1 ? 1 : 0)} kg × {p.topReps} · +{nf(p.gain, 1)} kg est. 1RM
+            </span>
+            <span style={{ display: 'block', fontSize: 10.5, color: MUTED, marginTop: 2 }}>{dateLabel(p.date)}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ── Head to head over the fortnight ───────────────────────────────────── */
+
+export function VersusCharts({ v }: { v: TrainingVals }) {
+  const vs = v.versus;
+  const [hover, setHover] = useState<string | null>(null);
+  if (!vs.ok) return null;
+  const row = vs.rows.find((r) => r.id === v.versusMetric) ?? vs.rows[0];
+  const fmtV = (x: number | null, r = row) => (x === null ? '—' : `${nf(x, r.decimals)}${r.unit === 'h' ? ' h' : r.unit === 'g' ? ' g' : ''}`);
+
+  // Paired bars, one pair per day.
+  const W = 680, H = 250, L = 48, R = 12, T = 14, B = 30;
+  const vals = row.days.flatMap((d) => [d.you, d.them]).filter((x): x is number => x !== null);
+  const lo = Math.min(0, ...vals), hi = Math.max(1, ...vals);
+  const yt = ticks(lo, hi, 4);
+  const y0 = Math.min(lo, yt[0]), y1 = Math.max(hi, yt[yt.length - 1]);
+  const sy = (y: number) => T + (1 - (y - y0) / ((y1 - y0) || 1)) * (H - T - B);
+  const slot = (W - L - R) / Math.max(1, row.days.length);
+  const bw = Math.max(3, Math.min(14, slot * 0.34));
+  const hd = row.days.find((d) => d.date === hover) ?? null;
+
+  // The step race.
+  const RW = 680, RH = 190, RL = 52, RB = 26;
+  const raceMax = Math.max(1, ...vs.race.flatMap((d) => [d.you ?? 0, d.them ?? 0]));
+  const rx = (i: number) => RL + (vs.race.length <= 1 ? (RW - RL - 12) / 2 : (i / (vs.race.length - 1)) * (RW - RL - 12));
+  const ry = (y: number) => 12 + (1 - y / raceMax) * (RH - 12 - RB);
+  const line = (k: 'you' | 'them') => vs.race.map((d, i) => (d[k] === null ? null : `${rx(i)},${ry(d[k] as number)}`)).filter(Boolean).join(' ');
+  const raceLast = vs.race[vs.race.length - 1];
+  const rt = ticks(0, raceMax, 3);
+
+  const who = (l: 'you' | 'them' | null) => (l === 'you' ? vs.youName : l === 'them' ? vs.themName : null);
+
+  return (
+    <>
+      <section style={{ marginTop: 56 }}>
+        <Heading title="The fortnight side by side" aside={`${row.days.length} days`} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginTop: 16 }}>
+          <Chips label="Measure" items={vs.rows.map((r) => ({ label: r.label, active: r.id === row.id, go: () => v.setVersusMetric(r.id) }))} />
+          <span style={{ display: 'flex', gap: 14, fontSize: 12, color: SOFT }}>
+            <span><span style={{ display: 'inline-block', width: 9, height: 9, background: PLUM, marginRight: 6 }} />{vs.youName}</span>
+            <span><span style={{ display: 'inline-block', width: 9, height: 9, background: PINK, marginRight: 6 }} />{vs.themName}</span>
+          </span>
+        </div>
+
+        <div style={{ ...card, marginTop: 16, padding: '22px 24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+            <Stat label={`${vs.youName} average`} value={fmtV(row.youAvg)} color={PLUM} />
+            <Stat label={`${vs.themName} average`} value={fmtV(row.themAvg)} color={PINK} />
+            <Stat
+              label="Days won"
+              value={row.better === null ? '—' : `${row.youWins} – ${row.themWins}`}
+              sub={row.better === null ? 'No winner: more is not better here' : row.leader ? `${who(row.leader)} leads on average` : 'Level'}
+              color={row.leader === 'you' ? PLUM : row.leader === 'them' ? PINK : INK}
+            />
+          </div>
+
+          <div style={{ position: 'relative', marginTop: 10 }}>
+            <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img"
+              aria-label={`${row.label} each day for ${vs.youName} and ${vs.themName}`}>
+              {yt.map((t) => (
+                <g key={t}>
+                  <line x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} stroke={t === 0 ? AXIS : GRID} strokeWidth={t === 0 ? 0.75 : 0.5} />
+                  <text x={L - 8} y={sy(t) + 3.5} textAnchor="end" fontSize={10} fill={MUTED}>{nf(t, decimalsFor(yt))}</text>
+                </g>
+              ))}
+              {row.youAvg !== null && <line x1={L} x2={W - R} y1={sy(row.youAvg)} y2={sy(row.youAvg)} stroke={PLUM} strokeWidth={1} strokeDasharray="4 4" />}
+              {row.themAvg !== null && <line x1={L} x2={W - R} y1={sy(row.themAvg)} y2={sy(row.themAvg)} stroke={PINK} strokeWidth={1} strokeDasharray="4 4" />}
+              {row.days.map((d, i) => {
+                const cx = L + slot * (i + 0.5);
+                const bar = (val: number | null, x: number, fill: string) => val === null ? null : (
+                  <rect x={x} width={bw} y={Math.min(sy(val), sy(0))} height={Math.max(1, Math.abs(sy(val) - sy(0)))} fill={fill} />
+                );
+                return (
+                  <g key={d.date} onMouseEnter={() => setHover(d.date)} onMouseLeave={() => setHover(null)} style={{ cursor: 'default' }}>
+                    <rect x={cx - slot / 2} y={T} width={slot} height={H - T - B} fill={hover === d.date ? 'var(--tr-tint)' : 'transparent'} />
+                    {bar(d.you, cx - bw - 1, PLUM)}
+                    {bar(d.them, cx + 1, PINK)}
+                    {d.winner && <circle cx={cx} cy={H - B + 6} r={2.5} fill={d.winner === 'you' ? PLUM : PINK} />}
+                    <text x={cx} y={H - 6} textAnchor="middle" fontSize={9.5} fill={MUTED}>{d.label}</text>
+                  </g>
+                );
+              })}
+            </svg>
+            {hd && (
+              <div style={{
+                position: 'absolute', pointerEvents: 'none', top: 8,
+                left: `${((L + slot * (row.days.indexOf(hd) + 0.5)) / W) * 100}%`,
+                transform: `translateX(${row.days.indexOf(hd) > row.days.length / 2 ? 'calc(-100% - 14px)' : '14px'})`,
+                background: PAPER, border: RULE, padding: '7px 10px', fontSize: 11.5, color: INK, whiteSpace: 'nowrap',
+              }}>
+                <div style={{ color: MUTED }}>{dateLabel(hd.date)}</div>
+                <div><span style={{ color: PLUM }}>{vs.youName} {fmtV(hd.you)}</span> · <span style={{ color: PINK }}>{vs.themName} {fmtV(hd.them)}</span></div>
+              </div>
+            )}
+          </div>
+          <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>
+            Dashed lines are each fortnight average; the dot under a day marks who won it.{row.id === 'net' ? ' Below zero is a deficit.' : ''}
+          </div>
+        </div>
+      </section>
+
+      <section className="training-pair" style={{ marginTop: 28, display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr)', gap: 28, alignItems: 'start' }}>
+        <div style={{ ...card, padding: '22px 24px' }}>
+          <div style={eyebrow}>Step race · this week</div>
+          {raceLast && (
+            <div style={{ ...display(22), marginTop: 10 }}>
+              {(raceLast.you ?? 0) === (raceLast.them ?? 0) ? 'Dead level'
+                : `${(raceLast.you ?? 0) > (raceLast.them ?? 0) ? vs.youName : vs.themName} ahead by ${nf(Math.abs((raceLast.you ?? 0) - (raceLast.them ?? 0)))}`}
+            </div>
+          )}
+          <svg viewBox={`0 0 ${RW} ${RH}`} style={{ width: '100%', height: 'auto', display: 'block', marginTop: 12 }} role="img"
+            aria-label="Cumulative steps this week for both of you">
+            {rt.map((t) => (
+              <g key={t}>
+                <line x1={RL} x2={RW - 12} y1={ry(t)} y2={ry(t)} stroke={GRID} strokeWidth={0.5} />
+                <text x={RL - 8} y={ry(t) + 3.5} textAnchor="end" fontSize={10} fill={MUTED}>{t >= 1000 ? `${nf(t / 1000)}k` : nf(t)}</text>
+              </g>
+            ))}
+            {vs.race.map((d, i) => <text key={d.date} x={rx(i)} y={RH - 6} textAnchor="middle" fontSize={10} fill={MUTED}>{d.label}</text>)}
+            <polyline points={line('them')} fill="none" stroke={PINK} strokeWidth={2} />
+            <polyline points={line('you')} fill="none" stroke={PLUM} strokeWidth={2} />
+            {vs.race.map((d, i) => (
+              <g key={d.date}>
+                {d.them !== null && <circle cx={rx(i)} cy={ry(d.them)} r={3} fill={PINK} />}
+                {d.you !== null && <circle cx={rx(i)} cy={ry(d.you)} r={3} fill={PLUM} />}
+              </g>
+            ))}
+          </svg>
+        </div>
+
+        <div style={{ ...card, padding: '22px 24px' }}>
+          <div style={eyebrow}>Who leads what · 14-day averages</div>
+          <div style={{ marginTop: 10 }}>
+            {vs.rows.map((r) => {
+              const total = (r.youAvg ?? 0) + (r.themAvg ?? 0);
+              const youShare = r.id === 'net' || !total ? 50 : ((r.youAvg ?? 0) / total) * 100;
+              return (
+                <button key={r.id} type="button" onClick={() => v.setVersusMetric(r.id)} className="hv-row"
+                  style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'block', width: '100%', padding: '11px 6px', borderBottom: RULE_SOFT, background: r.id === row.id ? TINT : 'transparent' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12.5 }}>
+                    <span style={{ color: PLUM }}>{fmtV(r.youAvg, r)}</span>
+                    <span style={{ color: INK }}>
+                      {r.label}{r.leader && <span style={{ color: r.leader === 'you' ? PLUM : PINK }}> · {who(r.leader)}</span>}
+                    </span>
+                    <span style={{ color: PINK }}>{fmtV(r.themAvg, r)}</span>
+                  </div>
+                  {r.id !== 'net' && total > 0 && (
+                    <div style={{ display: 'flex', height: 5, marginTop: 7, background: 'var(--tr-track)' }}>
+                      <div style={{ width: `${youShare}%`, background: PLUM }} />
+                      <div style={{ flex: 1, background: PINK }} />
+                    </div>
+                  )}
+                  {r.better !== null && (
+                    <div style={{ fontSize: 10.5, color: MUTED, marginTop: 5, textAlign: 'center' }}>days won {r.youWins} – {r.themWins}</div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

@@ -334,12 +334,14 @@ export type LiftStatus = 'progressing' | 'stalled' | 'resting' | 'new';
 export type LiftTrend = {
   key: string;
   exercise: string;
-  sessions: Array<{ date: string; e1rm: number; topKg: number; topReps: number; volume: number }>;
+  sessions: Array<{ date: string; e1rm: number; topKg: number; topReps: number; volume: number; pr: boolean; gain: number }>;
   bestE1rm: number;
   bestDate: string;
   latestE1rm: number;
   lastDate: string;
   change4w: number | null;
+  /** The most recent session that set a new best, if it was in the last fortnight. */
+  recentPr: { date: string; topKg: number; topReps: number; e1rm: number; gain: number } | null;
   status: LiftStatus;
   why: string;
   next: string;
@@ -371,7 +373,15 @@ export function liftTrends(lifts: Lift[], today: string): LiftTrend[] {
         topReps: top?.reps ?? 0,
         volume: ls.reduce((a, l) => a + l.volumeKg, 0),
       };
-    }).sort((a, b) => a.date.localeCompare(b.date));
+    }).sort((a, b) => a.date.localeCompare(b.date)).map((x) => ({ ...x, pr: false, gain: 0 }));
+
+    // A PR beats every earlier session of the same lift. The first log has nothing to beat.
+    let running = 0;
+    sessions.forEach((x, i) => {
+      if (i > 0 && x.e1rm > running + 0.05) { x.pr = true; x.gain = x.e1rm - running; }
+      running = Math.max(running, x.e1rm);
+    });
+    const lastPr = [...sessions].reverse().find((x) => x.pr) ?? null;
 
     const best = sessions.reduce((a, b) => (b.e1rm > a.e1rm ? b : a));
     const last = sessions[sessions.length - 1];
@@ -410,6 +420,9 @@ export function liftTrends(lifts: Lift[], today: string): LiftTrend[] {
     out.push({
       key, exercise: name, sessions, bestE1rm: best.e1rm, bestDate: best.date,
       latestE1rm: last.e1rm, lastDate: last.date, change4w, status, why, next,
+      recentPr: lastPr && ago(lastPr.date) <= 14
+        ? { date: lastPr.date, topKg: lastPr.topKg, topReps: lastPr.topReps, e1rm: lastPr.e1rm, gain: lastPr.gain }
+        : null,
     });
   }
   const order: Record<LiftStatus, number> = { stalled: 0, progressing: 1, new: 2, resting: 3 };

@@ -31,6 +31,7 @@ import { deriveHeadToHead } from './headToHead';
 import type { PeerData } from './peerData';
 import type { BriefData } from './briefData';
 import { adaptiveTargets } from './adaptive';
+import { buildVersus, type VersusMetric } from './versus';
 import {
   MEASURES, compare, dailyTable, forecast as forecastWeight, liftTrends, measureOf, shiftDay, type MeasureId,
 } from './explore';
@@ -137,6 +138,8 @@ export type TrainingState = {
   fcSteps: number;
   /** Strength: the lift opened in full, by its lowercased name. */
   liftKey: string | null;
+  /** Head to head: the measure drawn across the fortnight. */
+  versusMetric: VersusMetric;
 };
 
 export type SetState = (
@@ -173,6 +176,7 @@ export const INITIAL_STATE: TrainingState = {
   fcKcal: 0,
   fcSteps: 0,
   liftKey: null,
+  versusMetric: 'steps',
 };
 
 /* ── formatting ──────────────────────────────────────────────────────────── */
@@ -797,6 +801,24 @@ export function deriveVals(
       : `Last logged — ${fmtDate(nutritionDay.date)}`
     : 'Nothing logged yet';
 
+  // The same day as a pie: where the calories came from, against the day's target.
+  const macroPie = (() => {
+    const n = nutritionDay?.nutrition;
+    if (!n || !(n.dietaryEnergyKcal ?? 0)) return null;
+    const parts = ([
+      ['Protein', n.proteinG, 4, proteinTarget],
+      ['Carbs', n.carbsG, 4, Math.round((TARGETS.calorieTarget * 0.4) / 4)],
+      ['Fat', n.fatG, 9, Math.round((TARGETS.calorieTarget * 0.3) / 9)],
+    ] as const).map(([label, g, per, target]) => ({ label, g: g ?? 0, kcal: (g ?? 0) * per, target }));
+    return {
+      kcal: Math.round(n.dietaryEnergyKcal ?? 0),
+      target: TARGETS.calorieTarget,
+      parts,
+      fibre: n.fiberG ?? null,
+      water: n.waterMl ? n.waterMl / 1000 : null,
+    };
+  })();
+
   // The 28-day calorie chart, plotted against the target line at mid-height.
   const calWindow = src.days.slice(-28);
   const calBars = calWindow.map((d, i) => {
@@ -1395,19 +1417,19 @@ export function deriveVals(
       key: 'heaviest', kind: 'Heaviest weight',
       name: allPrLifts[0]?.exercise ?? 'Nothing logged',
       value: allPrLifts[0] ? `${nf(allPrLifts[0].topSetKg, allPrLifts[0].topSetKg % 1 ? 1 : 0)} kg` : DASH,
-      date: allPrLifts[0] ? fmtDate(allPrLifts[0].performedOn, true) : 'Log a lift to fill this in',
+      date: allPrLifts[0] ? fmtDate(allPrLifts[0].performedOn, true) : 'Fills in once Everfit syncs a session',
     },
     {
       key: 'e1rm', kind: 'Highest est. 1RM',
       name: bestE1rm?.exercise ?? 'Nothing logged',
       value: bestE1rm ? `${nf(bestE1rm.e1rmKg, 1)} kg` : DASH,
-      date: bestE1rm ? fmtDate(bestE1rm.performedOn, true) : 'Log a lift to fill this in',
+      date: bestE1rm ? fmtDate(bestE1rm.performedOn, true) : 'Fills in once Everfit syncs a session',
     },
     {
       key: 'reps', kind: 'Most reps',
       name: mostReps?.l.exercise ?? 'Nothing logged',
       value: mostReps ? `${mostReps.s.reps} @ ${nf(mostReps.s.weightKg, mostReps.s.weightKg % 1 ? 1 : 0)} kg` : DASH,
-      date: mostReps ? fmtDate(mostReps.l.performedOn, true) : 'Log a lift to fill this in',
+      date: mostReps ? fmtDate(mostReps.l.performedOn, true) : 'Fills in once Everfit syncs a session',
     },
     {
       key: 'distance', kind: 'Longest distance',
@@ -2340,6 +2362,10 @@ export function deriveVals(
 
   /* the opened day -------------------------------------------------------- */
 
+  // Every lift's trend, worked out once: Strength, the PR banner and the day panel all read it.
+  const trends = liftTrends(live.lifts ?? [], todayISO());
+  const prDays = new Set(trends.flatMap((t) => t.sessions.filter((x) => x.pr).map((x) => `${t.key}|${x.date}`)));
+
   const dayDetail = (() => {
     const date = st.selectedDay;
     if (!date) return null;
@@ -2389,6 +2415,7 @@ export function deriveVals(
       name: l.exercise,
       sets: l.sets.map((x) => `${nf(x.weightKg, x.weightKg % 1 ? 1 : 0)} × ${x.reps}`),
       volume: `${nf(Math.round(l.volumeKg))} kg`,
+      pr: prDays.has(`${l.exercise.trim().toLowerCase()}|${date}`),
     }));
     const go = (d: string) => set({ selectedDay: d, calendarMonth: d.slice(0, 7) });
 
@@ -2581,7 +2608,7 @@ export function deriveVals(
       `${greeting}, ${props.operatorName}`,
       hasAny
         ? 'Six dimensions, one score, all of it from what you have logged.'
-        : 'Nothing has synced yet. Connect Apple Health or log a lift and this fills in.',
+        : 'Nothing has synced yet. Connect Apple Health or sync Everfit and this fills in.',
     ],
     'Head to head': [
       'Head to head',
@@ -2705,6 +2732,11 @@ export function deriveVals(
   });
   const goalForecast = {
     ...fc,
+    journey: { startKg: JOURNEY.startKg, startDate: JOURNEY.startDate },
+    lastWeighIn: fc.history.length ? fc.history[fc.history.length - 1] : null,
+    staleDays: fc.history.length
+      ? Math.round((Date.parse(`${todayKey}T00:00:00Z`) - Date.parse(`${fc.history[fc.history.length - 1].date}T00:00:00Z`)) / 86_400_000)
+      : null,
     kcal: st.fcKcal,
     steps: st.fcSteps,
     setKcal: (v: number) => set({ fcKcal: v }),
@@ -2713,7 +2745,6 @@ export function deriveVals(
     openDay,
   };
 
-  const trends = liftTrends(live.lifts ?? [], todayKey);
   const openLift = trends.find((t) => t.key === st.liftKey) ?? trends[0] ?? null;
   const strength = {
     trends: trends.map((t) => ({
@@ -2722,6 +2753,14 @@ export function deriveVals(
       select: () => set({ liftKey: t.key }),
     })),
     open: openLift,
+    recentPrs: trends
+      .filter((t) => t.recentPr)
+      .map((t) => ({
+        key: t.key, exercise: t.exercise, ...t.recentPr!,
+        daysAgo: Math.round((Date.parse(`${todayKey}T00:00:00Z`) - Date.parse(`${t.recentPr!.date}T00:00:00Z`)) / 86_400_000),
+        select: () => set({ screen: 'Strength', liftKey: t.key }),
+      }))
+      .sort((a, b) => b.date.localeCompare(a.date)),
     counts: {
       progressing: trends.filter((t) => t.status === 'progressing').length,
       stalled: trends.filter((t) => t.status === 'stalled').length,
@@ -3056,6 +3095,11 @@ export function deriveVals(
     ribbon,
     calendar,
     dayDetail,
+    macroPie,
+    versus: buildVersus(peer.you, peer.them),
+    versusMetric: st.versusMetric,
+    setVersusMetric: (m: VersusMetric) => set({ versusMetric: m }),
+    openForecast: () => set({ screen: 'Forecast' }),
     comparison,
     goalForecast,
     strength,

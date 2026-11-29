@@ -1,18 +1,19 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { TrainingVals } from './logic';
 import {
-  AMBER, AVATAR, BLUE, BLUE_LINE, BLUE_SOFT, CARD, GREEN, INK, LILAC_HAZE, MUTED, ON_ACCENT, PAPER,
+  AMBER, BLUE, BLUE_LINE, BLUE_SOFT, CARD, GREEN, INK, MUTED, ON_ACCENT, PAPER,
   PINK, PINK_DEEP, PINK_FILL, PINK_LINE, PINK_SOFT, PLUM, PLUM_FILL, PLUM_FILL_FAINT,
-  PLUM_MID, PLUM_SOFT, ROSE, RULE, RULE_SOFT, SIDEBAR,
+  PLUM_MID, PLUM_SOFT, ROSE, RULE, RULE_SOFT,
   SOFT, SPARK, TINT, TRACK, TRACK_PREV,
 } from './palette';
 import { BarSeries, Figure, LineSeries, Sparkline } from './charts';
 import MuscleMapPanel from './MuscleMapPanel';
-import ThemeToggle from './ThemeToggle';
-import { CompareScreen, DayPanel, ForecastScreen, StrengthScreen } from './ExplorePanels';
+import OperatorFrame, { PAGE_LINKS, type SideItem } from './OperatorFrame';
+import {
+  BodyCard, CompareScreen, DayPanel, ForecastScreen, MacroPieCard, PrBanner, StrengthScreen, VersusCharts,
+} from './ExplorePanels';
 import { TAGS } from './palette';
 
 /**
@@ -489,159 +490,14 @@ function Empty({ title, note }: { title: string; note: string }) {
   );
 }
 
-/** Remembers whether the sidebar is hidden, on this device only. */
-const SIDEBAR_KEY = 'operator-training-sidebar';
-
-function useSidebarHidden(): [boolean, (hidden: boolean) => void] {
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => {
-    // localStorage is only readable after mount.
-    try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHidden(window.localStorage.getItem(SIDEBAR_KEY) === 'hidden');
-    } catch {
-      // Blocked storage: the sidebar just starts open.
-    }
-  }, []);
-  const set = (next: boolean) => {
-    setHidden(next);
-    try {
-      if (next) window.localStorage.setItem(SIDEBAR_KEY, 'hidden');
-      else window.localStorage.removeItem(SIDEBAR_KEY);
-    } catch {
-      // Private mode: the choice still holds for this visit.
-    }
-  };
-  return [hidden, set];
-}
-
-/** Two stacked bars and a side panel: reads as "sidebar". */
-function SidebarIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" />
-      <path d="M6 2.5v11" stroke="currentColor" />
-    </svg>
-  );
-}
-
 export default function TrainingView({ v }: { v: TrainingVals }) {
-  const [sidebarHidden, setSidebarHidden] = useSidebarHidden();
+  const items: SideItem[] = [
+    ...v.nav.map((item) => ({ key: item.label, label: item.label, mark: item.numeral, active: item.active, onClick: item.go })),
+    { key: 'Settings', label: 'Settings', mark: '⚙', active: v.settingsNav.active, onClick: v.settingsNav.go },
+    ...PAGE_LINKS('training'),
+  ];
   return (
-    <div
-      className="training-grid"
-      data-sidebar={sidebarHidden ? 'hidden' : 'shown'}
-      style={{ display: 'grid', gridTemplateColumns: '252px 1fr', minHeight: '100vh', background: PAPER }}
-    >
-      {sidebarHidden && (
-        <button
-          type="button"
-          className="tr-sidebar-show hv-tab"
-          onClick={() => setSidebarHidden(false)}
-          aria-label="Show sidebar"
-          title="Show sidebar"
-        >
-          <SidebarIcon />
-          <span>Menu</span>
-        </button>
-      )}
-      <aside
-        id="training-sidebar"
-        hidden={sidebarHidden}
-        className="training-aside"
-        style={{
-          borderRight: RULE, background: SIDEBAR, padding: '40px 0 28px',
-          position: 'sticky', top: 0, height: '100vh', display: 'flex', flexDirection: 'column',
-        }}
-      >
-        <div className="training-brand" style={{ padding: '0 28px 32px', position: 'relative' }}>
-          <Eyebrow>The Nurse Lab</Eyebrow>
-          <div style={{ ...display(24), marginTop: 6 }}>Training</div>
-          <button
-            type="button"
-            className="tr-sidebar-hide hv-tab"
-            onClick={() => setSidebarHidden(true)}
-            aria-label="Hide sidebar"
-            aria-controls="training-sidebar"
-            title="Hide sidebar"
-          >
-            <SidebarIcon />
-          </button>
-        </div>
-        <nav className="training-nav" style={{ display: 'flex', flexDirection: 'column', borderTop: RULE }}>
-          {v.nav.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={item.go}
-              aria-current={item.active ? 'page' : undefined}
-              className="hv-nav"
-              style={{
-                all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'baseline', gap: 12,
-                padding: '15px 28px', borderBottom: RULE_SOFT, fontSize: 14,
-                fontWeight: item.active ? 400 : 300,
-                color: item.active ? PLUM : SOFT,
-                background: item.active ? LILAC_HAZE : 'transparent',
-                transition: 'background 200ms cubic-bezier(0.4,0,0.2,1)',
-              }}
-            >
-              <span style={{ fontFamily: 'var(--font-display)', fontSize: 11, color: MUTED, minWidth: 18 }}>
-                {item.numeral}
-              </span>
-              <span>{item.label}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={v.settingsNav.go}
-            aria-current={v.settingsNav.active ? 'page' : undefined}
-            className="hv-nav"
-            style={{
-              all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'baseline', gap: 12,
-              padding: '15px 28px', borderBottom: RULE_SOFT, fontSize: 14,
-              fontWeight: v.settingsNav.active ? 400 : 300,
-              color: v.settingsNav.active ? PLUM : SOFT,
-            }}
-          >
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: 11, color: MUTED, minWidth: 18 }}>⚙</span>
-            <span>Settings</span>
-          </button>
-          <Link
-            href="/operator/nursing"
-            className="hv-nav tr-nav-link"
-            style={{ display: 'flex', alignItems: 'baseline', gap: 12, padding: '15px 28px', borderBottom: RULE_SOFT, fontSize: 14, fontWeight: 300, color: SOFT }}
-          >
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: 11, color: MUTED, minWidth: 18 }}>→</span>
-            <span>Nursing</span>
-          </Link>
-          <Link
-            href="/operator/study"
-            className="hv-nav tr-nav-link"
-            style={{ display: 'flex', alignItems: 'baseline', gap: 12, padding: '15px 28px', borderBottom: RULE_SOFT, fontSize: 14, fontWeight: 300, color: SOFT }}
-          >
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: 11, color: MUTED, minWidth: 18 }}>→</span>
-            <span>Study &amp; today</span>
-          </Link>
-        </nav>
-        <div className="training-aside-theme" style={{ marginTop: 'auto', padding: `20px ${CARD_PAD}px 0` }}>
-          <ThemeToggle />
-        </div>
-        <div className="training-aside-user" style={{ marginTop: 20, padding: CARD_PAD, borderTop: RULE }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{
-              width: 36, height: 36, borderRadius: '50%', background: AVATAR,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: 'var(--font-display)', fontSize: 15, color: INK,
-            }}>
-              {v.operatorInitial}
-            </div>
-            <div>
-              <div style={{ fontSize: 13, color: INK }}>{v.operatorName}</div>
-              <div style={{ fontSize: 11, color: MUTED }}>{v.operatorNote}</div>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <OperatorFrame title="Training" items={items} name={v.operatorName} note={v.operatorNote} initial={v.operatorInitial}>
 
       <main className="training-main" style={{ padding: `${PAGE_TOP}px ${PAGE_X}px 120px`, maxWidth: 1320, margin: '0 auto', width: '100%' }}>
         <header style={{
@@ -770,7 +626,7 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
           support training decisions; they are not a medical or dietary assessment.
         </footer>
       </main>
-    </div>
+    </OperatorFrame>
   );
 }
 
@@ -958,27 +814,12 @@ function Dashboard({ v }: { v: TrainingVals }) {
         </section>
       )}
 
-      <section className="training-pair" style={{ marginTop: SECTION_GAP, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: GRID_GAP }}>
-        <div style={{ ...card, padding: CARD_PAD }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-            <Eyebrow>{v.nutritionDayLabel}</Eyebrow>
-            <span style={{ fontSize: 11, color: MUTED }}>{v.nutritionTargetNote}</span>
-          </div>
-          <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {v.nutrition.map((n) => (
-              <div key={n.label}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-                  <span style={{ fontSize: 13, color: INK }}>{n.label}</span>
-                  <span style={{ fontSize: 12, color: SOFT }}>
-                    {n.text}<span style={{ color: n.statusColor, marginLeft: 8 }}>{n.status}</span>
-                  </span>
-                </div>
-                <Bar pct={n.pct} color={n.bar} />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div style={{ ...card, padding: CARD_PAD }}>
+      <PrBanner v={v} />
+
+      <section style={{ marginTop: 32, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: GRID_GAP, alignItems: 'start' }}>
+        <MacroPieCard v={v} />
+        <BodyCard v={v} />
+        <div style={{ ...card, padding: 28 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <Eyebrow>Recovery</Eyebrow>
             {v.recoveryNeedsAttention && <span style={{ fontSize: 11, color: AMBER }}>Needs attention</span>}
@@ -1634,6 +1475,8 @@ function HeadToHead({ v }: { v: TrainingVals }) {
         </p>
       </section>
 
+      <VersusCharts v={v} />
+
     </div>
   );
 }
@@ -1809,7 +1652,6 @@ function Workouts({ v }: { v: TrainingVals }) {
         )}
       </div>
 
-      <LiftForm lift={v.lift} />
     </div>
   );
 }
@@ -2962,131 +2804,6 @@ function SessionTrace({ s, onClose }: { s: TrainingVals['sessionView']; onClose:
         Close
       </button>
     </div>
-  );
-}
-
-/**
- * Logging a lift.
- *
- * The only thing on this dashboard that is typed rather than synced, because
- * Apple Health records that a session happened and never what was lifted in it.
- */
-function LiftForm({ lift }: { lift: TrainingVals['lift'] }) {
-  const [date, setDate] = useState(lift.today);
-  const [exercise, setExercise] = useState('');
-  const [sets, setSets] = useState<Array<{ reps: string; weight: string }>>([
-    { reps: '', weight: '' }, { reps: '', weight: '' }, { reps: '', weight: '' },
-  ]);
-  const [note, setNote] = useState('');
-  const [done, setDone] = useState(false);
-
-  const field: CSSProperties = {
-    fontFamily: 'var(--font-body)', fontWeight: 300, fontSize: 13,
-    padding: '9px 11px', border: RULE, background: CARD, color: INK,
-    outline: 'none', width: '100%', boxSizing: 'border-box',
-  };
-
-  const submit = async () => {
-    const parsed = sets
-      .map((s) => ({ reps: Number(s.reps) || 0, weightKg: Number(s.weight) || 0 }))
-      .filter((s) => s.reps > 0);
-    const ok = await lift.save({ performedOn: date, exercise, sets: parsed, note: note || null });
-    if (ok) {
-      setExercise('');
-      setSets([{ reps: '', weight: '' }, { reps: '', weight: '' }, { reps: '', weight: '' }]);
-      setNote('');
-      setDone(true);
-      window.setTimeout(() => setDone(false), 2600);
-    }
-  };
-
-  return (
-    <section style={{ marginTop: SECTION_GAP, padding: PANEL_PAD, border: RULE, background: CARD }}>
-      <SectionHeading title="Log a lift" aside="sets and load" />
-
-      <p style={{ fontSize: 12.5, color: SOFT, margin: '10px 0 22px', lineHeight: 1.7, maxWidth: '62ch' }}>
-        Everfit and Apple Health both record that a session happened; neither passes on
-        what was lifted in it. Typed here, it feeds the strength score, the volume totals
-        and the personal bests straight away.
-      </p>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: GRID_GAP, alignItems: 'start' }}>
-        <label style={{ display: 'block' }}>
-          <span style={eyebrow}>Movement</span>
-          <input
-            value={exercise}
-            onChange={(e) => setExercise(e.target.value)}
-            placeholder="Back squat"
-            style={{ ...field, marginTop: 8 }}
-          />
-        </label>
-        <label style={{ display: 'block' }}>
-          <span style={eyebrow}>Date</span>
-          <input type="date" value={date} max={lift.today}
-            onChange={(e) => setDate(e.target.value)} style={{ ...field, marginTop: 8 }} />
-        </label>
-      </div>
-
-      <div style={{ marginTop: 24 }}>
-        <span style={eyebrow}>Sets</span>
-        <div style={{ marginTop: 10 }}>
-          {sets.map((s, i) => (
-            <div key={i} style={{
-              display: 'grid', gridTemplateColumns: '28px 1fr 1fr', gap: 12,
-              alignItems: 'center', marginBottom: 8,
-            }}>
-              <span style={{ fontSize: 11, color: MUTED }}>{i + 1}</span>
-              <input
-                inputMode="numeric" value={s.reps} placeholder="reps"
-                onChange={(e) => setSets(sets.map((x, j) => (j === i ? { ...x, reps: e.target.value } : x)))}
-                style={field}
-              />
-              <input
-                inputMode="decimal" value={s.weight} placeholder="kg"
-                onChange={(e) => setSets(sets.map((x, j) => (j === i ? { ...x, weight: e.target.value } : x)))}
-                style={field}
-              />
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => setSets([...sets, { reps: '', weight: '' }])}
-          style={{
-            all: 'unset', cursor: 'pointer', fontSize: 11.5, color: PLUM,
-            letterSpacing: '0.06em', marginTop: 4,
-          }}
-        >
-          + another set
-        </button>
-      </div>
-
-      <label style={{ display: 'block', marginTop: 22 }}>
-        <span style={eyebrow}>Note</span>
-        <input value={note} onChange={(e) => setNote(e.target.value)}
-          placeholder="felt heavy, last set was a grind"
-          style={{ ...field, marginTop: 8 }} />
-      </label>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 26, flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          onClick={submit}
-          disabled={lift.saving}
-          style={{
-            all: 'unset', cursor: lift.saving ? 'default' : 'pointer',
-            padding: '11px 22px', background: lift.saving ? TRACK_PREV : PLUM,
-            color: ON_ACCENT, fontSize: 13, letterSpacing: '0.04em',
-            transition: 'background 200ms',
-          }}
-        >
-          {lift.saving ? 'Saving…' : 'Save the lift'}
-        </button>
-
-        {done && <span style={{ fontSize: 12.5, color: GREEN }}>Saved{lift.lastSaved ? ` — ${lift.lastSaved}` : ''}.</span>}
-        {lift.error && <span style={{ fontSize: 12.5, color: ROSE }}>{lift.error}</span>}
-      </div>
-    </section>
   );
 }
 

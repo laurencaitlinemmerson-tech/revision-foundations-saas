@@ -7,6 +7,8 @@ import ShiftLog from './ShiftLog';
 import { useNotionLive, type LiveState } from './useNotionLive';
 import '../../dashboard/dashboard-premium.css';
 import './nursing.css';
+import '../training/training.css';
+import OperatorFrame, { PAGE_LINKS, TRAINING_LINKS } from '../training/OperatorFrame';
 import {
   AS_OF, BANK, CASE_STUDY, DEADLINES, DEGREE, FEEDBACK, HOURS, NMC_HOURS, NOTION_URL, PLACEMENTS,
   PLACEMENT_GUIDES, PLACEMENT_NOTES, PLACEMENT_WHY, PLACEMENT_PREP, ROTA, Y1_SESSIONS_DONE, Y2_SESSIONS, YEARS,
@@ -149,12 +151,16 @@ export default function NursingClient() {
   const dateChip = today ? today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
 
   return (
-    <div className="dash-shell ns-page">
+    <div className="training-shell">
+    <OperatorFrame
+      title="Nursing"
+      items={[...TRAINING_LINKS, ...PAGE_LINKS('nursing')]}
+      name="Lauren"
+      note={`Year ${DEGREE.currentYear} of ${DEGREE.totalYears}`}
+      initial="L"
+    >
+    <main className="training-main dash-shell ns-page" style={{ minWidth: 0 }}>
       <div className="ns-container">
-        <nav className="ns-nav ns-nav-split" aria-label="Operator">
-          <Link href="/operator" className="ns-back"><span aria-hidden="true">&larr;</span> Training</Link>
-          <Link href="/operator/study" className="ns-back">Study &amp; today <span aria-hidden="true">&rarr;</span></Link>
-        </nav>
 
         {/* ── Hero ── */}
         <header className="ns-hero">
@@ -519,6 +525,8 @@ export default function NursingClient() {
           <a href={NOTION_URL} target="_blank" rel="noreferrer">Open in Notion →</a>
         </footer>
       </div>
+    </main>
+    </OperatorFrame>
     </div>
   );
 }
