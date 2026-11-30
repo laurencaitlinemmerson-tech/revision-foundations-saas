@@ -643,3 +643,21 @@
   .training-shell .tr-suggest-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 
+
+/* Calorie deficit: a row a day (or a month), the deficit drawn as a bar. */
+.training-shell .tr-deficit-rows { margin-top: 18px; border-top: 0.5px solid var(--rule); }
+.training-shell .tr-deficit-row {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.6fr);
+  gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 0.5px solid var(--rule-soft);
+  font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.training-shell .tr-deficit-head { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); padding: 8px 0; }
+.training-shell .tr-deficit-day { color: var(--ink); display: flex; flex-direction: column; }
+.training-shell .tr-deficit-note { font-size: 11px; color: var(--ink-mute); }
+.training-shell .tr-deficit-val { display: flex; align-items: center; gap: 8px; }
+.training-shell .tr-deficit-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--rule-soft); overflow: hidden; }
+.training-shell .tr-deficit-bar > span { display: block; height: 100%; border-radius: 3px; }
+@media (max-width: 600px) {
+  .training-shell .tr-deficit-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1fr); gap: 6px; font-size: 12px; }
+  .training-shell .tr-deficit-bar { display: none; }
+}

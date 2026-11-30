@@ -838,6 +838,61 @@ function Dashboard({ v }: { v: TrainingVals }) {
         </section>
       )}
 
+      {/* The calorie deficit follows the Day / Week / Month / Year buttons, so the
+          Today screen answers them too. */}
+      <section className="tr-deficit" aria-labelledby="tr-deficit-title" style={{ ...card, padding: 28, marginTop: 32 }}>
+        <Eyebrow><span id="tr-deficit-title">Calorie deficit · {v.deficit.periodLabel}</span></Eyebrow>
+        <div style={{ ...display(34), marginTop: 12, color: v.deficit.direction === 'surplus' ? ROSE : v.deficit.direction === 'deficit' ? GREEN : MUTED }}>
+          {v.deficit.totalLabel}
+        </div>
+        {v.deficit.kgLabel && <div style={{ fontSize: 13, color: SOFT, marginTop: 6 }}>{v.deficit.kgLabel}</div>}
+        {v.deficit.avgLabel && <div style={{ fontSize: 13, color: SOFT, marginTop: 2 }}>{v.deficit.avgLabel}</div>}
+        {v.deficit.sum && <p style={{ fontSize: 13, color: SOFT, lineHeight: 1.6, margin: '14px 0 0' }}>{v.deficit.sum}</p>}
+
+        {v.deficit.rows.length > 1 && (
+          <div className="tr-deficit-rows" role="table" aria-label="Deficit by day">
+            <div role="row" className="tr-deficit-row tr-deficit-head">
+              <span role="columnheader" />
+              <span role="columnheader">Eaten</span>
+              <span role="columnheader">Burned</span>
+              <span role="columnheader">Deficit</span>
+            </div>
+            {v.deficit.rows.map((r) => (
+              <div key={r.key} role="row" className="tr-deficit-row">
+                <span role="cell" className="tr-deficit-day">
+                  {r.label}
+                  {r.note && <span className="tr-deficit-note">{r.note}</span>}
+                </span>
+                <span role="cell">{r.eaten}</span>
+                <span role="cell">{r.burned}</span>
+                <span role="cell" className="tr-deficit-val">
+                  {r.deficit === null ? <span style={{ color: MUTED }}>—</span> : (
+                    <>
+                      <span className="tr-deficit-bar" aria-hidden="true">
+                        <span style={{
+                          width: `${Math.round((Math.abs(r.deficit) / v.deficit.scale) * 100)}%`,
+                          background: r.deficit >= 0 ? GREEN : ROSE,
+                        }} />
+                      </span>
+                      <span style={{ color: r.deficit >= 0 ? INK : ROSE }}>
+                        {r.deficit >= 0 ? '' : '+'}{Math.abs(Math.round(r.deficit)).toLocaleString('en-GB')}
+                      </span>
+                    </>
+                  )}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {v.deficit.sinceLabel && (
+          <p style={{ fontSize: 13, color: INK, lineHeight: 1.6, margin: '18px 0 0', paddingTop: 14, borderTop: RULE_SOFT }}>
+            {v.deficit.sinceLabel}
+          </p>
+        )}
+        {v.deficit.note && <p style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.5, margin: '10px 0 0' }}>{v.deficit.note}</p>}
+      </section>
+
       {/* The brief already decides what is worth saying about yesterday, so the
           dashboard surfaces that rather than forming a second opinion beside it. */}
       {v.brief.ok && (v.brief.cues.length > 0 || v.brief.staleNote) && (
