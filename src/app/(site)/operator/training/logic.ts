@@ -2,6 +2,7 @@ import type { HealthDay, LiveData, Lift, WeighIn, Workout } from '../daily-log/d
 import { MUSCLE_GROUPS, equipmentOf, muscleGroupOf, sessionNameFor, type MuscleGroup } from './exercises';
 import { buildMuscleMap } from './muscleMap';
 import { buildSuggestions, type SuggestInput } from './suggestions';
+import { buildDeficit, deficitDays } from './deficit';
 import {
   DAY, DIMENSIONS, baselineOf, breakdownOf, overallScore, partsFor, scoreAll, statsFor,
   type Baseline, type DimensionRow, type Sources,
@@ -3173,6 +3174,13 @@ export function deriveVals(
     muscleMap,
     /* what would help with the rest of today */
     suggestions: buildSuggestions(suggestInput),
+    /* the calorie deficit over the selected period, and since the start */
+    deficit: buildDeficit(
+      deficitDays(src.days, allWorkouts, adaptiveTargets(src).bmr || null, new Date()),
+      st.range,
+      nowWin,
+      rangeLabel,
+    ),
     // What the watch recorded around each lifting day, for the session tiles.
     sessionVitals: (() => {
       const out: Record<string, { min: number | null; kcal: number | null; hr: number | null }> = {};
