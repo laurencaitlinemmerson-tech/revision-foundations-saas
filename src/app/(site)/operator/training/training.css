@@ -631,6 +631,14 @@
    above the suggestion on phones. */
 .training-shell .tr-suggest-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: baseline; }
 .training-shell .tr-suggest .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.training-shell .tr-suggest-plan {
+  margin: 8px 0 2px; padding: 0 0 0 20px; list-style: decimal outside;
+  display: flex; flex-direction: column; gap: 5px;
+  font-size: 13px; line-height: 1.5; color: var(--ink-soft);
+}
+.training-shell .tr-suggest-plan li { display: list-item; }
+.training-shell .tr-suggest-plan li::marker { color: var(--ink-mute); font-size: 11px; }
+.training-shell .tr-suggest-plan strong { font-weight: 500; color: var(--ink); }
 @media (max-width: 600px) {
   .training-shell .tr-suggest-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }

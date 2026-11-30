@@ -3168,6 +3168,7 @@ export function deriveVals(
       isStrength: (w) => workoutKindOf(w) === 'strength',
       shifts: live.schedule?.upcoming ?? null,
       gaps: muscleMap.gaps,
+      history: muscleMap.history,
       proteinTarget,
     }),
     // What the watch recorded around each lifting day, for the session tiles.

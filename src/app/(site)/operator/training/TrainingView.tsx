@@ -816,7 +816,20 @@ function Dashboard({ v }: { v: TrainingVals }) {
                       {sg.tone === 'ease' && <span className="sr-only">Ease off: </span>}
                       {sg.text}
                     </span>
-                    <span style={{ display: 'block', fontSize: 12, color: MUTED, lineHeight: 1.5, marginTop: 2 }}>{sg.why}</span>
+                    {sg.plan && (
+                      <ol className="tr-suggest-plan">
+                        {sg.plan.map((line) => {
+                          // "Hip thrust: 4 × 8–10 …" reads best with the name picked out.
+                          const at = line.indexOf(': ');
+                          return (
+                            <li key={line}>
+                              {at > 0 ? <><strong>{line.slice(0, at)}</strong>{line.slice(at)}</> : line}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    )}
+                    <span style={{ display: 'block', fontSize: 12, color: MUTED, lineHeight: 1.5, marginTop: 4 }}>{sg.why}</span>
                   </span>
                 </span>
               </li>
