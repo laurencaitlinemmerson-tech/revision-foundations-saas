@@ -16,19 +16,36 @@ import type { Lift } from '../daily-log/data';
 export type MuscleKey =
   | 'chest' | 'deltsFront' | 'deltsSide' | 'deltsRear' | 'biceps' | 'triceps' | 'forearms'
   | 'lats' | 'midBack' | 'traps' | 'abs' | 'obliques' | 'lowerBack'
-  | 'glutes' | 'quads' | 'hamstrings' | 'adductors' | 'calves';
+  | 'glutesMax' | 'glutesMed' | 'glutesMin' | 'quads' | 'hamstrings' | 'adductors' | 'calves';
 
 export const MUSCLE_NAMES: Record<MuscleKey, string> = {
   chest: 'Chest', deltsFront: 'Front delts', deltsSide: 'Side delts', deltsRear: 'Rear delts',
   biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', lats: 'Lats', midBack: 'Mid back',
-  traps: 'Traps', abs: 'Abs', obliques: 'Obliques', lowerBack: 'Lower back', glutes: 'Glutes',
+  traps: 'Traps', abs: 'Abs', obliques: 'Obliques', lowerBack: 'Lower back',
+  glutesMax: 'Gluteus maximus', glutesMed: 'Gluteus medius', glutesMin: 'Gluteus minimus',
   quads: 'Quads', hamstrings: 'Hamstrings', adductors: 'Adductors', calves: 'Calves',
 };
 
 type Rule = { keys: string[]; primary: MuscleKey[]; secondary: MuscleKey[] };
 
+/**
+ * Rules are checked in order and the first match wins, so the specific names
+ * come before the general ones ("tricep kickback" before "kickback", "glute ham
+ * raise" before "glute", "side lying leg raise" before "leg raise").
+ *
+ * The glutes are split into their three muscles:
+ * - maximus: hip extension (thrusts, bridges, kickbacks, squats, deadlifts)
+ * - medius and minimus: hip abduction and keeping the pelvis level, so
+ *   abduction work, banded side work, and single-leg lifts
+ */
 const RULES: Rule[] = [
-  { keys: ['glute kickback', 'cable kickback', 'kick back', 'leg kickback', 'donkey kick'], primary: ['glutes'], secondary: ['hamstrings'] },
+  { keys: ['tricep kickback', 'triceps kickback', 'tricep kick back'], primary: ['triceps'], secondary: [] },
+  { keys: ['glute ham', 'ghr'], primary: ['hamstrings'], secondary: ['glutesMax', 'calves'] },
+  { keys: ['clam', 'fire hydrant', 'band walk', 'banded walk', 'lateral walk', 'monster walk', 'crab walk', 'side lying', 'side-lying'], primary: ['glutesMed', 'glutesMin'], secondary: [] },
+  { keys: ['abduct'], primary: ['glutesMed', 'glutesMin'], secondary: ['glutesMax'] },
+  { keys: ['glute kickback', 'cable kickback', 'kickback', 'kick back', 'donkey kick'], primary: ['glutesMax'], secondary: ['glutesMed', 'hamstrings'] },
+  { keys: ['swing', 'pull through', 'pull-through', 'pullthrough'], primary: ['glutesMax', 'hamstrings'], secondary: ['lowerBack'] },
+  { keys: ['farmer', 'carry', 'suitcase'], primary: ['forearms', 'traps'], secondary: ['obliques', 'abs'] },
   { keys: ['rear delt', 'reverse fly', 'rear fly', 'face pull'], primary: ['deltsRear'], secondary: ['midBack', 'traps'] },
   { keys: ['lateral raise', 'side raise'], primary: ['deltsSide'], secondary: ['traps'] },
   { keys: ['front raise'], primary: ['deltsFront'], secondary: [] },
@@ -37,25 +54,34 @@ const RULES: Rule[] = [
   { keys: ['pulldown', 'pull down', 'pull-up', 'pull up', 'pullup', 'chin'], primary: ['lats'], secondary: ['biceps', 'deltsRear', 'midBack', 'forearms'] },
   { keys: ['pullover'], primary: ['lats'], secondary: ['chest', 'triceps'] },
   { keys: ['row'], primary: ['midBack', 'lats'], secondary: ['biceps', 'deltsRear', 'traps', 'forearms'] },
-  { keys: ['hammer curl', 'reverse curl', 'wrist curl'], primary: ['forearms', 'biceps'], secondary: [] },
+  { keys: ['wrist curl'], primary: ['forearms'], secondary: [] },
+  { keys: ['hammer curl', 'reverse curl'], primary: ['forearms', 'biceps'], secondary: [] },
   { keys: ['leg curl', 'hamstring curl', 'nordic'], primary: ['hamstrings'], secondary: ['calves'] },
   { keys: ['bicep', 'biceps', 'curl'], primary: ['biceps'], secondary: ['forearms'] },
-  { keys: ['tricep', 'triceps', 'pushdown', 'push down', 'skull', 'kickback'], primary: ['triceps'], secondary: [] },
+  { keys: ['tricep', 'triceps', 'pushdown', 'push down', 'skull'], primary: ['triceps'], secondary: [] },
   { keys: ['dip'], primary: ['triceps', 'chest'], secondary: ['deltsFront'] },
   { keys: ['shoulder press', 'overhead press', 'ohp', 'military', 'arnold'], primary: ['deltsFront', 'deltsSide'], secondary: ['triceps', 'traps'] },
   { keys: ['bench', 'chest press', 'push up', 'push-up', 'pushup', 'pec', 'fly', 'flye', 'crossover'], primary: ['chest'], secondary: ['deltsFront', 'triceps'] },
-  { keys: ['romanian', 'rdl', 'stiff leg', 'good morning'], primary: ['hamstrings', 'glutes'], secondary: ['lowerBack'] },
-  { keys: ['deadlift'], primary: ['glutes', 'hamstrings', 'lowerBack'], secondary: ['traps', 'quads', 'forearms'] },
-  { keys: ['hip thrust', 'glute bridge', 'kickback', 'booty', 'glute'], primary: ['glutes'], secondary: ['hamstrings'] },
-  { keys: ['abduct', 'hip abduction'], primary: ['glutes'], secondary: [] },
+  { keys: ['romanian', 'rdl', 'stiff leg', 'good morning'], primary: ['hamstrings', 'glutesMax'], secondary: ['lowerBack'] },
+  { keys: ['deadlift'], primary: ['glutesMax', 'hamstrings', 'lowerBack'], secondary: ['traps', 'quads', 'forearms'] },
+  { keys: ['hip thrust', 'glute bridge', 'booty', 'glute'], primary: ['glutesMax'], secondary: ['glutesMed', 'hamstrings'] },
   { keys: ['adduct'], primary: ['adductors'], secondary: [] },
   { keys: ['leg extension'], primary: ['quads'], secondary: [] },
-  { keys: ['squat', 'leg press', 'hack', 'lunge', 'split squat', 'bulgarian', 'step up', 'step-up'], primary: ['quads', 'glutes'], secondary: ['hamstrings', 'adductors', 'calves'] },
   { keys: ['calf'], primary: ['calves'], secondary: [] },
-  { keys: ['back extension', 'hyperextension', 'superman'], primary: ['lowerBack'], secondary: ['glutes', 'hamstrings'] },
+  // Single-leg lifts make glute medius hold the pelvis level.
+  { keys: ['lunge', 'split squat', 'bulgarian', 'step up', 'step-up', 'pistol', 'single leg', 'single-leg'], primary: ['quads', 'glutesMax'], secondary: ['glutesMed', 'hamstrings', 'adductors'] },
+  { keys: ['squat', 'leg press', 'hack'], primary: ['quads', 'glutesMax'], secondary: ['adductors', 'hamstrings'] },
+  { keys: ['back extension', 'hyperextension', 'superman'], primary: ['lowerBack'], secondary: ['glutesMax', 'hamstrings'] },
   { keys: ['russian twist', 'woodchop', 'side plank', 'oblique', 'pallof'], primary: ['obliques'], secondary: ['abs'] },
   { keys: ['plank', 'crunch', 'sit up', 'sit-up', 'situp', 'leg raise', 'dead bug', 'deadbug', 'hollow', 'ab wheel', 'mountain climber'], primary: ['abs'], secondary: ['obliques'] },
 ];
+
+/** The rules as a readable list, for the "What each exercise works" reference. */
+export const EXERCISE_GUIDE = RULES.map((r) => ({
+  names: r.keys,
+  primary: r.primary.map((k) => MUSCLE_NAMES[k]),
+  secondary: r.secondary.map((k) => MUSCLE_NAMES[k]),
+}));
 
 /**
  * Keys match at the start of a word, so "chin" (chin-up) is not found inside
@@ -157,13 +183,14 @@ export const WEEKLY_SETS = { low: 10, high: 20 } as const;
 
 /** The muscles a balanced programme trains directly; the rest get enough indirect work. */
 export const MAJOR_MUSCLES: MuscleKey[] = [
-  'glutes', 'quads', 'hamstrings', 'chest', 'lats', 'midBack', 'deltsSide', 'deltsRear',
+  'glutesMax', 'glutesMed', 'quads', 'hamstrings', 'chest', 'lats', 'midBack', 'deltsSide', 'deltsRear',
   'biceps', 'triceps', 'calves', 'abs',
 ];
 
 /** Commonly available movements that train each major muscle, used only when the log has none. */
 const STARTER_MOVES: Record<MuscleKey, string[]> = {
-  glutes: ['Hip thrust'], quads: ['Leg press', 'Leg extension'], hamstrings: ['Seated leg curl', 'Romanian deadlift'],
+  glutesMax: ['Hip thrust', 'Glute bridge'], glutesMed: ['Hip abduction machine', 'Banded lateral walk'], glutesMin: [],
+  quads: ['Leg press', 'Leg extension'], hamstrings: ['Seated leg curl', 'Romanian deadlift'],
   chest: ['Chest press machine', 'Incline dumbbell press'], lats: ['Lat pulldown'], midBack: ['Seated cable row'],
   deltsSide: ['Cable lateral raise', 'Dumbbell lateral raise'], deltsRear: ['Rear delt fly machine'],
   biceps: ['Cable curl'], triceps: ['Rope pushdown'], calves: ['Standing calf raise'], abs: ['Cable crunch', 'Plank'],
@@ -197,7 +224,7 @@ function nextStep(sets: Lift['sets']): string | null {
 /** A day's name from the muscles it worked most, e.g. "Upper" or "Glutes & quads". */
 function sessionName(load: Record<MuscleKey, { primary: number; secondary: number }>): string {
   const upper: MuscleKey[] = ['chest', 'lats', 'midBack', 'deltsFront', 'deltsSide', 'deltsRear', 'biceps', 'triceps', 'traps'];
-  const lower: MuscleKey[] = ['glutes', 'quads', 'hamstrings', 'adductors', 'calves'];
+  const lower: MuscleKey[] = ['glutesMax', 'glutesMed', 'glutesMin', 'quads', 'hamstrings', 'adductors', 'calves'];
   const sum = (ks: MuscleKey[]) => ks.reduce((a, k) => a + load[k].primary, 0);
   const u = sum(upper);
   const l = sum(lower);

@@ -1,6 +1,7 @@
 import type { HealthDay, LiveData, Lift, WeighIn, Workout } from '../daily-log/data';
 import { MUSCLE_GROUPS, equipmentOf, muscleGroupOf, sessionNameFor, type MuscleGroup } from './exercises';
 import { buildMuscleMap } from './muscleMap';
+import { buildSuggestions } from './suggestions';
 import {
   DAY, DIMENSIONS, baselineOf, breakdownOf, overallScore, partsFor, scoreAll, statsFor,
   type Baseline, type DimensionRow, type Sources,
@@ -2770,6 +2771,8 @@ export function deriveVals(
     openDay,
   };
 
+  const muscleMap = buildMuscleMap(live.lifts ?? []);
+
   return {
     /* chrome */
     nav,
@@ -3155,7 +3158,19 @@ export function deriveVals(
     h2h,
 
     /* the latest lifting session, drawn on the body — every lift, not the focus filter */
-    muscleMap: buildMuscleMap(live.lifts ?? []),
+    muscleMap,
+    /* what would help with the rest of today */
+    suggestions: buildSuggestions({
+      now: new Date(),
+      days: live.days ?? [],
+      lifts: live.lifts ?? [],
+      workouts: allWorkouts,
+      isStrength: (w) => workoutKindOf(w) === 'strength',
+      shifts: live.schedule?.upcoming ?? null,
+      gaps: muscleMap.gaps,
+      history: muscleMap.history,
+      proteinTarget,
+    }),
     // What the watch recorded around each lifting day, for the session tiles.
     sessionVitals: (() => {
       const out: Record<string, { min: number | null; kcal: number | null; hr: number | null }> = {};

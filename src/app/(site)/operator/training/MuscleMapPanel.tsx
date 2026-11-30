@@ -4,7 +4,7 @@ import {
   useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode,
 } from 'react';
 import {
-  MAJOR_MUSCLES, MUSCLE_NAMES, WEEKLY_SETS,
+  EXERCISE_GUIDE, MAJOR_MUSCLES, MUSCLE_NAMES, WEEKLY_SETS,
   type LiftHistory, type MuscleBalance, type MuscleGap, type MuscleKey, type MuscleMap,
 } from './muscleMap';
 import {
@@ -130,11 +130,11 @@ const BACK: Shape[] = [
   ...both('forearms', 'M50,154 C48,166 47,182 48,198 L54,200 C55,186 58,170 61,155 C57,152 53,152 50,154 Z'),
   // Lower back: the erector columns either side of the spine.
   ...both('lowerBack', 'M93,140 C92,156 92,176 94,196 L99,196 L99,136 C97,136 95,137 93,140 Z'),
-  // Glutes, all three: medius at the top of the hip; minimus, which lies
-  // deep under medius, shown on the outer hip; maximus below.
-  ...both('glutes', 'M66,182 C72,176 82,176 90,182 C86,188 78,194 67,199 C64,194 64,188 66,182 Z'),
-  ...both('glutes', 'M64,200 C66,195 70,193 73,195 C70,202 68,211 68,221 C65,215 63,207 64,200 Z'),
-  ...both('glutes', 'M74,199 C80,194 88,190 98,192 C99,206 99,220 96,230 C88,234 76,232 70,224 C69,216 71,206 74,199 Z'),
+  // Glutes, each its own muscle: medius at the top of the hip; minimus, which
+  // lies deep under medius, shown on the outer hip; maximus below.
+  ...both('glutesMed', 'M66,182 C72,176 82,176 90,182 C86,188 78,194 67,199 C64,194 64,188 66,182 Z'),
+  ...both('glutesMin', 'M64,200 C66,195 70,193 73,195 C70,202 68,211 68,221 C65,215 63,207 64,200 Z'),
+  ...both('glutesMax', 'M74,199 C80,194 88,190 98,192 C99,206 99,220 96,230 C88,234 76,232 70,224 C69,216 71,206 74,199 Z'),
   // Hamstrings: biceps femoris on the outside, semitendinosus on the inside.
   ...both('hamstrings', 'M66,236 C64,260 68,284 76,304 L84,300 C82,276 80,254 80,236 Z'),
   ...both('hamstrings', 'M82,236 C84,258 86,280 86,302 L92,300 C95,276 97,254 97,238 Z'),
@@ -475,8 +475,64 @@ export default function MuscleMapPanel({ m, vitals = {}, prKeys, onOpenDay, chil
           )}
         </>
       )}
+      <ExerciseGuide />
       {children}
     </section>
+  );
+}
+
+const ACRONYMS = new Set(['rdl', 'ohp', 'ghr']);
+/** "pull-up", "pull up" and "pullup" read as one name; short forms stay in capitals. */
+const guideNames = (keys: string[]) => {
+  const seen = new Set<string>();
+  return keys.filter((k) => {
+    const flat = k.replace(/[\s-]/g, '');
+    if (seen.has(flat)) return false;
+    seen.add(flat);
+    return true;
+  }).map((k) => (ACRONYMS.has(k) ? k.toUpperCase() : k.charAt(0).toUpperCase() + k.slice(1)));
+};
+
+/**
+ * The matching rules written out, so it is clear which muscles each exercise
+ * counts towards. Generated from the same rules the map uses, so it can't drift.
+ */
+function ExerciseGuide() {
+  return (
+    <details className="tr-fold mm-guide" style={{ borderTop: RULE, marginTop: 24 }}>
+      <summary style={{
+        display: 'flex', alignItems: 'baseline', gap: 14, padding: '18px 0', cursor: 'pointer', listStyle: 'none',
+      }}>
+        <span className="tr-fold-mark" aria-hidden="true" style={{ fontSize: 14, color: MUTED, width: 12 }}>+</span>
+        <span style={{ fontSize: 15, color: INK }}>What each exercise works</span>
+      </summary>
+      <div className="tr-fold-body" style={{ paddingBottom: 24 }}>
+        <p className="mm-note" style={{ margin: '0 0 14px' }}>
+          The map reads the name you log. If it contains one of these words, each set counts 1 for the muscles
+          that do the work and half for the ones that help. The first match in this list wins.
+        </p>
+        <div role="table" aria-label="What each exercise works" style={{ borderTop: RULE_SOFT }}>
+          <div role="row" style={{
+            display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 12,
+            padding: '8px 0', borderBottom: RULE_SOFT, ...eyebrow,
+          }}>
+            <span role="columnheader">Exercise name contains</span>
+            <span role="columnheader">Does the work</span>
+            <span role="columnheader">Helps</span>
+          </div>
+          {EXERCISE_GUIDE.map((g) => (
+            <div key={g.names.join()} role="row" style={{
+              display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 12,
+              padding: '10px 0', borderBottom: RULE_SOFT, fontSize: 12.5, lineHeight: 1.5,
+            }}>
+              <span role="cell" style={{ color: INK }}>{guideNames(g.names).join(', ')}</span>
+              <span role="cell" style={{ color: PLUM }}>{g.primary.join(', ')}</span>
+              <span role="cell" style={{ color: SOFT }}>{g.secondary.join(', ') || '—'}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </details>
   );
 }
 
