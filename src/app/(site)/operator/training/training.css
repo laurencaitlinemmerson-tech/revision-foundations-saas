@@ -626,3 +626,11 @@
 .training-shell .ns-page .ns-fold { border: 0.5px solid var(--tr-rule) !important; border-radius: var(--tr-r-card); padding: 0 20px; margin-top: 10px; background: var(--tr-card); }
 .training-shell .ns-page .ns-fold:last-of-type { border-bottom: 0.5px solid var(--tr-rule) !important; }
 .training-shell [role="radiogroup"], .training-shell [role="tablist"] { border-radius: var(--tr-r-inner); overflow: hidden; }
+
+/* Suggestions for today: the area sits in its own column on wide screens and
+   above the suggestion on phones. */
+.training-shell .tr-suggest-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.training-shell .tr-suggest .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 600px) {
+  .training-shell .tr-suggest-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

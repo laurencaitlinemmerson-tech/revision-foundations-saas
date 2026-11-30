@@ -792,6 +792,39 @@ function Dashboard({ v }: { v: TrainingVals }) {
       {/* Today first: what to know, what was eaten, what was trained. Everything
           slower-moving is folded below and opens on demand, so the page reads
           as a briefing rather than a wall of panels. */}
+      {/* Forward-looking: what would help with the rest of today, from what today
+          has held so far. The brief below looks back at yesterday. */}
+      {v.suggestions.length > 0 && (
+        <section className="tr-suggest" aria-labelledby="tr-suggest-title" style={{ marginTop: 36, paddingBottom: 24, borderBottom: RULE }}>
+          <h2 id="tr-suggest-title" style={{ margin: 0, fontFamily: 'inherit', fontSize: 10, fontWeight: 400, letterSpacing: '0.2em', textTransform: 'uppercase', color: MUTED }}>
+            Suggestions for today
+          </h2>
+          <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {v.suggestions.map((sg) => (
+              <li key={sg.key} className="tr-suggest-row">
+                <span className="tr-suggest-area" style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTED }}>
+                  {sg.area}
+                </span>
+                <span style={{ display: 'flex', gap: 12, alignItems: 'baseline' }}>
+                  <span aria-hidden="true" style={{
+                    width: 6, height: 6, borderRadius: '50%', flexShrink: 0, marginTop: 6,
+                    background: sg.tone === 'done' ? GREEN : sg.tone === 'ease' ? AMBER : PLUM,
+                  }} />
+                  <span>
+                    <span style={{ display: 'block', fontSize: 14, color: INK, lineHeight: 1.55 }}>
+                      {sg.tone === 'done' && <span className="sr-only">Done: </span>}
+                      {sg.tone === 'ease' && <span className="sr-only">Ease off: </span>}
+                      {sg.text}
+                    </span>
+                    <span style={{ display: 'block', fontSize: 12, color: MUTED, lineHeight: 1.5, marginTop: 2 }}>{sg.why}</span>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* The brief already decides what is worth saying about yesterday, so the
           dashboard surfaces that rather than forming a second opinion beside it. */}
       {v.brief.ok && (v.brief.cues.length > 0 || v.brief.staleNote) && (
