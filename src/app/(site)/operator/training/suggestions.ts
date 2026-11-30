@@ -49,7 +49,93 @@ export type SuggestInput = {
   /** Every logged movement's top sets, by lower-cased name. */
   history: Record<string, LiftHistory>;
   proteinTarget: number;
+  /** A workout's display name, e.g. "Walking" or "Traditional Strength Training". */
+  nameOf: (w: Workout) => string;
 };
+
+/* so far today ------------------------------------------------------------- */
+
+export type TodayStat = {
+  key: string;
+  label: string;
+  value: string;
+  /** Against what, or what it is made of. */
+  detail: string;
+  /** Share of the day's target, 0–1, for a progress bar. Null where there is none. */
+  pct: number | null;
+};
+
+/**
+ * What today has already held, as the dashboard knows it right now. Only what
+ * was recorded is shown: a stat with nothing synced is left out, not zeroed.
+ */
+export function buildTodaySoFar(input: SuggestInput): TodayStat[] {
+  const { now, days, lifts, workouts, proteinTarget, nameOf } = input;
+  const today = iso(now);
+  const row = days.find((d) => d.date.slice(0, 10) === today) ?? null;
+  const stats: TodayStat[] = [];
+  const clamp = (n: number) => Math.max(0, Math.min(1, n));
+
+  const steps = row?.activity.steps ?? null;
+  if (steps !== null) {
+    stats.push({
+      key: 'steps', label: 'Steps', value: nf(steps),
+      detail: steps >= TARGETS.stepGoal ? `goal of ${nf(TARGETS.stepGoal)} done` : `of ${nf(TARGETS.stepGoal)}, ${nf(TARGETS.stepGoal - steps)} to go`,
+      pct: clamp(steps / TARGETS.stepGoal),
+    });
+  }
+
+  const kcal = row?.nutrition.dietaryEnergyKcal ?? 0;
+  if (kcal > 0) {
+    const p = Math.round(row?.nutrition.proteinG ?? 0);
+    stats.push({
+      key: 'food', label: 'Eaten', value: `${nf(kcal)} kcal`,
+      detail: `of ${nf(TARGETS.calorieTarget)} · protein ${p} of ${proteinTarget} g`,
+      pct: clamp(kcal / TARGETS.calorieTarget),
+    });
+  }
+
+  const active = row?.activity.activeEnergyKcal ?? null;
+  const exMin = row?.activity.exerciseMinutes ?? null;
+  if ((active ?? 0) > 0 || (exMin ?? 0) > 0) {
+    stats.push({
+      key: 'active', label: 'Burned', value: active ? `${nf(active)} kcal` : `${Math.round(exMin!)} min`,
+      detail: active && exMin !== null ? `active · ${Math.round(exMin)} of ${TARGETS.exerciseMinutesPerDay} exercise min` : 'active',
+      pct: exMin !== null ? clamp(exMin / TARGETS.exerciseMinutesPerDay) : null,
+    });
+  }
+
+  const done = workouts.filter((w) => iso(new Date(w.startedAt)) === today);
+  const liftsToday = lifts.filter((l) => l.performedOn.slice(0, 10) === today);
+  if (done.length || liftsToday.length) {
+    const parts = done.map((w) => `${nameOf(w)}${w.durationMin ? ` ${Math.round(w.durationMin)} min` : ''}`);
+    if (liftsToday.length) {
+      const sets = liftsToday.reduce((a, l) => a + l.sets.length, 0);
+      parts.push(`${liftsToday.length} lift${liftsToday.length === 1 ? '' : 's'}, ${sets} sets logged`);
+    }
+    stats.push({
+      key: 'workouts', label: 'Trained', value: `${done.length + (liftsToday.length && !done.length ? 1 : 0)} session${done.length > 1 ? 's' : ''}`,
+      detail: parts.join(' · '), pct: null,
+    });
+  }
+
+  const water = row?.nutrition.waterMl ?? 0;
+  if (water > 0) {
+    stats.push({
+      key: 'water', label: 'Water', value: `${(water / 1000).toFixed(1)} L`,
+      detail: `of ${TARGETS.waterTargetL} L`, pct: clamp(water / 1000 / TARGETS.waterTargetL),
+    });
+  }
+
+  const sleep = row?.sleep.totalMin ?? null;
+  if (sleep !== null && sleep >= 120) {
+    stats.push({
+      key: 'sleep', label: 'Slept', value: hm(sleep),
+      detail: `last night, of ${TARGETS.sleepTargetH}h`, pct: clamp(sleep / 60 / TARGETS.sleepTargetH),
+    });
+  }
+  return stats;
+}
 
 const MAX = 5;
 const DAY = 86_400_000;
@@ -379,26 +465,49 @@ export function buildSuggestions(input: SuggestInput): Suggestion[] {
 
   const steps = todayRow?.activity.steps ?? null;
   const goal = TARGETS.stepGoal;
+  const cardioToday = workouts.filter((w) => iso(new Date(w.startedAt)) === today && !isStrength(w) && (w.durationMin ?? 0) >= 10);
+  if (cardioToday.length) {
+    const mins = Math.round(cardioToday.reduce((a, w) => a + (w.durationMin ?? 0), 0));
+    const burned = Math.round(cardioToday.reduce((a, w) => a + (w.energyKcal ?? 0), 0));
+    out.push({
+      key: 'cardio-done', area: 'Move', tone: 'done',
+      text: `${cardioToday.map((w) => input.nameOf(w)).join(' and ')} done: ${mins} minutes${burned ? `, ${nf(burned)} kcal` : ''}. That counts.`,
+      why: 'Synced from your watch today.',
+    });
+  }
   if (steps !== null) {
+    const left = goal - steps;
+    // About 100 steps a minute at a brisk pace, rounded up to 5 minutes.
+    const walkMin = Math.max(5, Math.ceil(left / 100 / 5) * 5);
+    // Where a steady day would be by now, between 7am and 9pm.
+    const expected = goal * Math.min(1, Math.max(0, (hour - 7) / 14));
     if (steps >= goal) {
       out.push({
         key: 'steps-done', area: 'Move', tone: 'done',
-        text: 'Step goal done. Good work.',
-        why: `${nf(steps)} steps today.`,
+        text: `Step goal done: ${nf(steps)} steps. Good work.`,
+        why: `${nf(steps - goal)} over your ${nf(goal)} target.`,
       });
-    } else if (!shiftToday && hour >= 12) {
-      // Where a steady day would be by now, between 7am and 9pm.
-      const expected = goal * Math.min(1, Math.max(0, (hour - 7) / 14));
-      if (steps < expected * 0.8) {
-        const minutes = Math.ceil((goal - steps) / 100 / 5) * 5; // about 100 steps a minute at a brisk pace
-        out.push({
-          key: 'steps', area: 'Move', tone: easeOff ? 'ease' : 'do',
-          text: minutes <= 60
-            ? `Walk ${minutes} minutes at a brisk pace today. That takes you to ${nf(goal)} steps.`
-            : `Walk 30 minutes at a brisk pace today, or two 15-minute walks. That adds about 3,000 steps, taking you to ${nf(steps + 3000)}.`,
-          why: `${nf(steps)} steps so far; a steady day would be near ${nf(Math.round(expected / 100) * 100)} by now.`,
-        });
-      }
+    } else if (shiftToday) {
+      out.push({
+        key: 'steps', area: 'Move', tone: 'done',
+        text: `${nf(steps)} steps so far. Your shift will cover most of the rest, so no need to chase them.`,
+        why: `${nf(left)} to go to ${nf(goal)}.`,
+      });
+    } else if (hour >= 9) {
+      const behind = hour >= 12 && steps < expected * 0.8;
+      out.push({
+        key: 'steps', area: 'Move', tone: easeOff ? 'ease' : 'do',
+        text: behind
+          ? walkMin <= 60
+            ? `You’re at ${nf(steps)} steps, behind for this time of day. Walk ${walkMin} minutes at a brisk pace to reach ${nf(goal)}.`
+            : `You’re at ${nf(steps)} steps, behind for this time of day. Walk 30 minutes at a brisk pace now, or two 15s, and pick up the rest as you go.`
+          : hour >= 12
+            ? `You’re at ${nf(steps)} steps, on pace. A ${walkMin}-minute walk later finishes your ${nf(goal)}.`
+            : `You’re at ${nf(steps)} steps. Keep moving through the day; ${nf(left)} to go.`,
+        why: hour >= 12
+          ? `${nf(left)} to go; a steady day would be near ${nf(Math.round(expected / 100) * 100)} by now.`
+          : `${nf(left)} to go to ${nf(goal)}.`,
+      });
     }
   }
 
