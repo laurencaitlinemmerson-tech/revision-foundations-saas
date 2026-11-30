@@ -53,90 +53,6 @@ export type SuggestInput = {
   nameOf: (w: Workout) => string;
 };
 
-/* so far today ------------------------------------------------------------- */
-
-export type TodayStat = {
-  key: string;
-  label: string;
-  value: string;
-  /** Against what, or what it is made of. */
-  detail: string;
-  /** Share of the day's target, 0–1, for a progress bar. Null where there is none. */
-  pct: number | null;
-};
-
-/**
- * What today has already held, as the dashboard knows it right now. Only what
- * was recorded is shown: a stat with nothing synced is left out, not zeroed.
- */
-export function buildTodaySoFar(input: SuggestInput): TodayStat[] {
-  const { now, days, lifts, workouts, proteinTarget, nameOf } = input;
-  const today = iso(now);
-  const row = days.find((d) => d.date.slice(0, 10) === today) ?? null;
-  const stats: TodayStat[] = [];
-  const clamp = (n: number) => Math.max(0, Math.min(1, n));
-
-  const steps = row?.activity.steps ?? null;
-  if (steps !== null) {
-    stats.push({
-      key: 'steps', label: 'Steps', value: nf(steps),
-      detail: steps >= TARGETS.stepGoal ? `goal of ${nf(TARGETS.stepGoal)} done` : `of ${nf(TARGETS.stepGoal)}, ${nf(TARGETS.stepGoal - steps)} to go`,
-      pct: clamp(steps / TARGETS.stepGoal),
-    });
-  }
-
-  const kcal = row?.nutrition.dietaryEnergyKcal ?? 0;
-  if (kcal > 0) {
-    const p = Math.round(row?.nutrition.proteinG ?? 0);
-    stats.push({
-      key: 'food', label: 'Eaten', value: `${nf(kcal)} kcal`,
-      detail: `of ${nf(TARGETS.calorieTarget)} · protein ${p} of ${proteinTarget} g`,
-      pct: clamp(kcal / TARGETS.calorieTarget),
-    });
-  }
-
-  const active = row?.activity.activeEnergyKcal ?? null;
-  const exMin = row?.activity.exerciseMinutes ?? null;
-  if ((active ?? 0) > 0 || (exMin ?? 0) > 0) {
-    stats.push({
-      key: 'active', label: 'Burned', value: active ? `${nf(active)} kcal` : `${Math.round(exMin!)} min`,
-      detail: active && exMin !== null ? `active · ${Math.round(exMin)} of ${TARGETS.exerciseMinutesPerDay} exercise min` : 'active',
-      pct: exMin !== null ? clamp(exMin / TARGETS.exerciseMinutesPerDay) : null,
-    });
-  }
-
-  const done = workouts.filter((w) => iso(new Date(w.startedAt)) === today);
-  const liftsToday = lifts.filter((l) => l.performedOn.slice(0, 10) === today);
-  if (done.length || liftsToday.length) {
-    const parts = done.map((w) => `${nameOf(w)}${w.durationMin ? ` ${Math.round(w.durationMin)} min` : ''}`);
-    if (liftsToday.length) {
-      const sets = liftsToday.reduce((a, l) => a + l.sets.length, 0);
-      parts.push(`${liftsToday.length} lift${liftsToday.length === 1 ? '' : 's'}, ${sets} sets logged`);
-    }
-    stats.push({
-      key: 'workouts', label: 'Trained', value: `${done.length + (liftsToday.length && !done.length ? 1 : 0)} session${done.length > 1 ? 's' : ''}`,
-      detail: parts.join(' · '), pct: null,
-    });
-  }
-
-  const water = row?.nutrition.waterMl ?? 0;
-  if (water > 0) {
-    stats.push({
-      key: 'water', label: 'Water', value: `${(water / 1000).toFixed(1)} L`,
-      detail: `of ${TARGETS.waterTargetL} L`, pct: clamp(water / 1000 / TARGETS.waterTargetL),
-    });
-  }
-
-  const sleep = row?.sleep.totalMin ?? null;
-  if (sleep !== null && sleep >= 120) {
-    stats.push({
-      key: 'sleep', label: 'Slept', value: hm(sleep),
-      detail: `last night, of ${TARGETS.sleepTargetH}h`, pct: clamp(sleep / 60 / TARGETS.sleepTargetH),
-    });
-  }
-  return stats;
-}
-
 const MAX = 5;
 const DAY = 86_400_000;
 
@@ -226,41 +142,86 @@ function buildSession(gaps: MuscleGap[], history: Record<string, LiftHistory>) {
 
 /* food --------------------------------------------------------------------- */
 
-type Food = { name: string; unit: string; amount: number; protein: number; kcal: number };
-/** Per typical portion. Lean first, so a tight calorie budget still fits. */
-const CHICKEN: Food = { name: 'chicken breast', unit: 'g', amount: 150, protein: 46, kcal: 250 };
-const YOGHURT: Food = { name: '0% Greek yoghurt', unit: 'g', amount: 200, protein: 20, kcal: 115 };
-const TUNA: Food = { name: 'tinned tuna', unit: 'g', amount: 120, protein: 30, kcal: 130 };
-const SHAKE: Food = { name: 'whey protein shake', unit: 'scoop', amount: 1, protein: 24, kcal: 120 };
+type Slot = 'breakfast' | 'lunch' | 'dinner';
+type Meal = { name: string; items: string; protein: number; kcal: number; when?: Slot[] };
 
-type Portion = { f: Food; amount: number; protein: number; kcal: number };
+/**
+ * Real meals with amounts, the way a coach would write them out. Figures are
+ * approximate, from typical UK supermarket labels, and rounded.
+ */
+const MEALS: Meal[] = [
+  { name: 'Chicken stir-fry', when: ['lunch', 'dinner'], protein: 52, kcal: 560,
+    items: '150 g chicken breast, a 300 g bag of stir-fry veg, a 125 g pouch of microwave basmati rice and 1 tbsp soy sauce' },
+  { name: 'Turkey chilli', when: ['dinner'], protein: 60, kcal: 610,
+    items: '200 g 5% fat turkey mince, half a tin of kidney beans, half a tin of chopped tomatoes, chilli powder, and a 125 g pouch of microwave rice' },
+  { name: 'Salmon traybake', when: ['dinner'], protein: 33, kcal: 440,
+    items: '1 salmon fillet (about 120 g), 200 g new potatoes and 100 g tenderstem broccoli, roasted with a squeeze of lemon' },
+  { name: 'Tuna jacket potato', when: ['lunch', 'dinner'], protein: 34, kcal: 430,
+    items: '1 medium jacket potato, 1 tin of tuna in spring water mixed with 1 tbsp light mayo, and a side salad' },
+  { name: 'Big omelette', when: ['breakfast', 'lunch', 'dinner'], protein: 42, kcal: 450,
+    items: '3 eggs plus 100 ml liquid egg whites, 30 g lighter cheddar, a handful of spinach, and 1 slice of wholemeal toast' },
+  { name: 'Chicken wrap', when: ['lunch'], protein: 40, kcal: 380,
+    items: '1 high-protein wrap, 100 g cooked chicken breast slices, salad, and 1 tbsp tzatziki' },
+  { name: 'Greek yoghurt bowl', when: ['breakfast'], protein: 28, kcal: 330,
+    items: '250 g 0% Greek yoghurt, 30 g granola and a handful of berries' },
+];
 
-function portion(f: Food, scale: number): Portion {
-  const amount = f.unit === 'g' ? Math.round((f.amount * scale) / 25) * 25 : Math.max(1, Math.round(f.amount * scale));
-  const k = amount / f.amount;
-  return { f, amount, protein: Math.round(f.protein * k), kcal: Math.round(f.kcal * k) };
-}
-const say = (p: Portion) =>
-  `${p.amount}${p.f.unit === 'g' ? ' g' : ` ${p.f.unit}${p.amount > 1 ? 's' : ''}`} ${p.f.name}: ${p.protein} g protein, ${p.kcal} kcal`;
+const SNACKS: Meal[] = [
+  { name: 'Greek yoghurt and berries', protein: 20, kcal: 150, items: '200 g 0% Greek yoghurt with 80 g berries' },
+  { name: 'Protein shake', protein: 24, kcal: 120, items: '1 scoop of whey made with water' },
+  { name: 'Cottage cheese on rice cakes', protein: 17, kcal: 190, items: '150 g cottage cheese on 2 rice cakes' },
+  { name: 'Beef jerky', protein: 16, kcal: 100, items: '1 bag, about 35 g' },
+  { name: 'Protein bar', protein: 20, kcal: 200, items: '1 bar with about 20 g protein on the label' },
+];
 
-/** One or two portions that close the protein gap inside the calories left. */
-function proteinPlan(leftP: number, leftK: number): { lines: string[]; protein: number; kcal: number } {
-  if (leftP <= 35) {
-    const pick = leftK < 300 ? SHAKE : TUNA;
-    const p = portion(pick, Math.min(2, leftP / pick.protein));
-    return { lines: [`Snack: ${say(p)}.`], protein: p.protein, kcal: p.kcal };
+const slotFor = (hour: number): Slot | null =>
+  hour < 11 ? 'breakfast' : hour < 15 ? 'lunch' : hour < 21 ? 'dinner' : null;
+const SLOT_NAME: Record<Slot, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+const mealLine = (label: string, m: Meal) =>
+  `${label} · ${m.name}: ${m.items}. About ${m.protein} g protein, ${nf(m.kcal)} kcal.`;
+
+/**
+ * The rest of today's food: two meal options for the next meal that fit the
+ * calories left, then a snack if protein is still short. Late, or with little
+ * room left, snacks only.
+ */
+function foodPlan(leftP: number, leftK: number, hour: number) {
+  const slot = slotFor(hour);
+  const lines: string[] = [];
+  let protein = 0;
+  let kcal = 0;
+
+  if (slot && leftK >= 350) {
+    // Fits with room to spare, most protein for the calories first.
+    const fits = MEALS
+      .filter((m) => m.when?.includes(slot) && m.kcal <= leftK - 50)
+      .sort((a, b) => b.protein / b.kcal - a.protein / a.kcal || b.protein - a.protein);
+    const options = fits.slice(0, 2);
+    if (options.length) {
+      options.forEach((m, i) => lines.push(mealLine(i === 0 ? SLOT_NAME[slot] : 'Or', m)));
+      // Plan the rest around the option with less protein, so either choice works.
+      const lean = options.reduce((a, b) => (b.protein < a.protein ? b : a));
+      protein = lean.protein;
+      kcal = Math.max(...options.map((m) => m.kcal));
+    }
   }
-  const main = portion(CHICKEN, Math.min(1.4, Math.max(1, (leftP - 20) / CHICKEN.protein)));
-  const lines = [`Main meal: ${say(main)}. Add veg and a fist-sized portion of carbs.`];
-  let protein = main.protein;
-  let kcal = main.kcal;
-  if (leftP - main.protein > 10) {
-    const snack = portion(leftK - main.kcal < 250 ? SHAKE : YOGHURT, 1);
-    lines.push(`Snack later: ${say(snack)}.`);
+
+  // Then up to two snacks while protein is still short, leanest first.
+  const used = new Set<string>();
+  for (let i = 0; i < 2; i++) {
+    const restP = leftP - protein;
+    const restK = leftK - kcal;
+    if (restP <= 10 || restK < 100) break;
+    const snack = SNACKS
+      .filter((m) => !used.has(m.name) && m.kcal <= restK)
+      .sort((a, b) => b.protein / b.kcal - a.protein / a.kcal)[0];
+    if (!snack) break;
+    used.add(snack.name);
+    lines.push(mealLine(lines.length ? (i === 0 ? 'Later' : 'And') : 'Snack', snack));
     protein += snack.protein;
     kcal += snack.kcal;
   }
-  return { lines, protein, kcal };
+  return { lines, protein, kcal, slot, options: lines.filter((l) => !/^(Later|And|Snack) ·/.test(l)).length };
 }
 
 /* the plan ----------------------------------------------------------------- */
@@ -299,7 +260,46 @@ export function buildSuggestions(input: SuggestInput): Suggestion[] {
   const out: Suggestion[] = [];
   let easeOff = false;
 
+  // How much today has already asked of the body. A day this full has done the
+  // job: the right call is to recover, not to add a session or more steps.
+  const stepsSoFar = todayRow?.activity.steps ?? null;
+  const exMin = todayRow?.activity.exerciseMinutes ?? null;
+  const activeK = todayRow?.activity.activeEnergyKcal ?? null;
+  const activeBase = mean(before.map((d) => d.activity.activeEnergyKcal).filter((x): x is number => x !== null && x > 0));
+  const bigSteps = (stepsSoFar ?? 0) >= TARGETS.stepGoal * 1.5;
+  const bigExercise = (exMin ?? 0) >= TARGETS.exerciseMinutesPerDay * 2;
+  const bigBurn = activeK !== null && activeK >= 500 && (activeBase === null || activeK >= activeBase * 1.5);
+  const bigDay = bigSteps || bigExercise || bigBurn;
+  const bigDayWhy = [
+    stepsSoFar !== null && `${nf(stepsSoFar)} steps`,
+    exMin !== null && `${Math.round(exMin)} exercise minutes`,
+    activeK !== null && `${nf(activeK)} kcal active${activeBase ? ` (usual ${nf(activeBase)})` : ''}`,
+  ].filter(Boolean).join(', ');
+
   /* recover ---------------------------------------------------------------- */
+
+  if (bigDay && !liftedToday) {
+    easeOff = true;
+    // Monday-based week, to say whether the session moves.
+    const dowNow = (now.getDay() + 6) % 7;
+    const wkStart = iso(new Date(now.getTime() - dowNow * DAY));
+    const wkDone = [...strengthDays].filter((d) => d >= wkStart && d <= today).length;
+    const owed = wkDone < TARGETS.sessionsPerWeek;
+    out.push({
+      key: 'big-day', area: 'Recover', tone: 'ease',
+      text: hour >= 14
+        ? 'You’ve done a big day already. Rest at home tonight: no gym and no extra walking.'
+        : 'You’ve done a lot already today. Take the rest of it easy: no gym today.',
+      plan: [
+        ...(owed && !isHeavyShift(shiftTomorrow) ? ['Lift tomorrow instead. Today has already been your workout.'] : []),
+        'Feet up for an hour. Your legs have done the work.',
+        'Stretch for 10 minutes. Hold each of hips, hamstrings and calves for 30 seconds a side.',
+        'Eat a proper dinner with protein in it, not just snacks.',
+        `Lights out by ${bedtime}.`,
+      ],
+      why: `${bigDayWhy} today.`,
+    });
+  }
 
   const sleepMin = todayRow?.sleep.totalMin ?? null;
   // Under two hours is the sync sending fragments, not a night.
@@ -329,7 +329,7 @@ export function buildSuggestions(input: SuggestInput): Suggestion[] {
     if (trainedDays.has(iso(new Date(now.getTime() - i * DAY)))) streak++;
     else break;
   }
-  if (streak >= 4 && !trainedDays.has(today)) {
+  if (streak >= 4 && !trainedDays.has(today) && !bigDay) {
     easeOff = true;
     out.push({
       key: 'streak', area: 'Recover', tone: 'ease',
@@ -415,7 +415,15 @@ export function buildSuggestions(input: SuggestInput): Suggestion[] {
   const target = TARGETS.calorieTarget;
 
   if (kcal <= 0) {
-    if (hour >= 11) {
+    const bfast = hour >= 6 && hour < 11 ? foodPlan(proteinTarget, target, hour) : null;
+    if (bfast && bfast.options) {
+      out.push({
+        key: 'breakfast', area: 'Eat', tone: 'do',
+        text: 'Start the day with protein. Pick one of these for breakfast.',
+        plan: bfast.lines.slice(0, bfast.options),
+        why: `${proteinTarget} g protein to hit today; a protein breakfast makes the rest of the day easier.`,
+      });
+    } else if (hour >= 11) {
       out.push({
         key: 'log', area: 'Eat', tone: 'do',
         text: 'Log what you’ve eaten so far today, so the rest of your food can be planned.',
@@ -431,17 +439,22 @@ export function buildSuggestions(input: SuggestInput): Suggestion[] {
         text: 'You’re over for today, and that’s fine. Don’t skip meals tomorrow to make up for it: eat to target as normal and get your steps in.',
         why: `${nf(kcal)} kcal against ${nf(target)}, ${nf(kcal - target)} over.`,
       });
-    } else if (leftP > 20 && hour >= 13) {
-      const p = proteinPlan(leftP, leftK);
-      const spare = leftK - p.kcal;
-      out.push({
-        key: 'protein', area: 'Eat', tone: 'do',
-        text: `Make the rest of today protein-first. ${spare >= 0
-          ? `This gets you to target with about ${nf(Math.round(spare / 10) * 10)} kcal to spare.`
-          : 'This goes slightly over on calories; protein matters more today.'}`,
-        plan: p.lines,
-        why: `${leftP} g protein left and ${nf(Math.max(0, leftK))} kcal to go (${Math.round(protein)} g of ${proteinTarget} g eaten).`,
-      });
+    } else if (leftP > 15 && leftK > 0) {
+      const p = foodPlan(leftP, leftK, hour);
+      if (p.lines.length) {
+        const spare = Math.round((leftK - p.kcal) / 10) * 10;
+        const meal = p.slot && p.options > 0 ? `${SLOT_NAME[p.slot].toLowerCase()} should do the heavy lifting on protein` : 'top up your protein';
+        out.push({
+          key: 'protein', area: 'Eat', tone: 'do',
+          text: `${meal.charAt(0).toUpperCase()}${meal.slice(1)}. ${p.options > 1
+            ? `Pick one of these${p.lines.length > p.options ? `, then ${p.lines.length - p.options > 1 ? 'the snacks' : 'the snack'}` : ''}.`
+            : p.lines.length > 1 ? 'Have these.' : 'Have this.'}`
+            + (spare >= 0 ? ` That leaves about ${nf(spare)} kcal spare.` : '')
+            + (bigDay && spare > 150 ? ` You’ve burned a lot today, so eat up to your ${nf(target)}: don’t leave calories on the table after a day like this.` : ''),
+          plan: p.lines,
+          why: `${leftP} g protein left and ${nf(leftK)} kcal to go (${Math.round(protein)} g of ${proteinTarget} g eaten).`,
+        });
+      }
     } else if (leftP <= 0 && Math.abs(leftK) <= target * 0.1) {
       out.push({
         key: 'fed', area: 'Eat', tone: 'done',
@@ -466,7 +479,7 @@ export function buildSuggestions(input: SuggestInput): Suggestion[] {
   const steps = todayRow?.activity.steps ?? null;
   const goal = TARGETS.stepGoal;
   const cardioToday = workouts.filter((w) => iso(new Date(w.startedAt)) === today && !isStrength(w) && (w.durationMin ?? 0) >= 10);
-  if (cardioToday.length) {
+  if (cardioToday.length && !bigDay) {
     const mins = Math.round(cardioToday.reduce((a, w) => a + (w.durationMin ?? 0), 0));
     const burned = Math.round(cardioToday.reduce((a, w) => a + (w.energyKcal ?? 0), 0));
     out.push({
@@ -481,7 +494,9 @@ export function buildSuggestions(input: SuggestInput): Suggestion[] {
     const walkMin = Math.max(5, Math.ceil(left / 100 / 5) * 5);
     // Where a steady day would be by now, between 7am and 9pm.
     const expected = goal * Math.min(1, Math.max(0, (hour - 7) / 14));
-    if (steps >= goal) {
+    if (steps >= goal && bigDay) {
+      // Already said in the rest instruction.
+    } else if (steps >= goal) {
       out.push({
         key: 'steps-done', area: 'Move', tone: 'done',
         text: `Step goal done: ${nf(steps)} steps. Good work.`,
@@ -502,7 +517,7 @@ export function buildSuggestions(input: SuggestInput): Suggestion[] {
             ? `You’re at ${nf(steps)} steps, behind for this time of day. Walk ${walkMin} minutes at a brisk pace to reach ${nf(goal)}.`
             : `You’re at ${nf(steps)} steps, behind for this time of day. Walk 30 minutes at a brisk pace now, or two 15s, and pick up the rest as you go.`
           : hour >= 12
-            ? `You’re at ${nf(steps)} steps, on pace. A ${walkMin}-minute walk later finishes your ${nf(goal)}.`
+            ? `You’re at ${nf(steps)} steps, on pace. A ${walkMin}-minute walk ${hour >= 20 ? 'before bed' : 'later'} finishes your ${nf(goal)}.`
             : `You’re at ${nf(steps)} steps. Keep moving through the day; ${nf(left)} to go.`,
         why: hour >= 12
           ? `${nf(left)} to go; a steady day would be near ${nf(Math.round(expected / 100) * 100)} by now.`
