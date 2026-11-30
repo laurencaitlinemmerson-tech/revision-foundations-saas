@@ -794,9 +794,25 @@ function Dashboard({ v }: { v: TrainingVals }) {
           as a briefing rather than a wall of panels. */}
       {/* Forward-looking: what would help with the rest of today, from what today
           has held so far. The brief below looks back at yesterday. */}
-      {v.suggestions.length > 0 && (
+      {(v.suggestions.length > 0 || v.todaySoFar.length > 0) && (
         <section className="tr-suggest" aria-labelledby="tr-suggest-title" style={{ marginTop: 36, paddingBottom: 24, borderBottom: RULE }}>
-          <h2 id="tr-suggest-title" style={{ margin: 0, fontFamily: 'inherit', fontSize: 10, fontWeight: 400, letterSpacing: '0.2em', textTransform: 'uppercase', color: MUTED }}>
+          {v.todaySoFar.length > 0 && (
+            <div className="tr-today" aria-label="So far today" style={{ '--n': v.todaySoFar.length } as CSSProperties}>
+              {v.todaySoFar.map((t) => (
+                <div key={t.key} className="tr-today-stat">
+                  <span className="tr-today-label">{t.label}</span>
+                  <span className="tr-today-value">{t.value}</span>
+                  {t.pct !== null && (
+                    <span className="tr-today-bar" aria-hidden="true">
+                      <span style={{ width: `${Math.round(t.pct * 100)}%`, background: t.pct >= 1 ? GREEN : PLUM }} />
+                    </span>
+                  )}
+                  <span className="tr-today-detail">{t.detail}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <h2 id="tr-suggest-title" style={{ margin: v.todaySoFar.length ? '26px 0 0' : 0, fontFamily: 'inherit', fontSize: 10, fontWeight: 400, letterSpacing: '0.2em', textTransform: 'uppercase', color: MUTED }}>
             Suggestions for today
           </h2>
           <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
