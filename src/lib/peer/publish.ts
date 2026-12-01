@@ -60,10 +60,22 @@ export async function buildPeerPayload(): Promise<PeerPayload> {
   const mealsOf = (row: unknown): FoodItem[] | null => {
     const meals = (row as { meals?: unknown } | undefined)?.meals;
     if (!Array.isArray(meals) || !meals.length) return null;
-    return meals.slice(0, CAPS.foodPerDay).map((m: Record<string, unknown>) => {
-      const at = typeof m.at === 'string' ? new Date(m.at.replace(' ', 'T').replace(/ ([+-]\d{2})(\d{2})$/, '$1:$2')) : null;
+    const parseAt = (v: unknown) => (typeof v === 'string' ? new Date(v.replace(' ', 'T').replace(/ ([+-]\d{2})(\d{2})$/, '$1:$2')) : null);
+    const times = meals.map((m: Record<string, unknown>) => parseAt(m.at)?.getTime() ?? NaN);
+    const hhmm = (d: Date) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    // A Breakfast/Lunch/Dinner/Snack guessed from the time is only a fair guess
+    // when the meal was logged as it was eaten. Entries logged within 20
+    // minutes of each other were caught up in one go, so say when they were
+    // logged instead of guessing which meal they were.
+    const GUESSED = new Set(['Breakfast', 'Lunch', 'Dinner', 'Snack']);
+    const caughtUp = (i: number) => Number.isFinite(times[i])
+      && times.some((t, j) => j !== i && Number.isFinite(t) && Math.abs(t - times[i]) <= 20 * 60e3);
+    return meals.slice(0, CAPS.foodPerDay).map((m: Record<string, unknown>, i: number) => {
+      const at = parseAt(m.at);
+      const named = String(m.name ?? 'Meal');
+      const name = GUESSED.has(named) && caughtUp(i) && at ? `Logged at ${hhmm(at)}` : named;
       return {
-        name: String(m.name ?? 'Meal').slice(0, CAPS.nameChars),
+        name: name.slice(0, CAPS.nameChars),
         category: 'Meal',
         at: at && Number.isFinite(at.getTime())
           ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(at)
