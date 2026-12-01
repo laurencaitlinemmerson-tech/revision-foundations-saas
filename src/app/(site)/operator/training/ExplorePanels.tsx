@@ -1087,3 +1087,295 @@ export function CountUp({ value, ms = 700 }: { value: number; ms?: number }) {
   }, [value, ms]);
   return <>{shown}</>;
 }
+
+/* ── Nutrition tab: Macros and Meals ───────────────────────────────────── */
+
+const MACRO_COLOURS = { protein: PLUM, carbs: BLUE, fat: PINK } as const;
+
+function WindowChips({ v }: { v: TrainingVals }) {
+  return <Chips label="Window" items={v.nutritionLab.windows} />;
+}
+
+export function MacrosScreen({ v }: { v: TrainingVals }) {
+  const n = v.nutritionLab;
+  const t = n.targets;
+  const [hover, setHover] = useState<string | null>(null);
+  const days = n.days;
+  const fmt0 = (x: number | null, unit = '') => (x === null ? '—' : `${nf(x)}${unit}`);
+
+  // Stacked daily calories by macro, against the target, with a 7-day average line.
+  const W = 760, H = 260, L = 46, R = 12, T = 14, B = 28;
+  const kcalOf = (d: typeof days[number]) => ({ p: (d.proteinG ?? 0) * 4, c: (d.carbsG ?? 0) * 4, f: (d.fatG ?? 0) * 9 });
+  const maxK = Math.max(t.kcal * 1.15, ...days.map((d) => d.kcal ?? 0), ...days.map((d) => { const k = kcalOf(d); return k.p + k.c + k.f; }));
+  const yt = ticks(0, maxK, 4);
+  const y1 = yt[yt.length - 1] || maxK;
+  const sy = (y: number) => T + (1 - y / y1) * (H - T - B);
+  const slot = (W - L - R) / Math.max(1, days.length);
+  const bw = Math.max(2, Math.min(18, slot * 0.66));
+  const roll = days.map((_, i) => {
+    const w = days.slice(Math.max(0, i - 6), i + 1).filter((d) => d.kcal !== null).map((d) => d.kcal as number);
+    return w.length >= 3 ? w.reduce((a, b) => a + b, 0) / w.length : null;
+  });
+  const rollPath = roll.map((r, i) => (r === null ? null : `${L + slot * (i + 0.5)},${sy(r)}`)).filter(Boolean).join(' L');
+  const hd = days.find((d) => d.date === hover) ?? null;
+  const labelEvery = Math.ceil(days.length / 10);
+
+  // Protein per day against the target.
+  const PH = 150;
+  const maxP = Math.max(t.proteinG * 1.25, ...days.map((d) => d.proteinG ?? 0));
+  const py = (y: number) => 10 + (1 - y / maxP) * (PH - 10 - 22);
+
+  return (
+    <section style={{ marginTop: 40 }}>
+      <Heading title="Macros over time" aside={`${n.logged} of ${n.windowDays} days logged`} />
+      <div style={{ marginTop: 16 }}><WindowChips v={v} /></div>
+
+      <div style={{ ...card, marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', padding: '6px 22px' }}>
+        <Stat label="Average calories" value={fmt0(n.avg.kcal === null ? null : Math.round(n.avg.kcal))} sub={`target ${nf(t.kcal)} · ${n.kcalOnTargetDays} days within 10%`} />
+        <Stat label="Average protein" value={n.avg.proteinG === null ? '—' : `${nf(n.avg.proteinG)} g`}
+          sub={`${n.avg.proteinPerKg === null ? '' : `${nf(n.avg.proteinPerKg, 2)} g/kg · `}hit ${n.proteinHitDays} of ${n.logged} days`}
+          color={(n.avg.proteinG ?? 0) >= t.proteinG * 0.95 ? GREEN : INK} />
+        <Stat label="Protein streak" value={`${n.proteinStreak} ${n.proteinStreak === 1 ? 'day' : 'days'}`} sub={`target ${nf(t.proteinG)} g`} color={n.proteinStreak >= 3 ? GREEN : INK} />
+        <Stat label="Average net" value={n.avg.net === null ? '—' : `${n.avg.net < 0 ? '−' : '+'}${nf(Math.abs(n.avg.net))}`}
+          sub={n.impliedKgPerWeek === null ? 'needs calories out too' : `≈ ${n.impliedKgPerWeek < 0 ? '−' : '+'}${nf(Math.abs(n.impliedKgPerWeek), 2)} kg a week`}
+          color={n.avg.net === null ? INK : n.avg.net < 0 ? GREEN : ROSE} />
+        <Stat label="Fibre" value={n.avg.fibreG === null ? '—' : `${nf(n.avg.fibreG)} g`} sub={`target ${t.fibreG} g`} color={(n.avg.fibreG ?? 0) >= t.fibreG ? GREEN : AMBER} />
+        <Stat label="Sugar" value={n.avg.sugarG === null ? '—' : `${nf(n.avg.sugarG)} g`} sub="average a day" />
+      </div>
+
+      {n.split && (
+        <div style={{ ...card, marginTop: 16, padding: '18px 22px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <div style={eyebrow}>Where the calories come from</div>
+            <div style={{ display: 'flex', gap: 16, fontSize: 12, color: SOFT }}>
+              {(['protein', 'carbs', 'fat'] as const).map((k) => (
+                <span key={k}><span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 2, background: MACRO_COLOURS[k], marginRight: 6 }} />
+                  {k[0].toUpperCase() + k.slice(1)} {Math.round(n.split![k] * 100)}% · {nf(k === 'protein' ? n.avg.proteinG ?? 0 : k === 'carbs' ? n.avg.carbsG ?? 0 : n.avg.fatG ?? 0)} g
+                </span>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: 'flex', height: 12, marginTop: 12, borderRadius: 999, overflow: 'hidden', background: 'var(--tr-track)' }}>
+            {(['protein', 'carbs', 'fat'] as const).map((k) => <div key={k} style={{ width: `${n.split![k] * 100}%`, background: MACRO_COLOURS[k] }} />)}
+          </div>
+        </div>
+      )}
+
+      <div style={{ ...card, marginTop: 16, padding: '20px 22px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div style={eyebrow}>Calories each day, by macro</div>
+          <span style={{ fontSize: 11, color: MUTED }}><span style={{ color: BLUE }}>━</span> target · <span style={{ color: INK }}>━</span> 7-day average · click a day to open it</span>
+        </div>
+        <div style={{ position: 'relative', marginTop: 10 }}>
+          <svg key={`k${n.windowDays}`} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="Daily calories split into protein, carbohydrate and fat">
+            {yt.map((y) => (
+              <g key={y}>
+                <line x1={L} x2={W - R} y1={sy(y)} y2={sy(y)} stroke={GRID} strokeWidth={0.5} />
+                <text x={L - 8} y={sy(y) + 3.5} textAnchor="end" fontSize={10} fill={MUTED}>{nf(y)}</text>
+              </g>
+            ))}
+            <line x1={L} x2={W - R} y1={sy(t.kcal)} y2={sy(t.kcal)} stroke={BLUE} strokeWidth={1} strokeDasharray="4 4" />
+            {days.map((d, i) => {
+              const k = kcalOf(d);
+              const cx = L + slot * (i + 0.5);
+              let base = sy(0);
+              const seg = (val: number, colour: string, key: string) => {
+                if (val <= 0) return null;
+                const h = sy(0) - sy(val);
+                base -= h;
+                return <rect key={key} className="tr-up" x={cx - bw / 2} y={base} width={bw} height={h} fill={colour}
+                  style={{ ['--i' as string]: i, transformOrigin: `${cx}px ${sy(0)}px` } as CSSProperties} />;
+              };
+              return (
+                <g key={d.date} style={{ cursor: d.logged ? 'pointer' : 'default' }} onMouseEnter={() => setHover(d.date)} onMouseLeave={() => setHover(null)}
+                  onClick={() => d.logged && v.openDay(d.date)}>
+                  <rect x={cx - slot / 2} y={T} width={slot} height={H - T - B} fill={hover === d.date ? 'var(--tr-tint)' : 'transparent'} />
+                  {seg(k.p, MACRO_COLOURS.protein, 'p')}{seg(k.c, MACRO_COLOURS.carbs, 'c')}{seg(k.f, MACRO_COLOURS.fat, 'f')}
+                  {!d.logged && <circle cx={cx} cy={sy(0) - 3} r={1.6} fill={MUTED} />}
+                  {i % labelEvery === 0 && (
+                    <text x={cx} y={H - 8} textAnchor="middle" fontSize={9.5} fill={MUTED}>
+                      {new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {rollPath && <path d={`M${rollPath}`} fill="none" stroke={INK} strokeWidth={1.5} opacity={0.75} />}
+          </svg>
+          {hd && (
+            <div style={{
+              position: 'absolute', pointerEvents: 'none', top: 6,
+              left: `${((L + slot * (days.indexOf(hd) + 0.5)) / W) * 100}%`,
+              transform: `translateX(${days.indexOf(hd) > days.length / 2 ? 'calc(-100% - 12px)' : '12px'})`,
+              background: PAPER, border: RULE, borderRadius: 10, padding: '8px 11px', fontSize: 11.5, color: INK, whiteSpace: 'nowrap',
+            }}>
+              <div style={{ color: MUTED }}>{dateLabel(hd.date, true)}</div>
+              {hd.logged ? (
+                <>
+                  <div>{nf(hd.kcal ?? 0)} kcal{hd.net !== null && <span style={{ color: hd.net < 0 ? GREEN : ROSE }}> · net {hd.net < 0 ? '−' : '+'}{nf(Math.abs(hd.net))}</span>}</div>
+                  <div style={{ color: SOFT }}>P {nf(hd.proteinG ?? 0)} g · C {nf(hd.carbsG ?? 0)} g · F {nf(hd.fatG ?? 0)} g</div>
+                </>
+              ) : <div style={{ color: MUTED }}>Nothing logged</div>}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="training-pair" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr)', gap: 16, marginTop: 16, alignItems: 'start' }}>
+        <div style={{ ...card, padding: '20px 22px' }}>
+          <div style={eyebrow}>Protein each day</div>
+          <svg viewBox={`0 0 ${W} ${PH}`} style={{ width: '100%', height: 'auto', display: 'block', marginTop: 10 }} role="img" aria-label="Daily protein against target">
+            <line x1={L} x2={W - R} y1={py(t.proteinG)} y2={py(t.proteinG)} stroke={BLUE} strokeWidth={1} strokeDasharray="4 4" />
+            <text x={W - R} y={py(t.proteinG) - 5} textAnchor="end" fontSize={10} fill={BLUE}>{nf(t.proteinG)} g</text>
+            {days.map((d, i) => {
+              const cx = L + slot * (i + 0.5);
+              if (d.proteinG === null) return null;
+              return <rect key={d.date} className="tr-up" x={cx - bw / 2} y={py(d.proteinG)} width={bw} height={py(0) - py(d.proteinG)}
+                fill={d.proteinHit ? GREEN : PLUM_SOFT} rx={2} onClick={() => v.openDay(d.date)} style={{ cursor: 'pointer', ['--i' as string]: i, transformOrigin: `${cx}px ${py(0)}px` } as CSSProperties} />;
+            })}
+          </svg>
+          <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>Green days reached at least 95% of the target.</div>
+        </div>
+        <div style={{ ...card, padding: '20px 22px' }}>
+          <div style={eyebrow}>Records in this window</div>
+          {[['Most protein', n.bestProtein, (d: NonNullable<typeof n.bestProtein>) => `${nf(d.proteinG ?? 0)} g`], ['Most calories', n.highestKcal, (d: NonNullable<typeof n.highestKcal>) => `${nf(d.kcal ?? 0)} kcal`]].map(([label, d, f]) => {
+            const day = d as typeof n.bestProtein;
+            return (
+              <button key={label as string} type="button" disabled={!day} onClick={() => day && v.openDay(day.date)} className="hv-row"
+                style={{ all: 'unset', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between', width: '100%', padding: '12px 6px', borderBottom: RULE_SOFT, cursor: day ? 'pointer' : 'default' }}>
+                <span style={{ fontSize: 13, color: SOFT }}>{label as string}</span>
+                <span style={{ fontSize: 13, color: INK }}>{day ? `${(f as (x: NonNullable<typeof n.bestProtein>) => string)(day)} · ${dateLabel(day.date)}` : '—'}</span>
+              </button>
+            );
+          })}
+          <div style={{ fontSize: 12, color: SOFT, marginTop: 14, lineHeight: 1.6 }}>
+            Water: {n.avg.waterL === null ? 'not syncing from Apple Health' : `${nf(n.avg.waterL, 1)} L a day against ${nf(t.waterL, 1)} L`}.
+          </div>
+        </div>
+      </div>
+
+      <div style={{ ...card, marginTop: 16, padding: '20px 22px', overflowX: 'auto' }}>
+        <div style={eyebrow}>Week by week</div>
+        <table style={{ width: '100%', marginTop: 10, borderCollapse: 'collapse', fontSize: 12.5, minWidth: 560 }}>
+          <thead>
+            <tr style={{ color: MUTED, textAlign: 'right' }}>
+              {['Week of', 'Logged', 'Calories', 'Protein', 'Carbs', 'Fat', 'Fibre', 'Net', 'Protein days'].map((h, i) => (
+                <th key={h} style={{ fontWeight: 400, fontSize: 10.5, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '8px 6px', textAlign: i === 0 ? 'left' : 'right', borderBottom: RULE }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {n.weeks.map((w) => (
+              <tr key={w.start} style={{ textAlign: 'right', color: INK }}>
+                <td style={{ textAlign: 'left', padding: '9px 6px', borderBottom: RULE_SOFT }}>{w.label}</td>
+                <td style={{ padding: '9px 6px', borderBottom: RULE_SOFT, color: SOFT }}>{w.logged}/7</td>
+                <td style={{ padding: '9px 6px', borderBottom: RULE_SOFT }}>{w.kcal === null ? '—' : nf(w.kcal)}</td>
+                <td style={{ padding: '9px 6px', borderBottom: RULE_SOFT, color: (w.proteinG ?? 0) >= t.proteinG * 0.95 ? GREEN : INK }}>{w.proteinG === null ? '—' : `${nf(w.proteinG)} g`}</td>
+                <td style={{ padding: '9px 6px', borderBottom: RULE_SOFT }}>{w.carbsG === null ? '—' : `${nf(w.carbsG)} g`}</td>
+                <td style={{ padding: '9px 6px', borderBottom: RULE_SOFT }}>{w.fatG === null ? '—' : `${nf(w.fatG)} g`}</td>
+                <td style={{ padding: '9px 6px', borderBottom: RULE_SOFT, color: (w.fibreG ?? 0) >= t.fibreG ? GREEN : SOFT }}>{w.fibreG === null ? '—' : `${nf(w.fibreG)} g`}</td>
+                <td style={{ padding: '9px 6px', borderBottom: RULE_SOFT, color: w.net === null ? MUTED : w.net < 0 ? GREEN : ROSE }}>{w.net === null ? '—' : `${w.net < 0 ? '−' : '+'}${nf(Math.abs(w.net))}`}</td>
+                <td style={{ padding: '9px 6px', borderBottom: RULE_SOFT, color: SOFT }}>{w.proteinHits}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div style={{ fontSize: 11, color: MUTED, marginTop: 8 }}>Averages are over logged days only, so a day MyFitnessPal never saw does not pull them down.</div>
+      </div>
+    </section>
+  );
+}
+
+export function MealsScreen({ v }: { v: TrainingVals }) {
+  const m = v.nutritionLab.meals;
+  if (!m.daysWithMeals) {
+    return (
+      <section style={{ marginTop: 40 }}>
+        <Heading title="When you eat" />
+        <div style={{ marginTop: 16 }}><WindowChips v={v} /></div>
+        <div style={{ ...card, marginTop: 16, padding: 24, fontSize: 13, color: SOFT, lineHeight: 1.7 }}>
+          No meals in this window yet. They arrive from MyFitnessPal through the Health Auto Export automation that has Summarize Data turned off,
+          so they start from the day that was set up. Days that only arrived as totals still count on the Macros page.
+        </div>
+      </section>
+    );
+  }
+  const W = 760, H = 170, L = 40, R = 10, T = 12, B = 24;
+  const maxH = Math.max(1, ...m.byHour);
+  const slot = (W - L - R) / 24;
+  const sy = (y: number) => T + (1 - y / maxH) * (H - T - B);
+  // The day timeline runs 5am to midnight.
+  const T0 = 5 * 60, T1 = 24 * 60;
+  const tx = (mins: number) => `${((Math.min(T1, Math.max(T0, mins)) - T0) / (T1 - T0)) * 100}%`;
+
+  return (
+    <section style={{ marginTop: 40 }}>
+      <Heading title="When you eat" aside={`${m.daysWithMeals} days with meals`} />
+      <div style={{ marginTop: 16 }}><WindowChips v={v} /></div>
+
+      <div style={{ ...card, marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', padding: '6px 22px' }}>
+        <Stat label="First meal" value={m.firstMeal ?? '—'} sub="average time" />
+        <Stat label="Last meal" value={m.lastMeal ?? '—'} sub="average time" />
+        <Stat label="Eating window" value={m.windowHours === null ? '—' : `${nf(m.windowHours, 1)} h`} sub="first to last" />
+        <Stat label="Meals a day" value={m.mealsPerDay === null ? '—' : nf(m.mealsPerDay, 1)} sub="as logged" />
+      </div>
+
+      <div className="training-pair" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,1fr)', gap: 16, marginTop: 16, alignItems: 'start' }}>
+        <div style={{ ...card, padding: '20px 22px' }}>
+          <div style={eyebrow}>Calories by hour of the day</div>
+          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block', marginTop: 10 }} role="img" aria-label="Calories eaten in each hour of the day across the window">
+            <line x1={L} x2={W - R} y1={sy(0)} y2={sy(0)} stroke={AXIS} strokeWidth={0.75} />
+            {m.byHour.map((k, h) => (
+              <g key={h}>
+                {k > 0 && <rect className="tr-up" x={L + slot * h + slot * 0.15} y={sy(k)} width={slot * 0.7} height={sy(0) - sy(k)} rx={2} fill={PLUM}
+                  style={{ ['--i' as string]: h, transformOrigin: `${L + slot * (h + 0.5)}px ${sy(0)}px` } as CSSProperties}><title>{`${String(h).padStart(2, '0')}:00 · ${nf(Math.round(k))} kcal`}</title></rect>}
+                {h % 3 === 0 && <text x={L + slot * (h + 0.5)} y={H - 6} textAnchor="middle" fontSize={9.5} fill={MUTED}>{String(h).padStart(2, '0')}</text>}
+              </g>
+            ))}
+          </svg>
+          <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>Times are when each meal was logged in MyFitnessPal.</div>
+        </div>
+        <div style={{ ...card, padding: '20px 22px' }}>
+          <div style={eyebrow}>Where the day’s calories land</div>
+          <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {m.buckets.map((b) => (
+              <div key={b.label}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+                  <span style={{ color: INK }}>{b.label}</span><span style={{ color: SOFT }}>{Math.round(b.share * 100)}%</span>
+                </div>
+                <div style={{ height: 6, marginTop: 6, borderRadius: 999, background: 'var(--tr-track)', overflow: 'hidden' }}>
+                  <div style={{ width: `${b.share * 100}%`, height: '100%', background: PINK }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ ...card, marginTop: 16, padding: '20px 22px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div style={eyebrow}>Recent days, meal by meal</div>
+          <span style={{ fontSize: 11, color: MUTED }}>Dot size is calories · 5am to midnight · click a day to open it</span>
+        </div>
+        <div style={{ marginTop: 12 }}>
+          {m.recent.map((d) => (
+            <button key={d.date} type="button" onClick={() => v.openDay(d.date)} className="hv-row"
+              style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'grid', gridTemplateColumns: '84px 1fr 70px', gap: 12, alignItems: 'center', width: '100%', padding: '10px 6px', borderBottom: RULE_SOFT }}>
+              <span style={{ fontSize: 12, color: SOFT }}>{dateLabel(d.date)}</span>
+              <span style={{ position: 'relative', height: 22, borderRadius: 999, background: 'var(--tr-track)' }}>
+                {d.meals.map((ml, i) => {
+                  const size = Math.max(8, Math.min(22, 6 + ml.kcal / 40));
+                  return (
+                    <span key={i} title={`${ml.time} · ${ml.name} · ${nf(ml.kcal)} kcal`}
+                      style={{ position: 'absolute', top: '50%', left: tx(ml.minutes), width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderRadius: '50%', background: PLUM, opacity: 0.85, border: `1.5px solid ${CARD}` }} />
+                  );
+                })}
+              </span>
+              <span style={{ fontSize: 12, color: INK, textAlign: 'right' }}>{nf(d.meals.reduce((a, x) => a + x.kcal, 0))} kcal</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

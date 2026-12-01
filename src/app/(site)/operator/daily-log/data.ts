@@ -53,6 +53,8 @@ export type HealthDay = {
     /** 0 none, 1 light, 2 medium, 3 heavy. Null when nothing was recorded. */
     flow: number | null;
   };
+  /** MyFitnessPal meals that day, timestamped as logged. Empty when only totals arrived. */
+  meals?: Array<{ at: string; name: string; kcal: number | null; proteinG: number | null; carbsG: number | null; fatG: number | null }>;
 };
 
 export type WeighIn = {

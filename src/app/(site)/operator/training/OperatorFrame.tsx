@@ -29,8 +29,9 @@ export const TRAINING_LINKS: SideItem[] = [
   { key: 'Today', label: 'Today', mark: 'I', href: '/operator' },
   { key: 'Training', label: 'Training', mark: 'II', href: '/operator?s=Workouts' },
   { key: 'Body', label: 'Body', mark: 'III', href: '/operator?s=Progress' },
-  { key: 'Looking back', label: 'Looking back', mark: 'IV', href: '/operator?s=Review' },
-  { key: 'Head to head', label: 'Head to head', mark: 'V', href: '/operator?s=Head%20to%20head' },
+  { key: 'Nutrition', label: 'Nutrition', mark: 'IV', href: '/operator?s=Nutrition' },
+  { key: 'Looking back', label: 'Looking back', mark: 'V', href: '/operator?s=Review' },
+  { key: 'Head to head', label: 'Head to head', mark: 'VI', href: '/operator?s=Head%20to%20head' },
   { key: 'Settings', label: 'Settings', mark: '⚙', href: '/operator?s=Settings' },
 ];
 

@@ -34,6 +34,7 @@ import type { PeerData } from './peerData';
 import type { BriefData } from './briefData';
 import { adaptiveTargets } from './adaptive';
 import { buildTape, buildVersus, type VersusMetric } from './versus';
+import { buildNutritionLab } from './nutritionLab';
 import {
   MEASURES, compare, dailyTable, forecast as forecastWeight, liftTrends, measureOf, shiftDay, type MeasureId,
 } from './explore';
@@ -57,7 +58,7 @@ const DASH = '—';
 export const SCREENS = [
   'Dashboard', 'Head to head', 'Workouts', 'Calendar', 'Progress',
   'Goals', 'Nutrition', 'Recovery', 'Habits', 'Review', 'Evidence', 'Insights', 'Settings',
-  'Strength', 'Forecast', 'Compare',
+  'Strength', 'Forecast', 'Compare', 'Macros', 'Meals',
 ] as const;
 export type Screen = (typeof SCREENS)[number];
 
@@ -70,7 +71,8 @@ export type Screen = (typeof SCREENS)[number];
 export const NAV_GROUPS: Array<{ label: string; screens: Screen[] }> = [
   { label: 'Today', screens: ['Dashboard'] },
   { label: 'Training', screens: ['Workouts', 'Strength', 'Calendar', 'Goals'] },
-  { label: 'Body', screens: ['Progress', 'Forecast', 'Nutrition', 'Recovery', 'Habits'] },
+  { label: 'Body', screens: ['Progress', 'Forecast', 'Recovery', 'Habits'] },
+  { label: 'Nutrition', screens: ['Nutrition', 'Macros', 'Meals'] },
   { label: 'Looking back', screens: ['Review', 'Evidence', 'Compare', 'Insights'] },
   { label: 'Head to head', screens: ['Head to head'] },
 ];
@@ -142,6 +144,8 @@ export type TrainingState = {
   liftKey: string | null;
   /** Head to head: the measure drawn across the fortnight. */
   versusMetric: VersusMetric;
+  /** Nutrition tab: how many days the trends cover. */
+  nutWindow: 14 | 30 | 90;
 };
 
 export type SetState = (
@@ -179,6 +183,7 @@ export const INITIAL_STATE: TrainingState = {
   fcSteps: 0,
   liftKey: null,
   versusMetric: 'steps',
+  nutWindow: 30,
 };
 
 /* ── formatting ──────────────────────────────────────────────────────────── */
@@ -2579,7 +2584,7 @@ export function deriveVals(
     };
   })();
 
-  const numerals = ['I', 'II', 'III', 'IV', 'V'];
+  const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const activeGroup = NAV_GROUPS.find((g) => g.screens.includes(st.screen));
   const nav = NAV_GROUPS.map((g, i) => ({
     label: g.label,
@@ -2654,6 +2659,8 @@ export function deriveVals(
     Strength: ['Strength', 'Every lift on its own line: which are climbing, which have stalled, and what to load next.'],
     Forecast: ['Goal forecast', 'The last month of weigh-ins carried forward. Drag the sliders to ask what changes the date.'],
     Compare: ['Compare two things', 'Set any two measures against each other and see whether they move together.'],
+    Macros: ['Macros', 'Every logged day in the window: what it was made of, against your targets, and how the weeks compare.'],
+    Meals: ['Meals', 'When you eat, from the meals MyFitnessPal sends: first and last meal, the eating window, and where the calories fall in the day.'],
   };
   const [pageTitle, pageSub] = titles[st.screen];
 
@@ -3112,6 +3119,13 @@ export function deriveVals(
     calendar,
     dayDetail,
     macroPie,
+    nutritionLab: {
+      ...buildNutritionLab(src.days, src.weighIns, {
+        kcal: TARGETS.calorieTarget, proteinG: proteinTarget, fibreG: TARGETS.fibreTargetG, sugarG: 90, waterL: TARGETS.waterTargetL,
+      }, st.nutWindow, todayISO()),
+      targets: { kcal: TARGETS.calorieTarget, proteinG: proteinTarget, fibreG: TARGETS.fibreTargetG, waterL: TARGETS.waterTargetL },
+      windows: ([14, 30, 90] as const).map((d) => ({ label: `${d} days`, active: st.nutWindow === d, go: () => set({ nutWindow: d }) })),
+    },
     prKeys: prDays,
     versus: buildVersus(peer.you, peer.them),
     tape: buildTape(peer.you, peer.them, st.dayOffset),

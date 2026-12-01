@@ -12,7 +12,7 @@ import { BarSeries, Figure, LineSeries, Sparkline } from './charts';
 import MuscleMapPanel from './MuscleMapPanel';
 import OperatorFrame, { PAGE_LINKS, type SideItem } from './OperatorFrame';
 import {
-  BodyCard, CompareScreen, DayPanel, ForecastScreen, CountUp, MacroPieCard, StrengthScreen, TapeCard, VersusCharts,
+  BodyCard, CompareScreen, DayPanel, ForecastScreen, CountUp, MacroPieCard, MacrosScreen, MealsScreen, StrengthScreen, TapeCard, VersusCharts,
 } from './ExplorePanels';
 import { TAGS } from './palette';
 
@@ -612,6 +612,8 @@ export default function TrainingView({ v }: { v: TrainingVals }) {
             {v.screen === 'Strength' && <StrengthScreen v={v} />}
             {v.screen === 'Forecast' && <ForecastScreen v={v} />}
             {v.screen === 'Compare' && <CompareScreen v={v} />}
+            {v.screen === 'Macros' && <MacrosScreen v={v} />}
+            {v.screen === 'Meals' && <MealsScreen v={v} />}
           </>
         )}
 

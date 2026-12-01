@@ -52,6 +52,17 @@ function fromRow(row: Record<string, unknown>) {
       // yet, so the dashboard treats "no migration" and "no data" alike.
       flow: num(row.menstrual_flow),
     },
+    // MyFitnessPal meals for the day, when they arrived unsummarised; else empty.
+    meals: Array.isArray(row.meals)
+      ? (row.meals as Array<Record<string, unknown>>).map((m) => ({
+        at: String(m.at ?? ''),
+        name: String(m.name ?? 'Meal'),
+        kcal: num(m.kcal),
+        proteinG: num(m.proteinG),
+        carbsG: num(m.carbsG),
+        fatG: num(m.fatG),
+      }))
+      : [],
   };
 }
 
