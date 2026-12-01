@@ -1116,14 +1116,20 @@ export function MacrosScreen({ v }: { v: TrainingVals }) {
     const w = days.slice(Math.max(0, i - 6), i + 1).filter((d) => d.kcal !== null).map((d) => d.kcal as number);
     return w.length >= 3 ? w.reduce((a, b) => a + b, 0) / w.length : null;
   });
-  const rollPath = roll.map((r, i) => (r === null ? null : `${L + slot * (i + 0.5)},${sy(r)}`)).filter(Boolean).join(' L');
+  // The average breaks where logging stops, rather than drawing across days with nothing in them.
+  const rollPath = roll.reduce<string>((acc, r, i) => {
+    if (r === null || !days[i].logged) return acc;
+    const pt = `${L + slot * (i + 0.5)},${sy(r)}`;
+    const joined = i > 0 && roll[i - 1] !== null && days[i - 1].logged;
+    return acc + (joined ? ` L${pt}` : ` M${pt}`);
+  }, '');
   const hd = days.find((d) => d.date === hover) ?? null;
   const labelEvery = Math.ceil(days.length / 10);
 
   // Protein per day against the target.
-  const PH = 150;
+  const PH = 320;
   const maxP = Math.max(t.proteinG * 1.25, ...days.map((d) => d.proteinG ?? 0));
-  const py = (y: number) => 10 + (1 - y / maxP) * (PH - 10 - 22);
+  const py = (y: number) => 14 + (1 - y / maxP) * (PH - 14 - 22);
 
   return (
     <section style={{ marginTop: 40 }}>
@@ -1200,7 +1206,7 @@ export function MacrosScreen({ v }: { v: TrainingVals }) {
                 </g>
               );
             })}
-            {rollPath && <path d={`M${rollPath}`} fill="none" stroke={INK} strokeWidth={1.5} opacity={0.75} />}
+            {rollPath && <path d={rollPath} fill="none" stroke={INK} strokeWidth={1.5} opacity={0.75} />}
           </svg>
           {hd && (
             <div style={{
