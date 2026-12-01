@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { operatorPasswordMatches } from '@/lib/operatorAuth';
 import { upsertFitnessReading } from '@/lib/operatorFitnessStorage';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { after } from 'next/server';
+import { everfitConfigured, isLiftingWorkout, syncEverfit } from '@/lib/everfitServerSync';
+
+// Room for the Everfit pull that runs after the reply (see after() below).
+export const maxDuration = 60;
 
 type HealthAutoExportPoint = {
   qty?: number
@@ -804,6 +809,15 @@ export async function POST(req: NextRequest) {
     const workoutRows = parseWorkouts(payload);
     const dailyResult = await upsertDailyMetrics(dailyRows);
     const workoutResult = await upsertWorkouts(workoutRows);
+
+    // A lifting session just ended on the watch: pull its sets from Everfit once
+    // this reply has gone, so the export is not kept waiting on Everfit.
+    if (everfitConfigured() && workoutRows.some((w) => isLiftingWorkout(w.type, w.ended_at, w.started_at))) {
+      after(async () => {
+        const result = await syncEverfit({ days: 2 });
+        console.log('[auto-sync] everfit', JSON.stringify(result));
+      });
+    }
 
     const anyData = bodyComp.action !== 'skipped' || dailyResult.upserted > 0 || workoutResult.upserted > 0;
     if (!anyData) {

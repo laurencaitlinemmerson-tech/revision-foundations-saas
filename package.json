@@ -25,7 +25,8 @@
     "react-dom": "19.2.3",
     "stripe": "^20.2.0",
     "svix": "^1.84.1",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "everfit-mcp": "0.0.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -35,7 +36,6 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.5",
-    "everfit-mcp": "0.0.4",
     "puppeteer": "^24.36.1",
     "tailwindcss": "^4",
     "typescript": "^5"
