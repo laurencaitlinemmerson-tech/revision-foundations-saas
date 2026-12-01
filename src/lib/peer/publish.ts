@@ -5,7 +5,7 @@ import {
   CAPS, CONTRACT_VERSION, SESSIONS_PLANNED_PER_WEEK,
   daysBetween, daysElapsedInWeek, londonDate, londonISO, londonMonday,
   netOf, reading, scoreOf, shiftDays, sleepReading,
-  type DayEntry, type PeerPayload,
+  type DayEntry, type FoodItem, type PeerPayload,
 } from './contract';
 
 /**
@@ -57,6 +57,25 @@ export async function buildPeerPayload(): Promise<PeerPayload> {
     byDate.set(String(r.date).slice(0, 10), r);
   }
 
+  const mealsOf = (row: unknown): FoodItem[] | null => {
+    const meals = (row as { meals?: unknown } | undefined)?.meals;
+    if (!Array.isArray(meals) || !meals.length) return null;
+    return meals.slice(0, CAPS.foodPerDay).map((m: Record<string, unknown>) => {
+      const at = typeof m.at === 'string' ? new Date(m.at.replace(' ', 'T').replace(/ ([+-]\d{2})(\d{2})$/, '$1:$2')) : null;
+      return {
+        name: String(m.name ?? 'Meal').slice(0, CAPS.nameChars),
+        category: 'Meal',
+        at: at && Number.isFinite(at.getTime())
+          ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(at)
+          : null,
+        kcal: n(m.kcal) === null ? null : Math.round(n(m.kcal) as number),
+        proteinG: n(m.proteinG),
+        carbsG: n(m.carbsG),
+        fatG: n(m.fatG),
+      };
+    });
+  };
+
   const entryFor = (day: string): DayEntry => {
     const r = byDate.get(day);
     const caloriesIn = n(r?.dietary_energy_kcal);
@@ -79,10 +98,11 @@ export async function buildPeerPayload(): Promise<PeerPayload> {
       fatG: n(r?.fat_g),
       // A zero here is a watch on the bedside table, not a sleepless night.
       sleepMinutes: sleepReading(n(r?.sleep_total_min)),
-      // Apple Health nutrition carries quantities but no item names, so a food
-      // list cannot be built from this feed. Null says "not published", which is
-      // honest; inventing one row from the day's totals would not be.
-      food: null,
+      // MyFitnessPal reaches Apple Health one meal at a time, so the food list
+      // is the day's meals (name, time, kcal, macros). A day stored only as a
+      // total has no meals and stays null, "not published", rather than
+      // inventing one row from the totals.
+      food: mealsOf(r),
     };
   };
 

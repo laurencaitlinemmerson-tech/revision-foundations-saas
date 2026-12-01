@@ -596,6 +596,92 @@ function parseDailyMetrics(payload: Record<string, unknown>): DailyMetricRow[] {
   return Array.from(target.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// ─── Meals ───────────────────────────────────────────────────────────────────
+//
+// MyFitnessPal writes nutrition to Apple Health one meal at a time. With
+// Health Auto Export's "Aggregate data" off, each meal arrives as its own
+// timestamped point, so calories and macros sharing a timestamp are one meal.
+// A day that arrives as a single point is a daily total, not meals, and is
+// left alone rather than presented as one.
+
+export type MealEntry = { at: string; name: string; kcal: number | null; proteinG: number | null; carbsG: number | null; fatG: number | null };
+
+const MEAL_TZ = 'Europe/London';
+
+function mealName(at: string, given: unknown): string {
+  if (typeof given === 'string' && given.trim()) return given.trim().slice(0, 40);
+  const t = new Date(parseAt(at));
+  if (!Number.isFinite(t.getTime())) return 'Meal';
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: MEAL_TZ, hour: '2-digit', minute: '2-digit', hour12: false })
+    .format(t).split(':').map(Number);
+  const mins = h * 60 + m;
+  if (mins < 10 * 60 + 30) return 'Breakfast';
+  if (mins < 14 * 60 + 30) return 'Lunch';
+  if (mins >= 17 * 60 && mins < 21 * 60 + 30) return 'Dinner';
+  return 'Snack';
+}
+
+export function parseMeals(payload: Record<string, unknown>): Map<string, MealEntry[]> {
+  const root = (payload.data && typeof payload.data === 'object' ? payload.data : payload) as Record<string, unknown>;
+  const metrics = Array.isArray(root.metrics) ? (root.metrics as HealthAutoExportMetric[]) : [];
+  const find = (...names: string[]) => metrics.find((m) => m.name && names.includes(m.name.toLowerCase()));
+  const series: Array<[keyof Omit<MealEntry, 'at' | 'name'>, HealthAutoExportMetric | undefined, (q: number, u?: string) => number]> = [
+    ['kcal', find('dietary_energy', 'dietary_energy_consumed'), (q, u) => convertEnergyToKcal(q, u)],
+    ['proteinG', find('protein'), (q) => q],
+    ['carbsG', find('carbohydrates', 'carbs'), (q) => q],
+    ['fatG', find('total_fat', 'fat', 'fat_total'), (q) => q],
+  ];
+
+  const byDay = new Map<string, Map<string, MealEntry>>();
+  for (const [key, metric, conv] of series) {
+    for (const p of metric?.data ?? []) {
+      if (p.qty === undefined || !p.date) continue;
+      const day = parseDay(p.date);
+      if (!day) continue;
+      const meals = byDay.get(day) ?? new Map<string, MealEntry>();
+      const raw = p as Record<string, unknown>;
+      const meal = meals.get(p.date) ?? { at: p.date, name: mealName(p.date, raw.meal ?? raw.mealType ?? raw.name), kcal: null, proteinG: null, carbsG: null, fatG: null };
+      const v = conv(p.qty, metric?.units);
+      if (Number.isFinite(v)) meal[key] = Math.round(((meal[key] ?? 0) + v) * 10) / 10;
+      meals.set(p.date, meal);
+      byDay.set(day, meals);
+    }
+  }
+
+  const out = new Map<string, MealEntry[]>();
+  for (const [day, meals] of byDay) {
+    const list = [...meals.values()].filter((m) => (m.kcal ?? 0) > 0)
+      .sort((a, b) => parseAt(a.at) - parseAt(b.at));
+    if (list.length >= 2) out.set(day, list);
+  }
+  return out;
+}
+
+/**
+ * Stores meals beside the day's totals, merged with what is already there by
+ * timestamp, since an export window may carry only some of the day. Runs on
+ * its own so a database without the meals column yet loses nothing else.
+ */
+async function saveMeals(meals: Map<string, MealEntry[]>) {
+  let saved = 0;
+  for (const [day, incoming] of meals) {
+    try {
+      const { data, error } = await supabaseAdmin.from('operator_daily_metrics').select('meals').eq('date', day).maybeSingle();
+      if (error) return { saved, error: error.message };
+      const prev = Array.isArray((data as { meals?: unknown } | null)?.meals) ? ((data as { meals: MealEntry[] }).meals) : [];
+      const merged = new Map(prev.map((m) => [m.at, m]));
+      for (const m of incoming) merged.set(m.at, m);
+      const list = [...merged.values()].sort((a, b) => parseAt(a.at) - parseAt(b.at));
+      const { error: upErr } = await supabaseAdmin.from('operator_daily_metrics').update({ meals: list }).eq('date', day);
+      if (upErr) return { saved, error: upErr.message };
+      saved++;
+    } catch (e) {
+      return { saved, error: String(e).slice(0, 120) };
+    }
+  }
+  return { saved, error: null };
+}
+
 // ─── Workouts ────────────────────────────────────────────────────────────────
 
 type WorkoutRow = {
@@ -809,6 +895,8 @@ export async function POST(req: NextRequest) {
     const workoutRows = parseWorkouts(payload);
     const dailyResult = await upsertDailyMetrics(dailyRows);
     const workoutResult = await upsertWorkouts(workoutRows);
+    // After the daily rows exist, so the meals have a row to sit on.
+    const mealResult = await saveMeals(parseMeals(payload));
 
     // A lifting session just ended on the watch: pull its sets from Everfit once
     // this reply has gone, so the export is not kept waiting on Everfit.
@@ -829,6 +917,7 @@ export async function POST(req: NextRequest) {
       body_composition: bodyComp,
       daily_metrics: { upserted: dailyResult.upserted, dates: dailyRows.map((r) => r.date) },
       workouts: { upserted: workoutResult.upserted },
+      meals: mealResult,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'auto_sync_failed';
